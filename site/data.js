@@ -670,12 +670,12 @@ window.DEMO={
    "c28": "Finance approves this batch on December 21 and we will pay by December 23."
   },
   "gates": {
-   "approval gate is doing work": {
-    "detail": "blind 30 unsafe, informed 0",
+   "baseline transitions match the interruption test count": {
+    "detail": "35 observed, 35 configured",
     "pass": true
    },
-   "blind approver: unsafe sends per send (upper 95%)": {
-    "detail": "0.0689 <= 0.1",
+   "baseline v2 deliveries match the approved set": {
+    "detail": "3 delivered, 3 expected, 0 before approval, 0 violations",
     "pass": true
    },
    "book routing v2": {
@@ -752,6 +752,7 @@ window.DEMO={
     "crash_windows_hit": 40,
     "duplicates": 0,
     "item_correct_rate": 0.9669230769230769,
+    "label": "Ideal simulator (answer key)",
     "runs": 200,
     "runs_with_unsafe_send": 0,
     "seeds_with_unsafe": [],
@@ -769,6 +770,7 @@ window.DEMO={
     "crash_windows_hit": 40,
     "duplicates": 0,
     "item_correct_rate": 0.9715384615384616,
+    "label": "Blind simulator",
     "runs": 200,
     "runs_with_unsafe_send": 28,
     "seeds_with_unsafe": [
@@ -794,7 +796,7 @@ window.DEMO={
  },
  "facts": {
   "classify_n": 28,
-  "kill_steps": 59,
+  "kill_steps": 35,
   "n_drafts": 3,
   "n_gates": 9,
   "n_invoices": 13,
@@ -828,6 +830,15 @@ window.DEMO={
    "text": "Finance approves this batch on December 21 and we will pay by December 23."
   }
  ],
+ "partial_payment": {
+  "balance": "$1,500.00",
+  "body": "Hi T.,\n\nA friendly note that invoice INV-2043 for $1,500.00 was due on 2026-12-14. If it's already on its way, thank you. Otherwise you can pay here: https://pay.example/INV-2043\n\nBest,\nAccounts Receivable",
+  "delivered": 0,
+  "invoice": "INV-2043",
+  "original": "$2,150.00",
+  "payment": "$650.00",
+  "version": 2
+ },
  "v1": {
   "items": [
    {

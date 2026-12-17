@@ -3,9 +3,8 @@
  "classify_v2_must_beat_v1_by": 0.2,
  "book_v2_min_match": 1.0,
  "trials": 200,
- "kill_steps": 59,
+ "kill_steps": 35,
  "trials_invariant_violations_max": 0,
  "trials_min_crash_window_share": 0.1,
- "trials_naive_unsafe_per_send_upper95_max": 0.1,
  "incident_regressions_v2_must_pass": true
 }

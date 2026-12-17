@@ -27,15 +27,28 @@ def test_overnight_run_pauses_for_a_person_and_sends_nothing_until_approved(worl
 
 def test_happy_path_end_state(world):
     world.drive()
+    assert world.eng.steps == json.loads((Path(__file__).parents[1] / "evals/gates.json").read_text())["kill_steps"]
     assert world.states() == EXPECTED_FINAL
     assert len(world.gw.deliveries) == 3 and check_invariants(world.store, world.gw, world.ledger) == []
     assert world.store.verify_chain()
 
 
 @pytest.mark.parametrize("k", range(1, json.loads((Path(__file__).parents[1] / "evals/gates.json").read_text())["kill_steps"] + 1))
-def test_kill_the_worker_at_every_step_and_the_result_is_the_same(k):
+def test_kill_the_worker_at_every_step_and_the_result_is_the_same(k, monkeypatch):
     w = World(faults={"after_steps": k})
+    crashes = []
+    run = Engine.run
+
+    def observe(worker, run_id):
+        try:
+            return run(worker, run_id)
+        except SimulatedCrash:
+            crashes.append((worker.worker, worker.steps))
+            raise
+
+    monkeypatch.setattr(Engine, "run", observe)
     w.drive(workers=8)
+    assert crashes == [("worker-1", k)]
     assert w.states() == EXPECTED_FINAL
     assert len(w.gw.deliveries) == 3
     assert check_invariants(w.store, w.gw, w.ledger) == []
@@ -134,21 +147,23 @@ def test_customer_writes_after_approval_so_approval_is_void(world):
     world.ledger.add_message(Message("M-950", "C1", "2026-12-17", "We dispute this invoice, the rate is wrong.", "INV-2041"))
     world.eng.run(world.rid)
     assert world.states()["INV-2041"] == "ESCALATED"
-    assert "INV-2041" not in {d["to"] for d in world.gw.deliveries} and len(world.gw.deliveries) == 2
+    assert not any("INV-2041" in d["subject"] for d in world.gw.deliveries) and len(world.gw.deliveries) == 2
     assert any(s["name"] == "invalidate_approval" for s in world.store.spans(iid(world, "INV-2041")))
 
 
 def test_a_sibling_invoice_gets_disputed_while_waiting_for_approval(world):
     world.eng.run(world.rid)
     world.approve_all()
-    # C1 has only INV-2041 open; give it a second invoice whose dispute arrives after approval
+    # Brightline gets another disputed invoice after the approval of INV-2043.
     from arfollowup.schema import Invoice
     world.ledger.invoices["INV-2060"] = Invoice("INV-2060", "C3", 50_000, "2026-12-01")
     world.ledger.add_message(Message("M-951", "C3", "2026-12-17", "We dispute INV-2060.", "INV-2060"))
     w2 = world.engine("worker-9")
     w2.start_run(world.rid)  # picks up the new invoice as a new item
     w2.run(world.rid)
-    assert world.states()["INV-2043"] in ("SENT", "HELD", "ESCALATED") and check_invariants(world.store, world.gw, world.ledger) == []
+    assert world.states()["INV-2043"] in ("HELD", "ESCALATED")
+    assert not any("INV-2043" in delivery["subject"] for delivery in world.gw.deliveries)
+    assert check_invariants(world.store, world.gw, world.ledger) == []
 
 
 def test_paid_while_waiting_is_not_chased(world):
