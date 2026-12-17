@@ -22,3 +22,5 @@ jobs:
         run: python -m arfollowup.site_data && git diff --exit-code evals/report.md site/data.js
       - name: Page data checks (masking, routing matches the book)
         run: node scripts/check_page_data.js
+      - name: Replay checks in a DOM (keyboard focus, trace, payment, example table)
+        run: npm install --no-save --no-audit --no-fund jsdom@26.1.0 && node --test tests/replay/test_replay_parity.cjs

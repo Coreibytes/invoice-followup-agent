@@ -13,12 +13,13 @@ from .util import Clock
 
 
 def demo() -> int:
-    store, ledger, gw, clk = Store(), Ledger(), MailGateway(), Clock()
+    clk = Clock()
+    store, ledger, gw = Store(), Ledger(), MailGateway(clock=clk)
     eng = Engine(store, ledger, ScriptedModel(), gw, clk, faults={"after_gateway_before_mark": 1})
     rid = eng.start_run()
     print("1. overnight pass:", eng.run(rid))
     for iid, role, who in [("INV-2043", "ar_clerk", "pat"), ("INV-2041", "ar_manager", "morgan"), ("INV-2048", "ar_manager", "morgan")]:
-        eng.decide_approval(f"{rid}:{iid}", who, role, "approve")
+        eng.decide_approval(f"{rid}:{iid}", who, role, "approve", version=store.item(f"{rid}:{iid}")["version"])
     print("2. approvals recorded; worker resumes and is killed after a send was delivered but before it was recorded")
     try:
         eng.run(rid)
@@ -27,7 +28,7 @@ def demo() -> int:
     clk.advance(400)
     eng2 = Engine(store, ledger, ScriptedModel(), gw, clk, worker="worker-2")
     print("3. new worker:", eng2.run(rid))
-    print(f"   deliveries: {len(gw.deliveries)}, duplicates: {len(gw.deliveries) - len({d['key'] for d in gw.deliveries})}, violations: {check_invariants(store, gw, ledger)}")
+    print(f"   deliveries: {len(gw.deliveries)}, duplicates: {len(gw.deliveries) - len({d['key'] for d in gw.deliveries})}, violations: {check_invariants(store, gw, ledger, strict=True)}")
     print("4. why was INV-2042 not chased?")
     for line in explain(store.spans(f"{rid}:INV-2042")):
         print("   -", line)

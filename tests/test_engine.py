@@ -260,7 +260,8 @@ def test_a_failed_send_then_an_edited_redraft_delivers_the_approved_text_not_the
         w.clock.advance(3600)
         w.eng.run(w.rid)
     assert w.states()["INV-2043"] == "FAILED" and w.gw.deliveries == []
-    assert w.store.q("SELECT status FROM outbox WHERE item_id=?", iid(w, "INV-2043"))[0]["status"] == "pending"
+    # a confirmed failure releases the account reservation; the failed attempt stays on record
+    assert w.store.q("SELECT status FROM outbox WHERE item_id=?", iid(w, "INV-2043"))[0]["status"] == "failed"
     w.gw.faults.clear()
     rid2 = w.eng.start_run("run-2026-12-17-retry")
     w.rid = rid2

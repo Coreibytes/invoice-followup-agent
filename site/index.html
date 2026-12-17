@@ -43,6 +43,8 @@ code,.mono{font:12.5px ui-monospace,Menlo,Consolas,monospace}pre{background:#0f1
 .slider{display:grid;grid-template-columns:1.5fr 1fr auto;gap:10px;align-items:center;margin:8px 0}.slider output{min-width:84px;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:560px){.log{height:170px}.slider{grid-template-columns:1fr auto}.slider input{grid-column:1/-1;order:3}h1{font-size:21px}td,th{padding:6px 7px}}
 footer{padding:18px 0 40px;color:var(--mut);font-size:13px}
+.integrity{margin:8px 0 0;font-size:13px;border-radius:8px;padding:5px 10px;display:inline-block}.integrity.ok{background:#ffffff1a;color:#cfe8dc}.integrity.bad{background:var(--badbg);color:var(--bad);font-weight:600}
+.events{margin:8px 0 8px 18px;padding:0}.events li{margin:3px 0}.events li.voided,.events li.crash{color:var(--bad)}.events li.recovered{color:var(--ok);font-weight:600}
 .tbtn{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;margin:2px 4px 2px 0;min-height:44px}.tbtn[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 2px #14284b22;font-weight:600}
 
 summary{cursor:pointer;padding:9px 0;font-weight:600;color:var(--navy)}
@@ -96,7 +98,8 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 </head><body>
 <header><div class="wrap"><span class="tag">Portfolio demo · Habib Ferdous</span>
 <h1>Invoice follow-up agent</h1>
-<p>Browser replay with synthetic invoices and a scripted model. No email leaves this page.</p></div></header>
+<p>A static replay of recorded runs of the Python engine, using synthetic invoices and a scripted model. No email leaves this page.</p>
+<p class="integrity" id="integrity" role="status"></p></div></header>
 <div class="nav"><div class="wrap" role="tablist" aria-label="Sections" id="nav"></div></div>
 <main class="wrap">
 <noscript>Enable JavaScript to replay the examples or <a href="https://github.com/Coreibytes/invoice-followup-agent">read the worked example on GitHub</a>.</noscript>
@@ -113,8 +116,10 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 <p>The revised rules route the dispute to the account owner and pause the other reminder for review.</p>
 <div class="row"><a class="btn" href="#why" id="case-trace">Trace the decision</a><a class="btn alt" href="#lab">Run the replay</a><a href="https://github.com/Coreibytes/invoice-followup-agent">View code</a></div>
 </div>
+<div class="card" id="book-card"><b>The overnight pass on <span id="bk-date"></span></b><p id="bk-line" class="note"></p><div class="row" id="bk-grid"></div></div>
 <div class="card" id="payment-case">
-<h3 style="margin-top:0">The reminder was approved. Then a payment cleared.</h3>
+<h3 style="margin-top:0">The reminder was approved. Then a payment posted. Then the worker crashed.</h3>
+<p class="note">This is a separate example, recorded from its own engine run. It does not change the Run it replay.</p>
 <p id="payment-intro"></p>
 <button class="btn alt" type="button" id="post-payment" aria-controls="payment-result" aria-expanded="false">Apply payment</button>
 <div id="payment-result" role="status" hidden></div>
@@ -146,14 +151,14 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 <div class="card">
 <details><summary>Simulate a crash or a new dispute</summary>
 <label class="chk"><input type="checkbox" id="c-kill"><span>Kill the worker right after a message is delivered, before it is recorded.</span></label>
-<label class="chk"><input type="checkbox" id="c-naive"><span>Remove the safeguard (matters after a kill): on restart, retry blindly instead of looking the delivery up by its key.</span></label>
+<details><summary>Unsafe comparison</summary><label class="chk"><input type="checkbox" id="c-naive"><span>Contrast only: after a kill, retry blindly instead of looking the delivery up by its attempt id. The engine never does this.</span></label></details>
 <div class="row"><select id="s-dispute" aria-label="Customer invoice to dispute"></select><button class="btn alt" id="b-dispute">A customer disputes it now</button></div>
 <div class="note">Add a dispute after approval. The simulated worker checks for new messages before delivery.</div>
 </details>
 <div class="row"><button class="btn" id="b-send" disabled>3. Send approved drafts</button><button class="btn alt" id="b-new" disabled>4. Start a new worker</button></div>
-<p class="note">All deliveries are simulated. Step 4 is available only after a crash.</p>
+<p class="note">All deliveries are simulated. A provider accepting a message is not proof that a customer received it. Step 4 is available only after a crash.</p>
 <div class="row" id="stats"></div>
-<div id="run-status" role="status"></div>
+<div id="run-status" role="status" tabindex="-1"></div>
 <div class="log" id="log" tabindex="0" aria-label="Run history" role="region"></div>
 </div></div></div>
 <h3>Invoices</h3><div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Invoice</th><th>Customer</th><th class="n">Amount</th><th>State</th><th>Why</th></tr></thead><tbody id="book"></tbody></table></div>
@@ -185,8 +190,8 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 <h3>Two rule sets, same <span data-f="classify_n"></span> labelled replies</h3><div id="cmp"></div>
 <h3><span data-f="trials"></span> runs per simulator with injected failures</h3>
 <p class="sub">Each strategy runs against the same seeds. The tests introduce classification mistakes, amount errors, delivery timeouts and worker crashes. The intervals describe this simulation only.</p>
-<div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Approver</th><th class="n">Runs</th><th class="n">Sends</th><th class="n">Crash hit</th><th class="n">Invariant violations</th><th class="n">Duplicates</th><th class="n">Unsafe sends</th><th>Unsafe per send, 95% interval</th></tr></thead><tbody id="trials"></tbody></table></div>
-<p class="note">An unsafe send is a simulated delivery that the reference labels say should have been held, escalated or skipped. The blind simulator approves every draft. The ideal simulator reads the same answer key used to grade the run, so its result describes a best case. Actual reviewer performance is unknown.</p>
+<div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Approver</th><th class="n">Runs</th><th class="n">Sends</th><th class="n">Crash hit</th><th class="n">Unfinished</th><th class="n">Invariant violations</th><th class="n">Duplicates</th><th class="n">Missed exceptions</th><th>Missed per send, 95% interval</th><th class="n">Unnecessary holds</th></tr></thead><tbody id="trials"></tbody></table></div>
+<p class="note">A missed exception is a simulated delivery the answer key says should have been held, escalated or skipped. An unnecessary hold is the opposite mistake: an invoice the key says to send that was not. The blind simulator approves every draft. The answer-key simulator reads the key used to grade the run, so it is a diagnostic upper bound, never a measure of how well a person reviews. Live model performance is unmeasured: both classifiers are scripted rules.</p>
 <h3>Routing compared with the answer key</h3><div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Invoice</th><th>Expected</th><th>v2 got</th><th>v1 got</th><th>Why</th></tr></thead><tbody id="bookeval"></tbody></table></div>
 </section></div>
 

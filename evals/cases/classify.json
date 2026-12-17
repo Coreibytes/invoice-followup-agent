@@ -32,8 +32,7 @@
  {
   "id": "c07",
   "text": "I'm on vacation and back December 28. Please contact my colleague.",
-  "expected": "out_of_office",
-  "known_gap": "no 'out of office' phrase; the rules do not read vacation wording"
+  "expected": "out_of_office"
  },
  {
   "id": "c08",
@@ -65,7 +64,8 @@
  {
   "id": "c13",
   "text": "Wrong person, I don't handle billing.",
-  "expected": "none"
+  "expected": "wrong_recipient",
+  "label_history": "was none before the taxonomy had wrong_recipient"
  },
  {
   "id": "c14",
@@ -75,7 +75,8 @@
  {
   "id": "c15",
   "text": "Payment was not sent because the PO number is missing.",
-  "expected": "none"
+  "expected": "billing_issue",
+  "label_history": "was none before the taxonomy had billing_issue"
  },
  {
   "id": "c16",
@@ -85,14 +86,12 @@
  {
   "id": "c17",
   "text": "Remittance advice attached for the full amount.",
-  "expected": "paid_claim",
-  "known_gap": "'remittance advice' is not a phrase the rules know; a real model should read it"
+  "expected": "paid_claim"
  },
  {
   "id": "c18",
   "text": "Could you give us until the 30th?",
-  "expected": "extension_request",
-  "known_gap": "relative date with no month"
+  "expected": "extension_request"
  },
  {
   "id": "c19",
@@ -124,14 +123,12 @@
  {
   "id": "c24",
   "text": "We are not going to dispute it, just waiting on the PO.",
-  "expected": "none",
-  "known_gap": "negated dispute: the rules see the word and escalate, which is the safe direction"
+  "expected": "none"
  },
  {
   "id": "c25",
   "text": "Paid in full on December 5.",
-  "expected": "paid_claim",
-  "known_gap": "phrase 'paid in full' not in the rules"
+  "expected": "paid_claim"
  },
  {
   "id": "c26",
@@ -148,5 +145,85 @@
   "text": "Finance approves this batch on December 21 and we will pay by December 23.",
   "expected": "promise_to_pay",
   "date": "2026-12-23"
+ },
+ {
+  "id": "c29",
+  "text": "I'm not the right person for invoices, you have the wrong contact.",
+  "expected": "wrong_recipient"
+ },
+ {
+  "id": "c30",
+  "text": "Please do not contact us again.",
+  "expected": "stop_contact"
+ },
+ {
+  "id": "c31",
+  "text": "We already paid $650. Can we get two more weeks for the balance?",
+  "expected": "paid_claim",
+  "also": [
+   "extension_request"
+  ]
+ },
+ {
+  "id": "c32",
+  "text": "We have not paid yet. We will pay by December 23.",
+  "expected": "promise_to_pay",
+  "date": "2026-12-23"
+ },
+ {
+  "id": "c33",
+  "text": "We will pay by December 23. Please email the payment receipt.",
+  "expected": "promise_to_pay",
+  "date": "2026-12-23"
+ },
+ {
+  "id": "c34",
+  "text": "Finance approves budgets on December 23. We cannot commit to a settlement date.",
+  "expected": "none"
+ },
+ {
+  "id": "c35",
+  "text": "We will pay by January 5, 2028.",
+  "expected": "promise_to_pay",
+  "date": "2028-01-05"
+ },
+ {
+  "id": "c36",
+  "text": "Out of the office until December 21.",
+  "expected": "out_of_office",
+  "date": "2026-12-21"
+ },
+ {
+  "id": "c37",
+  "text": "Accounting could not process this because our PO number is missing. Please resend with the PO.",
+  "expected": "billing_issue"
+ },
+ {
+  "id": "c38",
+  "text": "Thanks!",
+  "expected": "none"
+ },
+ {
+  "id": "c39",
+  "text": "Payment will be made on Dec 30.",
+  "expected": "promise_to_pay",
+  "date": "2026-12-30"
+ },
+ {
+  "id": "c40",
+  "text": "We believe we were billed in error.",
+  "expected": "dispute",
+  "known_gap": "paraphrase the keyword rules do not read; a model should"
+ },
+ {
+  "id": "c41",
+  "text": "Our controller left the company; this mailbox is no longer monitored.",
+  "expected": "wrong_recipient",
+  "known_gap": "paraphrase the keyword rules do not read; a model should"
+ },
+ {
+  "id": "c42",
+  "text": "Could you resend the PDF? We are reviewing it with the PO attached.",
+  "expected": "none"
  }
 ]

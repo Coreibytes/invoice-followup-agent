@@ -16,7 +16,7 @@ def test_explain_reads_like_the_decision_it_records():
     w = World()
     w.drive()
     lines = explain(w.store.spans(f"{w.rid}:INV-2041"))
-    assert lines[0].startswith("No customer reply") and any("Reviewer passed" in x for x in lines) and any("Sent via the mail gateway" in x for x in lines)
+    assert lines[0].startswith("No customer reply") and any("Reviewer passed" in x for x in lines) and any("mail gateway accepted the message" in x for x in lines)
     assert any("disputes the invoice" in x for x in explain(w.store.spans(f"{w.rid}:INV-2042")))
 
 

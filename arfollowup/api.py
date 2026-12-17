@@ -84,7 +84,13 @@ def make_server(engine: Engine, tokens: dict | None = None, host: str = "127.0.0
                             r = engine.decide_approval(iid, who[0], who[1], parts[2], body.get("note", ""), body.get("version"))
                             return self._send(200, r)
                         if method == "POST" and parts[2:] == ["edit"]:
-                            return self._send(200, engine.edit_draft(iid, who[0], who[1], body.get("subject", ""), body.get("body", "")))
+                            if not isinstance(body.get("version"), int):
+                                return self._send(422, {"error": "version is required: say which draft version you edited"})
+                            return self._send(200, engine.edit_draft(iid, who[0], who[1], body.get("subject", ""), body.get("body", ""), body["version"]))
+                        if method == "POST" and parts[2:] == ["reconcile"]:
+                            return self._send(200, engine.reconcile(iid, who[0], who[1], body.get("outcome", ""), body.get("note", "")))
+                    if method == "POST" and len(parts) == 3 and parts[0] == "customers" and parts[2] == "resolve":
+                        return self._send(200, engine.resolve(parts[1], body.get("message", ""), who[0], who[1], body.get("note", "")))
                 self._send(404, {"error": "not found"})
             except PermissionDenied as e:
                 self._send(403, {"error": str(e)})
@@ -92,6 +98,8 @@ def make_server(engine: Engine, tokens: dict | None = None, host: str = "127.0.0
                 self._send(409, {"error": str(e)})
             except ReviewFailed as e:
                 self._send(422, {"error": "draft failed review", "problems": e.problems})
+            except ValueError as e:
+                self._send(422, {"error": str(e)})
             except KeyError:
                 self._send(404, {"error": "not found"})
 
