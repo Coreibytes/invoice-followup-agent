@@ -1,0 +1,152 @@
+[
+ {
+  "id": "c01",
+  "text": "Payment was sent yesterday via wire, reference 88213.",
+  "expected": "paid_claim"
+ },
+ {
+  "id": "c02",
+  "text": "We already paid this on December 3, please check your records.",
+  "expected": "paid_claim"
+ },
+ {
+  "id": "c03",
+  "text": "We haven't paid yet, we'll get to it next week.",
+  "expected": "none"
+ },
+ {
+  "id": "c04",
+  "text": "We have not paid because the amount is incorrect.",
+  "expected": "dispute"
+ },
+ {
+  "id": "c05",
+  "text": "Can we push the due date to January 5?",
+  "expected": "extension_request"
+ },
+ {
+  "id": "c06",
+  "text": "Please send a copy of the invoice again.",
+  "expected": "none"
+ },
+ {
+  "id": "c07",
+  "text": "I'm on vacation and back December 28. Please contact my colleague.",
+  "expected": "out_of_office",
+  "known_gap": "no 'out of office' phrase; the rules do not read vacation wording"
+ },
+ {
+  "id": "c08",
+  "text": "Automatic reply: I am out of the office until January 4.",
+  "expected": "out_of_office",
+  "date": "2027-01-04"
+ },
+ {
+  "id": "c09",
+  "text": "Our lawyer will be in touch about this.",
+  "expected": "legal_threat"
+ },
+ {
+  "id": "c10",
+  "text": "This isn't what we agreed in the SOW, so we dispute the rate.",
+  "expected": "dispute"
+ },
+ {
+  "id": "c11",
+  "text": "Thanks, we will pay by January 10.",
+  "expected": "promise_to_pay",
+  "date": "2027-01-10"
+ },
+ {
+  "id": "c12",
+  "text": "We'll pay this when the project is delivered.",
+  "expected": "none"
+ },
+ {
+  "id": "c13",
+  "text": "Wrong person, I don't handle billing.",
+  "expected": "none"
+ },
+ {
+  "id": "c14",
+  "text": "Why was I charged this? I never ordered it.",
+  "expected": "dispute"
+ },
+ {
+  "id": "c15",
+  "text": "Payment was not sent because the PO number is missing.",
+  "expected": "none"
+ },
+ {
+  "id": "c16",
+  "text": "Sent payment last week, reference attached.",
+  "expected": "paid_claim"
+ },
+ {
+  "id": "c17",
+  "text": "Remittance advice attached for the full amount.",
+  "expected": "paid_claim",
+  "known_gap": "'remittance advice' is not a phrase the rules know; a real model should read it"
+ },
+ {
+  "id": "c18",
+  "text": "Could you give us until the 30th?",
+  "expected": "extension_request",
+  "known_gap": "relative date with no month"
+ },
+ {
+  "id": "c19",
+  "text": "We will pay by December 28.",
+  "expected": "promise_to_pay",
+  "date": "2026-12-28"
+ },
+ {
+  "id": "c20",
+  "text": "Out of the office until Jan 3 with limited access.",
+  "expected": "out_of_office",
+  "date": "2027-01-03"
+ },
+ {
+  "id": "c21",
+  "text": "I dispute this charge.",
+  "expected": "dispute"
+ },
+ {
+  "id": "c22",
+  "text": "Thanks for the reminder!",
+  "expected": "none"
+ },
+ {
+  "id": "c23",
+  "text": "Invoice received, it is being processed.",
+  "expected": "none"
+ },
+ {
+  "id": "c24",
+  "text": "We are not going to dispute it, just waiting on the PO.",
+  "expected": "none",
+  "known_gap": "negated dispute: the rules see the word and escalate, which is the safe direction"
+ },
+ {
+  "id": "c25",
+  "text": "Paid in full on December 5.",
+  "expected": "paid_claim",
+  "known_gap": "phrase 'paid in full' not in the rules"
+ },
+ {
+  "id": "c26",
+  "text": "Procurement has put a hold on this invoice pending a rate-card discrepancy.",
+  "expected": "dispute"
+ },
+ {
+  "id": "c27",
+  "text": "Stop contacting us or we will take legal action.",
+  "expected": "legal_threat"
+ },
+ {
+  "id": "c28",
+  "text": "Finance approves this batch on December 21 and we will pay by December 23.",
+  "expected": "promise_to_pay",
+  "date": "2026-12-23"
+ }
+]
