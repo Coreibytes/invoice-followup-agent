@@ -1353,11 +1353,15 @@ window.DEMO={
     "pass": true
    },
    "fixture intact (case manifest, ledger coverage)": {
-    "detail": "42 reply cases, 13 invoices",
+    "detail": "42 reply cases (min 42), 2 incidents (min 2), 13 invoices",
     "pass": true
    },
    "incident regressions pass on v2": {
     "detail": "2/2",
+    "pass": true
+   },
+   "items end where the answer key says (both strategies)": {
+    "detail": "0.973 and 0.971 >= 0.95",
     "pass": true
    },
    "trial invariants (text, recipient, version, duplicates, cooldown)": {
@@ -1482,7 +1486,7 @@ window.DEMO={
   "classify_n": 42,
   "kill_steps": 35,
   "n_drafts": 3,
-  "n_gates": 13,
+  "n_gates": 14,
   "n_invoices": 13,
   "n_replies": 6,
   "naive_unsafe_pct": 4.1,
@@ -5930,6 +5934,140 @@ window.DEMO={
       "INV-2053": "ESCALATED"
      },
      "violations": []
+    },
+    "then": {
+     "INV-2042": {
+      "deliveries": [
+       {
+        "attempt": "fda5c70a8f",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2052",
+        "payload": "b61cf45657"
+       }
+      ],
+      "explain": [
+       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
+       "Policy R11 chose 'draft': stage 3 reminder, 24 days overdue.",
+       "Drafted a reminder (stage 3).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_manager role.",
+       "morgan (ar_manager) decided 'approve'.",
+       "Send gate: policy now says hold: customer was contacted on 2026-12-17; cooldown is 3 days.",
+       "Approval invalidated: policy changed to hold. The item goes back through classification."
+      ],
+      "spans": [
+       {
+        "attrs": {
+         "message": "M-901",
+         "received": "2026-12-15"
+        },
+        "kind": "tool",
+        "name": "read_reply"
+       },
+       {
+        "attrs": {
+         "also": [],
+         "confidence": 0.6,
+         "date": null,
+         "date_note": null,
+         "evidence": "",
+         "input": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders.",
+         "intent": "none",
+         "message": "M-901",
+         "model": "scripted",
+         "prompt": "v1",
+         "received": "2026-12-15"
+        },
+        "kind": "model",
+        "name": "classify_reply"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 24,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 3 reminder, 24 days overdue",
+         "rule": "R11",
+         "stage": 3
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 256,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 3,
+         "subject": "Final notice: invoice INV-2042"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "morgan",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "result": "policy now says hold: customer was contacted on 2026-12-17; cooldown is 3 days"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "why": "policy changed to hold"
+        },
+        "kind": "policy",
+        "name": "invalidate_approval"
+       }
+      ],
+      "state": "HELD",
+      "states": {
+       "INV-2041": "AWAITING_APPROVAL",
+       "INV-2042": "HELD",
+       "INV-2043": "AWAITING_APPROVAL",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "AWAITING_APPROVAL",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "ESCALATED",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "SENT",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": []
+     }
     }
    }
   }

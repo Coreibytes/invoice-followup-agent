@@ -48,7 +48,7 @@ def snapshot(prompt: str) -> dict:
     return {"prompt": prompt, "items": items, "scenarios": scenarios(prompt)}
 
 
-def book_totals(snap: dict) -> dict:
+def book_totals(snap: dict, early_deliveries: int) -> dict:
     """The overnight outcome in money, computed once here so the page can show and cross-check it."""
     groups = {"AWAITING_APPROVAL": "drafts", "HELD": "holds", "ESCALATED": "escalations", "SKIPPED": "skipped"}
     out = {v: {"count": 0, "dollars": 0} for v in groups.values()}
@@ -57,7 +57,7 @@ def book_totals(snap: dict) -> dict:
         g["count"] += 1
         g["dollars"] += i["amount_cents"] // 100
     out["overdue"] = {"count": sum(v["count"] for k, v in out.items() if k != "skipped"), "dollars": sum(v["dollars"] for k, v in out.items() if k != "skipped")}
-    out["sent_before_approval"] = 0
+    out["sent_before_approval"] = early_deliveries  # measured by the baseline run, before any approval
     for v in out.values():
         if isinstance(v, dict):
             v["money"] = f"${v['dollars']:,}"
@@ -69,7 +69,7 @@ def build() -> dict:
     slim_rows = lambda rows: list(rows)  # noqa: E731
     snapshot_v2 = snapshot("v2")
     narrative = story()
-    totals = book_totals(snapshot_v2)
+    totals = book_totals(snapshot_v2, ev["baseline"]["early"])
     return {
         "as_of": AS_OF,
         "version": {"app": __version__, "policy": POLICY_VERSION, "fixture_date": AS_OF, "invoices": len(snapshot_v2["items"])},

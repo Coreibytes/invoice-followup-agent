@@ -234,7 +234,10 @@ def run_all(trials: int | None = None) -> dict:
     viol = na["violations"] + inf["violations"]
     wrong_dates = [r["invoice"] for r in b2["rows"] if not r["date_ok"]]
     checks = {
-        "fixture intact (case manifest, ledger coverage)": (True, f"{len(cases)} reply cases, {len(exp)} invoices"),
+        "fixture intact (case manifest, ledger coverage)": (len(cases) >= g["min_classify_cases"] and len(load("incidents.json")) >= g["min_incidents"] and len(exp) == len(Ledger().invoices),
+                                                            f"{len(cases)} reply cases (min {g['min_classify_cases']}), {len(load('incidents.json'))} incidents (min {g['min_incidents']}), {len(exp)} invoices"),
+        "items end where the answer key says (both strategies)": (min(na["item_correct_rate"], inf["item_correct_rate"]) >= g["item_correct_min"],
+                                                                  f"{na['item_correct_rate']:.3f} and {inf['item_correct_rate']:.3f} >= {g['item_correct_min']}"),
         "classify v2 accuracy": (c2["accuracy"] >= g["classify_v2_min_accuracy"], f"{c2['accuracy']:.2f} >= {g['classify_v2_min_accuracy']}"),
         "classify v2 beats v1": (c2["accuracy"] - c1["accuracy"] >= g["classify_v2_must_beat_v1_by"], f"+{c2['accuracy'] - c1['accuracy']:.2f}"),
         "book routing v2 (outcome, role and hold date)": (b2["rate"] >= g["book_v2_min_match"], f"{b2['match']}/{b2['n']}" + (f"; wrong date on {wrong_dates}" if wrong_dates else "")),
@@ -292,10 +295,17 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json")
     ap.add_argument("--write-report")
-    ap.add_argument("--trials", type=int)
+    ap.add_argument("--trials", type=int, help="smoke runs only; requires --smoke because the gates are pinned to the configured count")
+    ap.add_argument("--smoke", action="store_true")
     a = ap.parse_args(argv)
+    configured = json.loads((HERE / "gates.json").read_text())["trials"]
+    if a.trials is not None and a.trials != configured and not a.smoke:
+        print(f"--trials {a.trials} differs from the configured {configured}; add --smoke to run fewer, and the result is not a release result", file=sys.stderr)
+        return 2
     r = run_all(a.trials)
     print(report_md(r))
+    if a.smoke and a.trials != configured:
+        return 0 if r["passed"] else 1
     if a.json:
         Path(a.json).write_text(json.dumps(r, indent=1))
     if a.write_report:

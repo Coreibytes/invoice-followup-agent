@@ -130,16 +130,17 @@ def scenarios(prompt: str) -> dict[str, dict]:
         blind.store.db.close()
         out[inv] = branch
 
-    # A later draft for a customer who was already contacted in the same pass: the engine holds it.
+    # A later draft for a customer who was already contacted: the engine holds it. Recorded for both orders, sent one after the other.
     for first in out:
         for second in out:
-            if first >= second:
+            if first == second:
                 continue
             sim = Sim(prompt)
             if sim.ledger.invoices[first].customer_id != sim.ledger.invoices[second].customer_id:
                 sim.store.db.close()
                 continue
             sim.approve(first)
+            sim.eng.run(sim.rid)
             sim.approve(second)
             sim.eng.run(sim.rid)
             out[first].setdefault("then", {})[second] = _result(sim, second)
