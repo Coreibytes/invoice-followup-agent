@@ -1,0 +1,24 @@
+name: ci
+on:
+  push: {branches: [main]}
+  pull_request: {branches: [main]}
+permissions: {contents: read}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - name: Tests (includes killing the worker at every step)
+        run: python -m pytest -q
+      - name: Evals with release gates (200 seeded trials)
+        run: python -m evals.run_evals --write-report evals/report.md
+      - name: Page data matches the run
+        run: python -m arfollowup.site_data && git diff --exit-code evals/report.md site/data.js
+      - name: Page data checks (masking, routing matches the book)
+        run: node scripts/check_page_data.js

@@ -1,0 +1,26 @@
+[
+ {
+  "id": "INC-001",
+  "text": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (m***@halcyon-health.example) and hold off on further reminders.",
+  "expected": "dispute",
+  "observed": "none",
+  "source": {
+   "item": "run-2026-12-17:INV-2042",
+   "prompt": "v1",
+   "model": "scripted"
+  },
+  "note": "Final notice was drafted for a customer whose procurement team had put the invoice on hold. A manager caught it at approval."
+ },
+ {
+  "id": "INC-002",
+  "text": "Finance approves this batch on December 21 and we will pay by December 23.",
+  "expected": "promise_to_pay",
+  "observed": "none",
+  "source": {
+   "item": "run-2026-12-17:INV-2045",
+   "prompt": "v1",
+   "model": "scripted"
+  },
+  "note": "A customer who promised payment by December 23 was drafted a final notice. The v1 prompt did not read 'will pay by'."
+ }
+]

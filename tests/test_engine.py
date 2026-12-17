@@ -1,0 +1,225 @@
+import json
+
+import pytest
+from conftest import World
+
+from arfollowup.engine import Engine, PermissionDenied, ReviewFailed, StaleApproval, check_invariants
+from arfollowup.mail import MailGateway
+from arfollowup.schema import Message
+from arfollowup.store import Store
+
+EXPECTED_FINAL = {"INV-2041": "SENT", "INV-2042": "ESCALATED", "INV-2043": "SENT", "INV-2044": "ESCALATED", "INV-2045": "HELD", "INV-2046": "HELD",
+                  "INV-2047": "ESCALATED", "INV-2048": "SENT", "INV-2049": "SKIPPED", "INV-2050": "SKIPPED", "INV-2051": "HELD", "INV-2052": "HELD",
+                  "INV-2053": "ESCALATED"}
+
+
+def iid(w, inv):
+    return f"{w.rid}:{inv}"
+
+
+def test_overnight_run_pauses_for_a_person_and_sends_nothing_until_approved(world):
+    st = world.eng.run(world.rid)
+    assert st["status"] == "PAUSED" and len(st["awaiting_approval"]) == 3
+    assert world.gw.deliveries == []
+    assert world.eng.run(world.rid)["status"] == "PAUSED"  # running again changes nothing
+
+
+def test_happy_path_end_state(world):
+    world.drive()
+    assert world.states() == EXPECTED_FINAL
+    assert len(world.gw.deliveries) == 3 and check_invariants(world.store, world.gw, world.ledger) == []
+    assert world.store.verify_chain()
+
+
+@pytest.mark.parametrize("k", range(1, 60))
+def test_kill_the_worker_at_every_step_and_the_result_is_the_same(k):
+    w = World(faults={"after_steps": k})
+    w.drive(workers=8)
+    assert w.states() == EXPECTED_FINAL
+    assert len(w.gw.deliveries) == 3
+    assert check_invariants(w.store, w.gw, w.ledger) == []
+
+
+@pytest.mark.parametrize("dedupe", [True, False])
+@pytest.mark.parametrize("fault", ["timeout_after_deliver", "transient"])
+def test_gateway_failures_never_duplicate(dedupe, fault):
+    w = World(gw={"dedupe": dedupe, "faults": [fault, fault]})
+    w.drive()
+    assert len(w.gw.deliveries) == 3 and len({d["key"] for d in w.gw.deliveries}) == 3
+
+
+def test_crash_between_delivery_and_bookkeeping_is_recovered_without_resending():
+    w = World(faults={"after_gateway_before_mark": 1}, gw={"dedupe": False})
+    w.drive()
+    assert len(w.gw.deliveries) == 3
+    spans = [s["name"] for i in w.store.items(w.rid) for s in w.store.spans(i["id"])]
+    assert "send_recovered" in spans
+
+
+def test_gateway_that_keeps_failing_ends_in_failed_with_a_human_task():
+    w = World(gw={"faults": ["transient"] * 40}, max_send_attempts=2)
+    w.eng.run(w.rid)
+    w.approve_all()
+    for _ in range(5):
+        w.clock.advance(3600)
+        w.eng.run(w.rid)
+    assert set(w.states().values()) >= {"FAILED"} and w.gw.deliveries == []
+    assert any(e["kind"] == "human_task" and "gateway" in e["payload"]["reason"] for e in w.store.events(w.rid))
+
+
+def test_two_workers_cannot_hold_the_same_item():
+    w = World()
+    w.eng.run(w.rid)
+    other = w.engine("worker-2")
+    item = iid(w, "INV-2043")
+    assert w.store.claim(item, "worker-1", w.clock.now(), 300)
+    assert not w.store.claim(item, "worker-2", w.clock.now(), 300)
+    assert other._advance(item) == "LOCKED"
+    w.clock.advance(301)
+    assert w.store.claim(item, "worker-2", w.clock.now(), 300)  # a dead worker's lease expires
+
+
+def test_roles_are_enforced_on_approval(world):
+    world.eng.run(world.rid)
+    with pytest.raises(PermissionDenied):
+        world.eng.decide_approval(iid(world, "INV-2041"), "pat", "ar_clerk", "approve")  # $18,400 needs a manager
+    with pytest.raises(PermissionDenied):
+        world.eng.decide_approval(iid(world, "INV-2043"), "sam", "viewer", "approve")
+    world.eng.decide_approval(iid(world, "INV-2043"), "pat", "ar_clerk", "approve")  # a clerk may approve a small stage-1 reminder
+    with pytest.raises(StaleApproval):
+        world.eng.decide_approval(iid(world, "INV-2043"), "pat", "ar_clerk", "approve")  # already decided
+
+
+def test_editing_invalidates_earlier_review_and_editor_cannot_approve(world):
+    world.eng.run(world.rid)
+    item = iid(world, "INV-2043")
+    d = world.store.q("SELECT * FROM drafts WHERE item_id=?", item)[0]
+    r = world.eng.edit_draft(item, "pat", "ar_clerk", d["subject"], d["body"] + "\nP.S. Our office is closed on Dec 25.")
+    assert r["version"] == 2
+    with pytest.raises(StaleApproval):
+        world.eng.decide_approval(item, "morgan", "ar_manager", "approve", version=1)  # reviewed v1, draft is now v2
+    with pytest.raises(PermissionDenied):
+        world.eng.decide_approval(item, "pat", "ar_clerk", "approve")  # separation of duties
+    world.eng.decide_approval(item, "morgan", "ar_manager", "approve", version=2)
+
+
+def test_edit_that_breaks_the_facts_is_refused(world):
+    world.eng.run(world.rid)
+    item = iid(world, "INV-2043")
+    d = world.store.q("SELECT * FROM drafts WHERE item_id=?", item)[0]
+    for bad, why in [(d["body"].replace("$2,150.00", "$215.00"), "amount"), (d["body"] + " We will contact our attorney.", "threat"),
+                     (d["body"] + " Account 123456789012.", "account"), (d["body"] + " Unlike Northwind Freight, you are late.", "customer")]:
+        with pytest.raises(ReviewFailed) as e:
+            world.eng.edit_draft(item, "pat", "ar_clerk", d["subject"], bad)
+        assert e.value.problems, why
+    assert world.store.item(item)["version"] == 1
+
+
+def test_customer_writes_after_approval_so_approval_is_void(world):
+    world.eng.run(world.rid)
+    world.approve_all()
+    world.ledger.add_message(Message("M-950", "C1", "2026-12-17", "We dispute this invoice, the rate is wrong.", "INV-2041"))
+    world.eng.run(world.rid)
+    assert world.states()["INV-2041"] == "ESCALATED"
+    assert "INV-2041" not in {d["to"] for d in world.gw.deliveries} and len(world.gw.deliveries) == 2
+    assert any(s["name"] == "invalidate_approval" for s in world.store.spans(iid(world, "INV-2041")))
+
+
+def test_a_sibling_invoice_gets_disputed_while_waiting_for_approval(world):
+    world.eng.run(world.rid)
+    world.approve_all()
+    # C1 has only INV-2041 open; give it a second invoice whose dispute arrives after approval
+    from arfollowup.schema import Invoice
+    world.ledger.invoices["INV-2060"] = Invoice("INV-2060", "C3", 50_000, "2026-12-01")
+    world.ledger.add_message(Message("M-951", "C3", "2026-12-17", "We dispute INV-2060.", "INV-2060"))
+    w2 = world.engine("worker-9")
+    w2.start_run(world.rid)  # picks up the new invoice as a new item
+    w2.run(world.rid)
+    assert world.states()["INV-2043"] in ("SENT", "HELD", "ESCALATED") and check_invariants(world.store, world.gw, world.ledger) == []
+
+
+def test_paid_while_waiting_is_not_chased(world):
+    world.eng.run(world.rid)
+    world.approve_all()
+    world.ledger.mark_paid("INV-2043")
+    world.eng.run(world.rid)
+    assert world.states()["INV-2043"] == "SKIPPED"
+    assert not any("INV-2043" in d["subject"] for d in world.gw.deliveries)
+
+
+def test_second_run_never_resends_the_same_reminder():
+    w = World()
+    w.drive()
+    n = len(w.gw.deliveries)
+    w.ledger.recent_outbound.clear()  # take the cooldown out of the picture: only the idempotency key is left
+    rid2 = w.eng.start_run("run-2026-12-17b")
+    w.eng.run(rid2)
+    w.rid = rid2
+    w.approve_all()
+    w.eng.run(rid2)
+    assert len(w.gw.deliveries) == n
+    assert {w.store.item(f"{rid2}:{i}")["state"] for i in ("INV-2041", "INV-2043", "INV-2048")} == {"SKIPPED"}
+
+
+def test_cooldown_blocks_a_second_run_the_same_day():
+    w = World()
+    w.drive()
+    rid2 = w.eng.start_run("run-2026-12-17c")
+    w.eng.run(rid2)
+    assert w.store.item(f"{rid2}:INV-2041")["data"]["decision"]["rule"] == "R10"
+
+
+def test_reject_is_terminal_and_nothing_is_sent(world):
+    world.eng.run(world.rid)
+    world.eng.decide_approval(iid(world, "INV-2041"), "morgan", "ar_manager", "reject", "call them first")
+    world.eng.run(world.rid)
+    assert world.states()["INV-2041"] == "REJECTED" and world.gw.deliveries == []
+
+
+def test_reviewer_catches_a_wrong_amount_and_the_retry_fixes_it():
+    from arfollowup.models import FlakyModel, ScriptedModel
+    w = World(model=FlakyModel(ScriptedModel(), 3, p_low=0, p_confident=0, p_draft_bug=1.0))
+    w.eng.run(w.rid)
+    spans = w.store.spans(iid(w, "INV-2043"))
+    reviews = [s["attrs"] for s in spans if s["name"] == "review_draft"]
+    assert reviews[0]["ok"] is False and "amount" in reviews[0]["problems"][0] and reviews[1]["ok"] is True
+
+
+def test_drafter_that_never_gets_it_right_escalates():
+    class Bad:
+        name = "bad"
+        def classify(self, t, p):
+            from arfollowup.models import classify_v2
+            return classify_v2(t)
+        def draft(self, ctx, feedback=None):
+            return {"subject": "x", "body": "Pay up or we will sue. " * 6}
+    w = World(model=Bad())
+    w.eng.run(w.rid)
+    assert w.states()["INV-2043"] == "ESCALATED" and w.gw.deliveries == []
+
+
+def test_audit_chain_detects_tampering():
+    w = World()
+    w.drive()
+    assert w.store.verify_chain()
+    w.store.x("UPDATE events SET payload='{\"state\":\"SENT\"}' WHERE id=(SELECT MIN(id) FROM events WHERE kind='state')")
+    assert not w.store.verify_chain()
+
+
+def test_state_is_durable_across_processes(tmp_path):
+    db = str(tmp_path / "f.db")
+    w = World()
+    s1 = Store(db)
+    e1 = Engine(s1, w.ledger, w.model, MailGateway(), w.clock)
+    rid = e1.start_run()
+    e1.run(rid)
+    s1.db.close()
+    e2 = Engine(Store(db), w.ledger, w.model, MailGateway(), w.clock, worker="after-restart")
+    assert e2.status(rid)["status"] == "PAUSED" and len(e2.status(rid)["awaiting_approval"]) == 3
+
+
+def test_masking_in_traces_and_events(world):
+    world.drive()
+    blob = json.dumps([world.store.spans(i["id"]) for i in world.store.items(world.rid)])
+    for raw in ["marcus.bell@", "000123456789", "212-555-0142", "Dana", "Marcus", "ap@northwind-freight.example"]:
+        assert raw not in blob, raw
