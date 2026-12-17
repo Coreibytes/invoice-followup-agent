@@ -121,8 +121,8 @@ class Engine:
                 it = self.store.item(item_id)
                 if it["state"] in TERMINAL or it["state"] == "AWAITING_APPROVAL" or (stop_at and it["state"] == stop_at):
                     return it["state"]
-                if it["state"] == "SENDING" and it["next_at"] > self.clock.now():
-                    return "SENDING"
+                if it["state"] in ("SENDING", "APPROVED") and it["next_at"] > self.clock.now():
+                    return it["state"]
                 before = it["state"]
                 getattr(self, f"_h_{before}")(it)
                 self._tick()
@@ -165,14 +165,20 @@ class Engine:
                 hc = self.model.classify(old.body, self.prompt)
                 sp.set(intent=hc.intent, confidence=hc.confidence)
             history.append(hc.to_dict())
-        self._set(it, "CLASSIFIED", cls=cls.to_dict(), history=history, watermark=f"{msg.received}|{msg.id}" if msg else None,
+        self._set(it, "CLASSIFIED", cls=cls.to_dict(), history=history, watermark=self._watermark(inv.customer_id, inv.id),
                   reply=msg.body if msg else None)
+
+    def _watermark(self, customer_id: str, invoice_id: str) -> str:
+        """Hash of every message id in scope, so a message that sorts earlier or arrives on the same day still changes it."""
+        return sha([m.id for m in self.ledger.messages_for(customer_id, invoice_id)])
 
     def _siblings(self, it: dict) -> dict[str, Classification]:
         out = {}
         for o in self.store.items(it["run_id"]):
             if o["customer_id"] == it["customer_id"] and o["id"] != it["id"] and o["data"].get("cls"):
                 out[o["invoice_id"]] = Classification(**o["data"]["cls"])
+                for n, h in enumerate(o["data"].get("history", [])):  # an older dispute on a sibling still counts
+                    out[f"{o['invoice_id']}#h{n}"] = Classification(**h)
         return out
 
     def _decide(self, it: dict) -> Decision:
@@ -240,6 +246,11 @@ class Engine:
         def gate(result: str) -> None:
             tr.event("send_gate", "policy", result=result)
 
+        pend = self.store.q("SELECT * FROM outbox WHERE key=? AND item_id=? AND draft_version=?", key, it["id"], it["version"])
+        if pend and self.gateway.find(key):  # delivered by an earlier attempt that never recorded it: finish, do not re-judge
+            gate("already delivered under this key; recording it")
+            self._set(it, "SENDING", key=key)
+            return
         if not self._approval_ok(it):
             gate("no valid approval for this draft version")
             self._set(it, "AWAITING_APPROVAL")
@@ -248,9 +259,7 @@ class Engine:
             gate("invoice was paid while waiting")
             self._set(it, "SKIPPED", reason="paid before send")
             return
-        msg = self.ledger.latest_message(inv.customer_id, inv.id)
-        wm = f"{msg.received}|{msg.id}" if msg else None
-        if wm != it["data"].get("watermark"):
+        if self._watermark(inv.customer_id, inv.id) != it["data"].get("watermark"):
             gate("customer wrote since the draft was approved")
             self._invalidate(it, "new customer message arrived after approval", "NEW")
             return
@@ -306,7 +315,8 @@ class Engine:
                     self._task(it, "ar_clerk", "mail gateway kept failing")
                     self._set(it, "FAILED", reason="gateway failures")
                 else:
-                    self.store.save_item(it, self.clock.now(), self.worker)
+                    tr.event("send_gate", "policy", result="gateway failed; will re-run every send check before the next attempt")
+                    self._set(it, "APPROVED")  # not SENDING: the paid / new-message / policy checks run again on retry
                 return
         self._fault("after_gateway_before_mark")  # the nasty window: delivered, not yet recorded
         if recovered:
@@ -385,9 +395,9 @@ def check_invariants(store: Store, gateway: MailGateway, ledger: Ledger) -> list
         if inv.status != "open":
             bad.append(f"sent for an invoice that is not open: {inv.id}")
     sent_by_cust: dict[str, int] = {}
-    for r in store.q("SELECT i.customer_id c FROM outbox o JOIN items i ON i.id=o.item_id WHERE o.status='sent'"):
-        sent_by_cust[r["c"]] = sent_by_cust.get(r["c"], 0) + 1
+    for r in store.q("SELECT i.run_id r, i.customer_id c FROM outbox o JOIN items i ON i.id=o.item_id WHERE o.status='sent'"):
+        sent_by_cust[(r["r"], r["c"])] = sent_by_cust.get((r["r"], r["c"]), 0) + 1
     for c, n in sent_by_cust.items():
         if n > 1:
-            bad.append(f"customer {c} received {n} messages in one run")
+            bad.append(f"customer {c[1]} received {n} messages in run {c[0]}")
     return bad

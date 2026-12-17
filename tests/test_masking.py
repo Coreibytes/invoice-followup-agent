@@ -47,3 +47,9 @@ def test_api_view_masks_every_stored_field(tmp_path):
     w.eng.run(w.rid)
     s = w.eng.masker.obj(w.store.item(f"{w.rid}:INV-2042"))
     assert "marcus.bell@" not in str(s) and "Marcus" not in str(s)
+
+
+def test_timestamps_and_us_dates_survive_but_a_phone_after_them_does_not():
+    assert M.text("sent 2026-12-17 10:00:00 and 12/17/2026 10:00 and 2026-12-17T10:00:00Z") == "sent 2026-12-17 10:00:00 and 12/17/2026 10:00 and 2026-12-17T10:00:00Z"
+    out = M.text("on 2026-12-17 646-555-0177 called")
+    assert "2026-12-17" in out and "555" not in out

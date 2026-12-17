@@ -31,8 +31,8 @@ def customer_flag(sibling_cls: dict[str, Classification], own_invoice: str) -> t
     """A dispute, legal threat or payment claim on ANY invoice of a customer holds the others, however sure the read was:
     holding a chase is the cheap mistake, chasing a disputing customer is the expensive one."""
     for inv_id, c in sorted(sibling_cls.items()):
-        if inv_id != own_invoice and c.intent in CUSTOMER_HOLD_INTENTS:
-            return CUSTOMER_HOLD_INTENTS[c.intent], inv_id
+        if inv_id.split("#")[0] != own_invoice and c.intent in CUSTOMER_HOLD_INTENTS:
+            return CUSTOMER_HOLD_INTENTS[c.intent], inv_id.split("#")[0]
     return None
 
 

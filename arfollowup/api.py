@@ -15,7 +15,7 @@ DEFAULT_TOKENS = {"tok-clerk": ("pat", "ar_clerk"), "tok-manager": ("morgan", "a
 
 def make_server(engine: Engine, tokens: dict | None = None, host: str = "127.0.0.1", port: int = 0) -> ThreadingHTTPServer:
     tokens, lock = tokens or DEFAULT_TOKENS, threading.RLock()
-    store, mask = engine.store, engine.masker
+    store = engine.store
 
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a):  # quiet
@@ -41,7 +41,7 @@ def make_server(engine: Engine, tokens: dict | None = None, host: str = "127.0.0
                 return {}
 
         def _view(self, who, obj):
-            return obj if "pii" in ROLE_PERMS[who[1]] else mask.obj(obj)
+            return obj if "pii" in ROLE_PERMS[who[1]] else engine.masker.obj(obj)
 
         def _route(self, method: str) -> None:
             if self.path == "/healthz":
@@ -75,10 +75,12 @@ def make_server(engine: Engine, tokens: dict | None = None, host: str = "127.0.0
                             aps = [dict(r) for r in store.q("SELECT * FROM approvals WHERE item_id=? ORDER BY id", iid)]
                             return self._send(200, self._view(who, {"item": it, "drafts": drafts, "approvals": aps}))
                         if method == "GET" and parts[2:] == ["trace"]:
-                            return self._send(200, {"spans": mask.obj(store.spans(iid))})
+                            return self._send(200, {"spans": engine.masker.obj(store.spans(iid))})
                         if method == "GET" and parts[2:] == ["explain"]:
                             return self._send(200, {"lines": explain(store.spans(iid))})
                         if method == "POST" and parts[2:] in (["approve"], ["reject"]):
+                            if not isinstance(body.get("version"), int):
+                                return self._send(422, {"error": "version is required: say which draft version you reviewed"})
                             r = engine.decide_approval(iid, who[0], who[1], parts[2], body.get("note", ""), body.get("version"))
                             return self._send(200, r)
                         if method == "POST" and parts[2:] == ["edit"]:

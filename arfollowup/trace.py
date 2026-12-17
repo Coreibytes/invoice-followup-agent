@@ -51,6 +51,8 @@ def explain(spans: list[dict]) -> list[str]:
         n = s["name"]
         if n == "classify_reply":
             lines.append(f"Read the customer's reply as '{a.get('intent')}' (confidence {a.get('confidence')}), evidence: {a.get('evidence') or 'none'}.")
+        elif n == "classify_earlier_reply":
+            lines.append(f"Also read an earlier message from this customer: '{a.get('intent')}' (confidence {a.get('confidence')}).")
         elif n == "no_reply_on_file":
             lines.append("No customer reply on file, so nothing to classify.")
         elif n == "policy_decision":

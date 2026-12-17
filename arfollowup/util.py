@@ -54,9 +54,15 @@ _NUM = re.compile(r"(?<![\w$,])\+?\(?\d[\d ()./-]{6,}\d(?![\w])")
 _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
+_DATE_PREFIX = re.compile(r"^(\d{4}-\d{2}-\d{2}|\d{1,2}/\d{1,2}/\d{2,4})(?=\D|$)")
+
+
 def _mask_number(m: re.Match) -> str:
     t = m.group(0)
-    return t if _ISO.match(t) or len(re.sub(r"\D", "", t)) < 8 else "[number]"
+    d = _DATE_PREFIX.match(t)
+    if d:  # keep a leading date, still mask anything number-like after it
+        return d.group(0) + _NUM.sub(_mask_number, t[d.end():]) if t[d.end():].strip() else t
+    return t if len(re.sub(r"\D", "", t)) < 8 else "[number]"
 
 
 class Masker:
