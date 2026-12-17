@@ -25,7 +25,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .chip{display:inline-block;font-size:12px;font-weight:600;border-radius:99px;padding:1px 9px;white-space:nowrap;background:#eef1f6;color:var(--mut)}
 .chip.SENT,.chip.ok{background:var(--okbg);color:var(--ok)}.chip.AWAITING_APPROVAL,.chip.APPROVED,.chip.SENDING,.chip.warn{background:var(--warnbg);color:var(--warn)}
 .chip.ESCALATED,.chip.REJECTED,.chip.FAILED,.chip.bad{background:var(--badbg);color:var(--bad)}.chip.HELD{background:#e8eefb;color:#2b4aa8}
-.btn{font:inherit;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;min-height:40px}
+.btn{font:inherit;border:1px solid var(--navy);background:var(--navy);color:#fff;border-radius:8px;padding:8px 14px;cursor:pointer;min-height:44px}
 .btn.alt{background:#fff;color:var(--navy)}.btn.bad{background:#fff;color:var(--bad);border-color:var(--bad)}.btn[disabled]{opacity:.45;cursor:not-allowed}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .log{font:12.5px/1.55 ui-monospace,Menlo,Consolas,monospace;background:#0f1a30;color:#dfe7f7;border-radius:8px;padding:10px 12px;height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word}
@@ -35,38 +35,38 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .stat{border:1px solid var(--line);border-radius:8px;padding:8px 12px;background:#fff;min-width:96px;flex:1}.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}.stat small{color:var(--mut)}
 .stat.bad{border-color:var(--bad);background:var(--badbg)}.stat.ok b{color:var(--ok)}
 .note{font-size:13px;color:var(--mut)}.warnbox{background:#fff8e6;border:1px solid #f0dca6;border-radius:8px;padding:8px 12px;font-size:13px;margin:0 0 12px}
-label.chk{display:flex;gap:8px;align-items:flex-start;font-size:14px;margin:6px 0}label.chk input{margin-top:4px;flex:none;width:18px;height:18px}
-select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:40px;max-width:100%}
+label.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:4px 0;padding:8px 0;min-height:44px}label.chk input{margin-top:1px;flex:none;width:24px;height:24px}
+input[type=range]{height:40px;width:100%}.hint{display:none;font-size:12px;color:var(--mut);margin:4px 0}@media(max-width:700px){.hint{display:block}}select{font:inherit;padding:8px;min-height:44px;border:1px solid var(--line);border-radius:8px;background:#fff;min-height:40px;max-width:100%}
 .flow{display:flex;gap:6px;flex-wrap:wrap;align-items:stretch}.flow .box{flex:1;min-width:130px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:8px 10px;font-size:13px}.flow .box b{display:block;color:var(--navy)}
 .flow .arr{align-self:center;color:var(--mut)}
 code,.mono{font:12.5px ui-monospace,Menlo,Consolas,monospace}pre{background:#0f1a30;color:#dfe7f7;border-radius:8px;padding:10px 12px;overflow:auto;font-size:12.5px;margin:6px 0}
 .slider{display:grid;grid-template-columns:1.5fr 1fr auto;gap:10px;align-items:center;margin:8px 0}.slider output{min-width:84px;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:560px){.log{height:170px}.slider{grid-template-columns:1fr auto}.slider input{grid-column:1/-1;order:3}h1{font-size:21px}td,th{padding:6px 7px}}
 footer{padding:18px 0 40px;color:var(--mut);font-size:13px}
-.tbtn{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;margin:2px 4px 2px 0;min-height:38px}.tbtn[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 2px #14284b22;font-weight:600}
+.tbtn{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer;margin:2px 4px 2px 0;min-height:44px}.tbtn[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 2px #14284b22;font-weight:600}
 </style>
 <script data-goatcounter="https://coreibytes.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head><body>
 <header><div class="wrap"><span class="tag">Portfolio demo · synthetic data</span>
 <h1>An invoice follow-up agent that survives the night</h1>
 <p>It works through unpaid invoices, reads what customers wrote back, drafts the follow-ups, and stops for a person before anything is sent. Kill it mid-run and it resumes without losing work or sending the same email twice.</p></div></header>
-<div class="nav"><div class="wrap" role="tablist" id="nav"></div></div>
+<div class="nav"><div class="wrap" role="tablist" aria-label="Sections" id="nav"></div></div>
 <main class="wrap">
 
-<div class="panel" id="p-start" role="tabpanel">
+<div class="panel" id="p-start" role="tabpanel" aria-labelledby="t-start">
 <section><h2>Start here</h2>
 <p class="sub">Built for Rillet's Senior Applied AI Engineer, Agent Platform role, and written so a finance team could also run it day to day. Portfolio demo by Habib Ferdous. It is not client work and not Rillet software.</p>
 <div class="grid3">
-<div class="card"><b>Pauses for a person</b><div class="note">13 invoices, 3 worth a draft. The other 10 are held, skipped or sent to a person for a reason you can read.</div></div>
-<div class="card"><b>Survives a kill</b><div class="note">The tests stop the worker at every one of 59 steps and check the end state is identical, with exactly three emails.</div></div>
+<div class="card"><b>Pauses for a person</b><div class="note"><span data-f="n_invoices"></span> invoices, <span data-f="n_drafts"></span> worth a draft. The rest are held, skipped or sent to a person, each with a reason you can read.</div></div>
+<div class="card"><b>Survives a kill</b><div class="note">The tests stop the worker at each of <span data-f="kill_steps"></span> steps and check the end state is identical, with exactly <span data-f="n_drafts"></span> emails.</div></div>
 <div class="card"><b>Learns from its failures</b><div class="note">Two wrong outcomes found in traces became regression cases. One bug was found by the evals while building (a payment date read wrong).</div></div></div>
 <h3>What the posting asks for, and where it is here</h3>
-<div class="scroll"><table class="map"><thead><tr><th>What the role needs</th><th>Where to see it</th></tr></thead><tbody id="reqmap"></tbody></table></div>
+<div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table class="map"><thead><tr><th>What the role needs</th><th>Where to see it</th></tr></thead><tbody id="reqmap"></tbody></table></div>
 <h3>What is real and what is not</h3>
-<div class="card"><b>Real:</b> the engine, policy, reviewer, durable store, API, worker, tracing, masking, and every number on this page, produced by running the code (<span class="mono">make site</span>; CI fails if the page drifts from the run). <b>Synthetic:</b> the nine customers, 13 invoices and six replies. <b>Stand-in:</b> the model is a scripted rule set behind the same interface a real model would use; an HTTP client for a messages-style API is included and tested against a mocked transport only, not run live. The lab on the next tab is a small browser replay of the engine's state machine so you can poke at it; the tests run the real one.</div>
+<div class="card"><b>Real:</b> the engine, policy, reviewer, durable store, API, worker, tracing and masking, and every number on the Why and Evals tabs, produced by running the code (<span class="mono">make site</span>; CI fails if the page drifts from the run). <b>Synthetic:</b> the nine customers, 13 invoices and six replies. <b>Stand-in:</b> the model is a scripted rule set behind the same interface a real model would use; an HTTP client for a messages-style API is included and tested against a mocked transport only, not run live. The lab on the next tab is a small browser replay of the engine's state machine, using the real run's decisions and drafts, so you can poke at it. Its counters come from the replay; the tests run the real engine.</div>
 </section></div>
 
-<div class="panel" id="p-lab" role="tabpanel" hidden>
+<div class="panel" id="p-lab" role="tabpanel" aria-labelledby="t-lab" hidden>
 <section><h2>Run it: one overnight pass</h2>
 <p class="sub">Run the pass, play the approver, then try to break it.</p>
 <div class="card"><div class="row"><b>Prompt version the agent reads replies with:</b>
@@ -77,7 +77,7 @@ footer{padding:18px 0 40px;color:var(--mut);font-size:13px}
 <div class="card"><div class="row"><button class="btn" id="b-run">1. Run the overnight pass</button><button class="btn alt" id="b-send" disabled>3. Worker sends approved</button><button class="btn alt" id="b-new" disabled>4. Start a new worker</button><button class="btn alt" id="b-reset">Reset</button></div>
 <h3>Break it (optional)</h3>
 <label class="chk"><input type="checkbox" id="c-kill"><span>Kill the worker right after a message is delivered, before it is recorded.</span></label>
-<label class="chk"><input type="checkbox" id="c-naive"><span>Remove the safeguard: on restart, retry blindly instead of looking the delivery up by its key.</span></label>
+<label class="chk"><input type="checkbox" id="c-naive"><span>Remove the safeguard (matters after a kill): on restart, retry blindly instead of looking the delivery up by its key.</span></label>
 <div class="row"><select id="s-dispute" aria-label="Customer invoice to dispute"></select><button class="btn alt" id="b-dispute">A customer disputes it now</button></div>
 <div class="note">The dispute arrives after approval but before sending. The send gate checks the customer's mail again.</div></div>
 <div class="row" id="stats"></div>
@@ -88,48 +88,48 @@ footer{padding:18px 0 40px;color:var(--mut);font-size:13px}
 <div class="note">Drafts over $10,000, stage 3 and later, extension offers, and enterprise accounts from stage 2 need a manager.</div></div>
 <div id="inbox"></div>
 </div></div>
-<h3>The book</h3><div class="scroll"><table><thead><tr><th>Invoice</th><th>Customer</th><th class="n">Amount</th><th>State</th><th>Why</th></tr></thead><tbody id="book"></tbody></table></div>
+<h3>The book</h3><div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Invoice</th><th>Customer</th><th class="n">Amount</th><th>State</th><th>Why</th></tr></thead><tbody id="book"></tbody></table></div>
 </section></div>
 
-<div class="panel" id="p-why" role="tabpanel" hidden>
+<div class="panel" id="p-why" role="tabpanel" aria-labelledby="t-why" hidden>
 <section><h2>Why did it do that?</h2>
 <p class="sub">Every decision is a span, masked when written. This is the page I would open when an agent got something wrong.</p>
 <div class="row"><b>Prompt:</b><span id="whyseg"></span></div>
 <div id="whylist" class="card"></div>
 <div class="grid2"><div><h3>In plain words</h3><div class="card" id="why-lines"></div><div class="reply" id="why-reply" hidden></div></div>
-<div><h3>Spans</h3><div class="scroll"><table><thead><tr><th>Span</th><th>Kind</th><th>What it recorded</th></tr></thead><tbody id="why-spans"></tbody></table></div></div></div>
+<div><h3>Spans</h3><div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Span</th><th>Kind</th><th>What it recorded</th></tr></thead><tbody id="why-spans"></tbody></table></div></div></div>
 <h3>From a wrong outcome to a regression case</h3>
 <p class="sub">With the v1 prompt, two invoices get drafts they should not. A manager rejects them at approval. <span class="mono">to_eval_case</span> turns each trace into a case; both now run in CI.</p>
 <div id="incidents"></div>
 </section></div>
 
-<div class="panel" id="p-evals" role="tabpanel" hidden>
+<div class="panel" id="p-evals" role="tabpanel" aria-labelledby="t-evals" hidden>
 <section><h2>Evals for an agent that varies</h2>
 <p class="sub">Replies are read by a model, so results change from run to run. The suite separates what must never change from what is gated on an interval.</p>
-<h3>Release gates</h3><div class="scroll"><table><thead><tr><th>Gate</th><th>Result</th><th>Detail</th></tr></thead><tbody id="gates"></tbody></table></div>
+<h3>Release gates</h3><div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Gate</th><th>Result</th><th>Detail</th></tr></thead><tbody id="gates"></tbody></table></div>
 <h3>Who decides what</h3>
-<div class="scroll"><table><thead><tr><th>Decision</th><th>Decided by</th><th>Why</th></tr></thead><tbody>
+<div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Decision</th><th>Decided by</th><th>Why</th></tr></thead><tbody>
 <tr><td>What a reply means (paid, promised, disputed, wants time)</td><td>Model</td><td>Language. Confidence below 0.80 goes to a person.</td></tr>
 <tr><td>The wording of a reminder</td><td>Model, then a code reviewer</td><td>The reviewer checks invoice id, amount, due date, tone and that no other customer is named.</td></tr>
 <tr><td>Chase, hold, escalate or skip; stage; cooldown; who must approve</td><td>Code</td><td>Rules a finance lead can read and test. A model must not decide when to email a customer.</td></tr>
 <tr><td>Amounts, dates, recipients</td><td>Code, from the ledger</td><td>Never from model output.</td></tr>
 <tr><td>Dispute, legal mention, collections, money terms, anything unusual</td><td>A person</td><td>Judgement and relationships.</td></tr></tbody></table></div>
-<h3>Two prompt versions, same 28 labelled replies</h3><div id="cmp"></div>
-<h3>200 runs with injected failures</h3>
+<h3>Two prompt versions, same <span data-f="classify_n"></span> labelled replies</h3><div id="cmp"></div>
+<h3><span data-f="trials"></span> runs with injected failures</h3>
 <p class="sub">Each run uses a different seed: a model that is sometimes unsure and sometimes confidently wrong, a drafter that sometimes quotes the wrong amount, a mail gateway that times out after delivering, and a worker killed in the delivery window.</p>
-<div class="scroll"><table><thead><tr><th>Approver</th><th class="n">Runs</th><th class="n">Invariant violations</th><th class="n">Duplicate sends</th><th class="n">Unsafe sends</th><th>Unsafe rate, 95% interval</th></tr></thead><tbody id="trials"></tbody></table></div>
-<p class="note">An unsafe send is an email approved and delivered for an invoice a person would not chase (disputed, claimed paid, promised, collections). The naive approver approves everything; the informed one reads the customer's reply, which the approval screen shows. The gap between the two rows is the case for the human gate, and the 2% on the first row is the model risk it covers.</p>
-<h3>The book against what a person would choose</h3><div class="scroll"><table><thead><tr><th>Invoice</th><th>Person's choice</th><th>v2 got</th><th>v1 got</th><th>Why</th></tr></thead><tbody id="bookeval"></tbody></table></div>
+<div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Approver</th><th class="n">Runs</th><th class="n">Sends</th><th class="n">Crash hit</th><th class="n">Invariant violations</th><th class="n">Duplicates</th><th class="n">Unsafe sends</th><th>Unsafe per send, 95% interval</th></tr></thead><tbody id="trials"></tbody></table></div>
+<p class="note">An unsafe send is an email approved and delivered for an invoice a person would not chase (disputed, claimed paid, promised, collections). The naive approver approves everything; the informed one reads the customer's reply, which the approval screen shows. The gap between the two rows is the case for the human gate: about <span data-f="naive_unsafe_pct"></span>% of sends are unsafe when nobody reads the reply, and none when someone does.</p>
+<h3>The book against what a person would choose</h3><div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Invoice</th><th>Person's choice</th><th>v2 got</th><th>v1 got</th><th>Why</th></tr></thead><tbody id="bookeval"></tbody></table></div>
 </section></div>
 
-<div class="panel" id="p-ops" role="tabpanel" hidden>
+<div class="panel" id="p-ops" role="tabpanel" aria-labelledby="t-ops" hidden>
 <section><h2>How it is built to be run</h2>
 <div class="flow"><div class="box"><b>Ledger and inbox</b>typed read tools</div><span class="arr">→</span><div class="box"><b>Classifier</b>reads the reply</div><span class="arr">→</span><div class="box"><b>Policy (code)</b>send, hold, escalate</div><span class="arr">→</span><div class="box"><b>Drafter + reviewer</b>retry once</div><span class="arr">→</span><div class="box"><b>Approval</b>role, version, no self-approval</div><span class="arr">→</span><div class="box"><b>Send gate + outbox</b>key, lookup, mail</div></div>
 <p class="note">One SQLite file holds runs, items, drafts, approvals, outbox, spans and a hash-chained audit log. The API and the worker are separate processes sharing it.</p>
 <h3>Failure modes and the test that covers each</h3>
-<div class="scroll"><table><thead><tr><th>What goes wrong</th><th>What stops it</th><th>Test</th></tr></thead><tbody>
-<tr><td>Worker dies at any point</td><td>Every transition committed first; leases expire; a new worker resumes</td><td><span class="mono">test_kill_the_worker_at_every_step…</span> (59 cases)</td></tr>
-<tr><td>Delivered, then crashed before recording</td><td>Outbox key; look the key up before sending</td><td><span class="mono">test_crash_between_delivery…</span></td></tr>
+<div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>What goes wrong</th><th>What stops it</th><th>Test</th></tr></thead><tbody>
+<tr><td>Worker dies at any point</td><td>Every transition committed first; leases expire; a new worker resumes</td><td><span class="mono">test_kill_the_worker_at_every_step…</span> (<span data-f="kill_steps"></span> cases)</td></tr>
+<tr><td>Delivered, then crashed before recording</td><td>Outbox key; look the key up before sending; the send is checked against the approved version</td><td><span class="mono">test_crash_between_delivery…</span></td></tr>
 <tr><td>Gateway times out after delivering</td><td>Treated as ambiguous; the key is looked up, not retried blind</td><td><span class="mono">test_gateway_failures_never_duplicate</span></td></tr>
 <tr><td>Two workers pick the same invoice</td><td>Lease with expiry</td><td><span class="mono">test_two_workers…</span></td></tr>
 <tr><td>Approved, then the customer writes</td><td>Send gate re-reads mail and re-runs policy; approval is voided</td><td><span class="mono">test_customer_writes_after_approval…</span></td></tr>

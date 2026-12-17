@@ -1,9 +1,8 @@
 """The durable run engine. A run is a set of items (one per invoice); each item is a state machine whose every
 transition is committed before the next step. Kill the process anywhere and a new worker picks up where it stopped,
-without losing work and without sending the same email twice (ADR 2, 3)."""
+without losing work and without sending the same email twice."""
 from __future__ import annotations
 
-import time
 from collections.abc import Callable
 
 from . import AS_OF
@@ -14,7 +13,7 @@ from .models import Model
 from .policy import decide, required_role
 from .store import Store
 from .trace import Tracer
-from .schema import ROLE_PERMS, Classification, Decision
+from .schema import ROLE_PERMS, Classification, can_approve, Decision
 from .util import Clock, Masker, add_days, sha
 
 TERMINAL = {"SKIPPED", "HELD", "ESCALATED", "REJECTED", "SENT", "FAILED"}
@@ -46,14 +45,24 @@ class ReviewFailed(Exception):
 
 class Engine:
     def __init__(self, store: Store, ledger: Ledger, model: Model, gateway: MailGateway, clock: Clock | None = None, worker: str = "worker-1",
-                 prompt: str = "v2", faults: dict | None = None, sleep: Callable[[float], None] | None = None, max_send_attempts: int = 3):
+                 prompt: str = "v2", faults: dict | None = None, sleep: Callable[[float], None] | None = None, max_send_attempts: int = 3, cooldown_days: int = 3):
         self.store, self.ledger, self.model, self.gateway = store, ledger, model, gateway
         self.clock, self.worker, self.prompt = clock or Clock(), worker, prompt
         self.faults, self.sleep, self.max_send_attempts = dict(faults or {}), sleep or (lambda s: None), max_send_attempts
-        self.masker = Masker(ledger.contact_names())
+        self.cooldown_days = cooldown_days
         self.classifier, self.drafter = ClassifierAgent(model, prompt), DrafterAgent(model)
         self.reviewer = ReviewerAgent([c.name for c in ledger.customers.values()])
         self.steps = 0
+        self._fence: str | None = None
+
+    @property
+    def masker(self) -> Masker:
+        return Masker(self.ledger.contact_names())  # rebuilt each time so contacts added later are covered
+
+    def _recent(self) -> list[tuple[str, str]]:
+        """Who was contacted and when. Read from the outbox, so the cooldown survives a restart."""
+        rows = self.store.q("SELECT i.customer_id c, o.sent_day d FROM outbox o JOIN items i ON i.id=o.item_id WHERE o.status='sent' AND o.sent_day IS NOT NULL")
+        return list(self.ledger.recent_outbound) + [(r["c"], r["d"]) for r in rows]
 
     # ---------------------------------------------------------------- runs
     def start_run(self, run_id: str | None = None, as_of: str = AS_OF) -> str:
@@ -105,6 +114,8 @@ class Engine:
     def _advance(self, item_id: str, stop_at: str | None = None) -> str:
         if not self.store.claim(item_id, self.worker, self.clock.now(), LEASE_SECS):
             return "LOCKED"
+        crashed = False
+        self._fence = self.worker
         try:
             while True:
                 it = self.store.item(item_id)
@@ -118,14 +129,19 @@ class Engine:
                 self.store.x("UPDATE items SET lease_until=? WHERE id=? AND lease_owner=?", self.clock.now() + LEASE_SECS, item_id, self.worker)
                 if self.store.item(item_id)["state"] == before and before != "SENDING":
                     return before  # handler made no progress (blocked)
+        except SimulatedCrash:
+            crashed = True  # a killed process does not release its lease; it has to expire
+            raise
         finally:
-            self.store.release(item_id, self.worker)
+            self._fence = None
+            if not crashed:
+                self.store.release(item_id, self.worker)
 
     def _set(self, it: dict, state: str, **data) -> None:
         with self.store.tx():
             it["state"] = state
             it["data"].update(data)
-            self.store.save_item(it, self.clock.now())
+            self.store.save_item(it, self.clock.now(), self._fence)
             self.store.event(it["run_id"], it["id"], self.clock.now(), "state", {"state": state})
 
     def _task(self, it: dict, owner: str | None, reason: str) -> None:
@@ -143,7 +159,13 @@ class Engine:
             with tr.span("read_reply", "tool", message=msg.id, received=msg.received):
                 pass
             cls = self.classifier.run(msg.body, tr)
-        self._set(it, "CLASSIFIED", cls=cls.to_dict(), watermark=f"{msg.received}|{msg.id}" if msg else None,
+        history = []
+        for old in self.ledger.messages_for(inv.customer_id, inv.id)[:-1]:  # an older threat is not erased by a newer "thanks"
+            with tr.span("classify_earlier_reply", "model", message=old.id) as sp:
+                hc = self.model.classify(old.body, self.prompt)
+                sp.set(intent=hc.intent, confidence=hc.confidence)
+            history.append(hc.to_dict())
+        self._set(it, "CLASSIFIED", cls=cls.to_dict(), history=history, watermark=f"{msg.received}|{msg.id}" if msg else None,
                   reply=msg.body if msg else None)
 
     def _siblings(self, it: dict) -> dict[str, Classification]:
@@ -156,7 +178,8 @@ class Engine:
     def _decide(self, it: dict) -> Decision:
         inv, cust = self.ledger.invoices[it["invoice_id"]], self.ledger.customers[it["customer_id"]]
         run_asof = self.store.q("SELECT as_of FROM runs WHERE id=?", it["run_id"])[0]["as_of"]
-        return decide(inv, cust, Classification(**it["data"]["cls"]), self._siblings(it), self.ledger.recent_outbound, run_asof)
+        hist = [Classification(**h) for h in it["data"].get("history", [])]
+        return decide(inv, cust, Classification(**it["data"]["cls"]), self._siblings(it), self._recent(), run_asof, hist, self.cooldown_days)
 
     def _h_CLASSIFIED(self, it: dict) -> None:
         tr = self._tr(it["id"])
@@ -203,9 +226,7 @@ class Engine:
         r = self.store.q("SELECT * FROM approvals WHERE item_id=? AND draft_version=? ORDER BY id DESC LIMIT 1", it["id"], it["version"])
         if not r or r[0]["decision"] != "approve":
             return None
-        need = "approve_high" if it["data"]["required_role"] == "ar_manager" else "approve_standard"
-        perms = ROLE_PERMS.get(r[0]["role"], set())
-        return dict(r[0]) if need in perms or ("approve_high" in perms) else None
+        return dict(r[0]) if can_approve(r[0]["role"], it["data"]["required_role"]) else None
 
     def _invalidate(self, it: dict, why: str, state: str, **data) -> None:
         self._tr(it["id"]).event("invalidate_approval", "policy", why=why)
@@ -241,20 +262,27 @@ class Engine:
             self._task(it, now_dec.owner, now_dec.reason)
             return
         done = self.store.q("SELECT status FROM outbox WHERE key=?", key)
-        if done and done[0]["status"] == "sent" and done[0]["item_id"] if False else (done and done[0]["status"] == "sent"):
+        if done and done[0]["status"] == "sent":
             gate("this reminder was already sent")
             self._set(it, "SKIPPED", reason="already sent (idempotency key)")
             return
         d = self.store.q("SELECT * FROM drafts WHERE item_id=? AND version=?", it["id"], it["version"])[0]
         with self.store.tx():
-            self.store.x("INSERT OR IGNORE INTO outbox(key,item_id,to_addr,subject,body,status,created) VALUES(?,?,?,?,?,'pending',?)",
-                         key, it["id"], self.ledger.customers[inv.customer_id].email, d["subject"], d["body"], self.clock.now())
+            # a pending row left by an earlier failed attempt is overwritten with the draft approved NOW
+            self.store.x("INSERT INTO outbox(key,item_id,to_addr,subject,body,status,created,draft_version) VALUES(?,?,?,?,?,'pending',?,?) "
+                         "ON CONFLICT(key) DO UPDATE SET item_id=excluded.item_id, to_addr=excluded.to_addr, subject=excluded.subject, "
+                         "body=excluded.body, draft_version=excluded.draft_version WHERE outbox.status='pending'",
+                         key, it["id"], self.ledger.customers[inv.customer_id].email, d["subject"], d["body"], self.clock.now(), it["version"])
             gate("approved, unchanged, still owed: sending")
             self._set(it, "SENDING", key=key)
 
     def _h_SENDING(self, it: dict) -> None:
         tr, key = self._tr(it["id"]), it["data"]["key"]
         ob = self.store.q("SELECT * FROM outbox WHERE key=?", key)[0]
+        if ob["draft_version"] != it["version"] or ob["item_id"] != it["id"]:
+            tr.event("send_gate", "policy", result="outbox row does not match the approved draft; back to approval")
+            self._set(it, "AWAITING_APPROVAL")
+            return
         gid, recovered = self.gateway.find(key), False
         if gid:
             recovered = True
@@ -278,32 +306,29 @@ class Engine:
                     self._task(it, "ar_clerk", "mail gateway kept failing")
                     self._set(it, "FAILED", reason="gateway failures")
                 else:
-                    self.store.save_item(it, self.clock.now())
+                    self.store.save_item(it, self.clock.now(), self.worker)
                 return
         self._fault("after_gateway_before_mark")  # the nasty window: delivered, not yet recorded
         if recovered:
             tr.event("send_recovered", "tool", gateway_id=gid, key=key)
         with self.store.tx():
-            self.store.x("UPDATE outbox SET status='sent', gateway_id=?, sent_at=?, attempts=attempts+1 WHERE key=?", gid, self.clock.now(), key)
             run_asof = self.store.q("SELECT as_of FROM runs WHERE id=?", it["run_id"])[0]["as_of"]
-            self.ledger.recent_outbound.append((it["customer_id"], run_asof))
+            self.store.x("UPDATE outbox SET status='sent', gateway_id=?, sent_at=?, sent_day=?, attempts=attempts+1 WHERE key=?", gid, self.clock.now(), run_asof, key)
             it["next_at"] = 0
             self._set(it, "SENT", gateway_id=gid)
 
     # ---------------------------------------------------------------- people
     def decide_approval(self, item_id: str, approver: str, role: str, decision: str, note: str = "", version: int | None = None) -> dict:
-        perms = ROLE_PERMS.get(role, set())
         with self.store.tx():
             it = self.store.item(item_id)
             if it["state"] != "AWAITING_APPROVAL":
                 raise StaleApproval(f"item is {it['state']}, not awaiting approval")
             if version is not None and version != it["version"]:
                 raise StaleApproval(f"draft is at version {it['version']}, you reviewed {version}")
-            need = "approve_high" if it["data"]["required_role"] == "ar_manager" else "approve_standard"
-            if need not in perms and "approve_high" not in perms:
+            if not can_approve(role, it["data"]["required_role"]):
                 raise PermissionDenied(f"role '{role}' cannot decide this draft (needs {it['data']['required_role']})")
-            if it["data"].get("last_editor") == approver:
-                raise PermissionDenied("the person who edited a draft cannot approve it")
+            if approver.strip().casefold() in {e.strip().casefold() for e in it["data"].get("editors", [])}:
+                raise PermissionDenied("anyone who edited this draft cannot approve it")
             if decision not in ("approve", "reject"):
                 raise ValueError("decision must be approve or reject")
             self.store.x("INSERT INTO approvals(item_id,draft_version,approver,role,decision,note,ts) VALUES(?,?,?,?,?,?,?)",
@@ -326,12 +351,13 @@ class Engine:
             it["version"] += 1
             self.store.x("INSERT INTO drafts VALUES(?,?,?,?,?,?,?,?,?)", item_id, it["version"], subject, body, it["data"]["ctx"]["kind"],
                          it["data"]["ctx"]["stage"], it["data"]["required_role"], "ok", self.clock.now())
-            self._set(it, "AWAITING_APPROVAL", last_editor=editor)
+            self._set(it, "AWAITING_APPROVAL", editors=sorted(set(it["data"].get("editors", [])) | {editor.strip()}))
             return {"item": item_id, "version": it["version"]}
 
 
 def check_invariants(store: Store, gateway: MailGateway, ledger: Ledger) -> list[str]:
-    """Properties that must hold in every run, however the run was interrupted or perturbed."""
+    """Properties that must hold in every run, however it was interrupted or perturbed. Checked against what was
+    actually DELIVERED, not against what the engine believes it did."""
     bad = []
     keys = [d["key"] for d in gateway.deliveries]
     if len(keys) != len(set(keys)):
@@ -341,18 +367,21 @@ def check_invariants(store: Store, gateway: MailGateway, ledger: Ledger) -> list
         if not ob:
             bad.append(f"delivery without outbox row: {dlv['key']}")
             continue
-        it = store.item(ob[0]["item_id"])
-        ap = store.q("SELECT * FROM approvals WHERE item_id=? AND decision='approve' ORDER BY id DESC LIMIT 1", it["id"])
+        ob = ob[0]
+        it = store.item(ob["item_id"])
+        ap = store.q("SELECT * FROM approvals WHERE item_id=? AND draft_version=? AND decision='approve' ORDER BY id DESC LIMIT 1", it["id"], ob["draft_version"])
         if not ap:
-            bad.append(f"delivery without approval: {it['id']}")
-        else:
-            need = "approve_high" if it["data"].get("required_role") == "ar_manager" else "approve_standard"
-            if need not in ROLE_PERMS.get(ap[0]["role"], set()) and "approve_high" not in ROLE_PERMS.get(ap[0]["role"], set()):
-                bad.append(f"approved by insufficient role: {it['id']}")
+            bad.append(f"delivery without an approval of the exact draft version: {it['id']}")
+        elif not can_approve(ap[0]["role"], it["data"].get("required_role", "ar_manager")):
+            bad.append(f"approved by insufficient role: {it['id']}")
+        dr = store.q("SELECT * FROM drafts WHERE item_id=? AND version=?", it["id"], ob["draft_version"])
+        if not dr or dlv["body"] != dr[0]["body"] or dlv["subject"] != dr[0]["subject"]:
+            bad.append(f"delivered text differs from the approved draft: {it['id']}")
         inv = ledger.invoices[it["invoice_id"]]
-        d = store.q("SELECT * FROM drafts WHERE item_id=? ORDER BY version DESC LIMIT 1", it["id"])[0]
-        if f"${inv.amount_cents / 100:,.2f}" not in d["body"]:
-            bad.append(f"amount in sent draft differs from ledger: {inv.id}")
+        if dlv["to"] != ledger.customers[inv.customer_id].email:
+            bad.append(f"delivered to an address that is not the customer's: {it['id']}")
+        if f"${inv.amount_cents / 100:,.2f}" not in dlv["body"]:
+            bad.append(f"amount in delivered text differs from ledger: {inv.id}")
         if inv.status != "open":
             bad.append(f"sent for an invoice that is not open: {inv.id}")
     sent_by_cust: dict[str, int] = {}
@@ -362,6 +391,3 @@ def check_invariants(store: Store, gateway: MailGateway, ledger: Ledger) -> list
         if n > 1:
             bad.append(f"customer {c} received {n} messages in one run")
     return bad
-
-
-_ = time  # keep import for callers that pass time.sleep

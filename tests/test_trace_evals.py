@@ -38,7 +38,7 @@ def test_wilson_interval_sanity():
 def test_every_gate_passes_on_a_short_trial_run():
     r = run_evals.run_all(trials=40)
     # the interval gate on the naive approver needs the full 200 trials (CI runs it); a short run checks everything else
-    failed = {k: v for k, v in r["gates"].items() if not v["pass"] and "naive" not in k}
+    failed = {k: v for k, v in r["gates"].items() if not v["pass"] and "blind approver" not in k}
     assert not failed, failed
     assert r["trials"]["informed_approver"]["unsafe_sends"] == 0
 
@@ -50,3 +50,9 @@ def test_trials_are_reproducible():
 def test_the_book_matches_what_a_person_would_choose():
     assert run_evals.eval_book("v2")["match"] == 13
     assert run_evals.eval_book("v1")["match"] < 13  # the baseline prompt gets the book wrong, which is the point of the comparison
+
+
+def test_zero_trials_is_an_error_not_a_pass():
+    import pytest
+    with pytest.raises(ValueError):
+        run_evals.eval_trials(0)

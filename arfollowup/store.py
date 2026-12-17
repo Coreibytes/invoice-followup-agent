@@ -16,13 +16,17 @@ CREATE TABLE IF NOT EXISTS drafts(item_id TEXT, version INTEGER, subject TEXT, b
 CREATE TABLE IF NOT EXISTS approvals(id INTEGER PRIMARY KEY AUTOINCREMENT, item_id TEXT, draft_version INTEGER, approver TEXT, role TEXT,
   decision TEXT, note TEXT, ts REAL);
 CREATE TABLE IF NOT EXISTS outbox(key TEXT PRIMARY KEY, item_id TEXT, to_addr TEXT, subject TEXT, body TEXT, status TEXT, gateway_id TEXT,
-  attempts INTEGER DEFAULT 0, created REAL, sent_at REAL);
+  attempts INTEGER DEFAULT 0, created REAL, sent_at REAL, draft_version INTEGER, sent_day TEXT);
 CREATE TABLE IF NOT EXISTS spans(id INTEGER PRIMARY KEY AUTOINCREMENT, trace_id TEXT, parent INTEGER, name TEXT, kind TEXT, start REAL, end REAL,
   status TEXT, attrs TEXT);
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, item_id TEXT, ts REAL, kind TEXT, payload TEXT, prev TEXT, hash TEXT);
 CREATE INDEX IF NOT EXISTS ix_items_run ON items(run_id);
 CREATE INDEX IF NOT EXISTS ix_spans_trace ON spans(trace_id);
 """
+
+
+class LeaseLost(Exception):
+    """A worker tried to write an item whose lease had expired and been taken by another worker."""
 
 
 class Store:
@@ -83,9 +87,13 @@ class Store:
             out.append(d)
         return out
 
-    def save_item(self, item: dict, now: float) -> None:
-        self.x("UPDATE items SET state=?, version=?, data=?, attempts=?, next_at=?, updated=? WHERE id=?",
-               item["state"], item["version"], json.dumps(item["data"], sort_keys=True, default=str), item["attempts"], item["next_at"], now, item["id"])
+    def save_item(self, item: dict, now: float, owner: str | None = None) -> None:
+        """With an owner the write is fenced: it fails if that worker no longer holds the item's lease."""
+        c = self.x("UPDATE items SET state=?, version=?, data=?, attempts=?, next_at=?, updated=? WHERE id=? AND (? IS NULL OR lease_owner=?)",
+                   item["state"], item["version"], json.dumps(item["data"], sort_keys=True, default=str), item["attempts"], item["next_at"], now,
+                   item["id"], owner, owner)
+        if c.rowcount != 1:
+            raise LeaseLost(item["id"])
 
     def claim(self, item_id: str, owner: str, now: float, secs: float) -> bool:
         with self.tx():

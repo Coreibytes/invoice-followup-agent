@@ -8,29 +8,33 @@ function clear(e){while(e.firstChild)e.removeChild(e.firstChild)}
 
 /* ---------- tabs ---------- */
 var TABS=[["start","Start here"],["lab","Run it"],["why","Why this draft"],["evals","Evals"],["ops","Operate"]];
-function show(t){TABS.forEach(function(x){$("p-"+x[0]).hidden=x[0]!==t});[].forEach.call($("nav").children,function(b){b.setAttribute("aria-selected",b.dataset.t===t)});
+function show(t){TABS.forEach(function(x){$("p-"+x[0]).hidden=x[0]!==t});[].forEach.call($("nav").children,function(b){var on=b.dataset.t===t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
  if(location.hash!=="#"+t)history.replaceState(null,"","#"+t);
  if(window.goatcounter&&goatcounter.count&&t!=="start")goatcounter.count({path:"tab-"+t,title:"Tab: "+t,event:true})}
-TABS.forEach(function(x){var b=h("button",{role:"tab","data-t":x[0],text:x[1]});b.onclick=function(){show(x[0]);window.scrollTo(0,0)};$("nav").appendChild(b)});
+TABS.forEach(function(x){var b=h("button",{role:"tab",id:"t-"+x[0],"aria-controls":"p-"+x[0],"data-t":x[0],tabindex:"-1",text:x[1]});b.onclick=function(){show(x[0]);window.scrollTo(0,0)};$("nav").appendChild(b)});
+$("nav").addEventListener("keydown",function(e){var ks={ArrowRight:1,ArrowLeft:-1,Home:"h",End:"e"};if(!(e.key in ks))return;var bs=[].slice.call($("nav").children),i=bs.indexOf(document.activeElement);
+ var j=ks[e.key]==="h"?0:ks[e.key]==="e"?bs.length-1:(i+ks[e.key]+bs.length)%bs.length;e.preventDefault();bs[j].focus();show(bs[j].dataset.t)});
+window.addEventListener("hashchange",function(){var t=location.hash.slice(1);if(TABS.some(function(x){return x[0]===t}))show(t)});
+[].forEach.call(document.querySelectorAll("[data-f]"),function(e){e.textContent=D.facts[e.getAttribute("data-f")]});
 
 /* ---------- requirement map ---------- */
-[["Agents that work through unpaid invoices, check who has replied, and draft follow-ups for review","Run it: 13 invoices, six customer replies read, three drafts queued for a person."],
+[["Agents that work through unpaid invoices, check who has replied, and draft follow-ups for review","Run it: every invoice in the book, the customer replies read, drafts queued for a person."],
  ["Think through what the model decides, what code decides, and when to ask a person","Evals, 'Who decides what', and policy.py: every send/hold/escalate rule is code with a rule id."],
  ["Connect agents to tools and financial data; let users see how an answer was reached","Why this draft: plain-English reasoning and the masked span tree behind it."],
  ["Reusable routines that run overnight, pause for approval, and resume without losing work or double-sending","Run it (kill the worker, remove the safeguard) and Operate (failure table; a test per row)."],
  ["Dig into traces, find why an agent was wrong, turn it into an eval","Why this draft, bottom: two traces turned into regression cases by code."],
  ["APIs, background jobs, debugging across services","A JSON API and a worker as separate processes on one durable store; hash-chained audit log; role-based access."],
- ["Test results that vary from run to run","Evals: 200 seeded runs with injected failures. Invariants must hold in every run; quality is gated on an interval."],
+ ["Test results that vary from run to run","Evals: seeded runs with injected failures. Invariants must hold in every run; quality is gated on an interval."],
  ["Learn how someone does their job and decide what to hand to an agent","Operate: a shadow-mode rollout plan, and the clerk/manager split that mirrors who approves today."],
  ["Bonus: agents that call tools, delegate, or wait for human review","Classifier, drafter and reviewer hand off in order; the run waits for a person."],
- ["Bonus: compare models and prompts on examples with known answers","Evals: prompt v1 against v2 on 28 labelled replies, misses listed."],
+ ["Bonus: compare models and prompts on examples with known answers","Evals: prompt v1 against v2 on the labelled replies, misses listed."],
  ["Make teams change how they work, with a measured outcome","Operate: rollout plan and an adjustable business case. The numbers are assumptions, labelled."]
 ].forEach(function(r){$("reqmap").appendChild(h("tr",null,h("td",{text:r[0]}),h("td",{text:r[1]})))});
 
 /* ---------- shared: prompt toggle ---------- */
 var prompt_="v2",labState,deliveries,killArmed,injected;
-function seg(host,cb){clear(host);["v1","v2"].forEach(function(p){var b=h("button",{class:"tbtn","aria-pressed":p===prompt_,text:p==="v1"?"v1: keyword baseline":"v2: handles negation, dates, procurement language"});
- b.onclick=function(){prompt_=p;seg($("promptseg"),labReset);seg($("whyseg"),renderWhy);labReset();renderWhy()};host.appendChild(b)})}
+function seg(host){clear(host);["v1","v2"].forEach(function(p){var b=h("button",{class:"tbtn","aria-pressed":p===prompt_,text:p==="v1"?"v1: keyword baseline":"v2: handles negation, dates, procurement language"});
+ b.onclick=function(){var had=labState&&Object.keys(labState).some(function(k){return labState[k].state!=="NEW"});prompt_=p;seg($("promptseg"));seg($("whyseg"));labReset();if(had)log("Prompt changed to "+p+": the earlier run was discarded.","y");renderWhy()};host.appendChild(b)})}
 var items=function(){return D[prompt_].items};
 var truth={};D.v2.items.forEach(function(i){truth[i.invoice]=i.action==="draft"});
 
@@ -112,7 +116,7 @@ function renderWhy(){
  var det=h("details",null,h("summary",{text:"Every case, with the misses of v2 left visible"}));var t2=h("table"),h2=h("tr");["Case","Reply","Expected","v1","v2"].forEach(function(x){h2.appendChild(h("th",{text:x}))});t2.appendChild(h("thead",null,h2));var b2=h("tbody");
  c.v2.rows.forEach(function(r,ix){var r1=c.v1.rows[ix];b2.appendChild(h("tr",null,h("td",{text:r.id}),h("td",{text:D.evals.classify_text[r.id]}),h("td",{text:r.expected}),h("td",null,h("span",{class:"chip "+(r1.ok?"ok":"bad"),text:r1.got})),h("td",null,h("span",{class:"chip "+(r.ok?"ok":"bad"),text:r.got}),r.known_gap?h("div",{class:"note",text:r.known_gap}):null)))});
  t2.appendChild(b2);det.appendChild(h("div",{class:"scroll"},t2));cmp.appendChild(det);
- var tr=$("trials");Object.keys(D.evals.trials).forEach(function(k){var v=D.evals.trials[k];tr.appendChild(h("tr",null,h("td",{text:k.replace(/_/g," ")}),h("td",{class:"n",text:v.runs}),h("td",{class:"n",text:v.violations}),h("td",{class:"n",text:v.duplicates}),h("td",{class:"n",text:v.unsafe_sends}),h("td",{text:(v.unsafe_rate*100).toFixed(2)+"% ("+(v.unsafe_ci95[0]*100).toFixed(2)+"–"+(v.unsafe_ci95[1]*100).toFixed(2)+"%)"})))});
+ var tr=$("trials");["naive_approver","informed_approver"].forEach(function(k){var v=D.evals.trials[k];tr.appendChild(h("tr",null,h("td",{text:k.replace(/_/g," ").replace("naive","blind")}),h("td",{class:"n",text:v.runs}),h("td",{class:"n",text:v.sends}),h("td",{class:"n",text:v.crash_windows_hit}),h("td",{class:"n",text:v.violations}),h("td",{class:"n",text:v.duplicates}),h("td",{class:"n",text:v.unsafe_sends}),h("td",{text:(v.unsafe_rate*100).toFixed(2)+"% ("+(v.unsafe_ci95[0]*100).toFixed(2)+"–"+(v.unsafe_ci95[1]*100).toFixed(2)+"%)"})))});
  var be=$("bookeval");D.evals.book.v2.rows.forEach(function(r,ix){var r1=D.evals.book.v1.rows[ix];be.appendChild(h("tr",null,h("td",{text:r.invoice}),h("td",{text:r.expected}),h("td",null,h("span",{class:"chip "+(r.ok?"ok":"bad"),text:r.got})),h("td",null,h("span",{class:"chip "+(r1.ok?"ok":"bad"),text:r1.got})),h("td",{text:r.why})))})})();
 
 /* ---------- business case ---------- */
@@ -122,6 +126,6 @@ function roi(){var v=function(i){return +$("r"+i).value};
  $("roi").textContent=saved>0?"About "+saved.toFixed(1)+" hours a week back (from "+now.toFixed(1)+" to "+after.toFixed(1)+"), roughly $"+Math.round(saved*52*v(5)).toLocaleString("en-US")+" a year at this cost. An assumption model, not a measured result.":"At these settings the agent does not save time: review costs as much as doing it by hand."}
 for(var k=1;k<=5;k++)$("r"+k).oninput=roi;roi();
 
-seg($("promptseg"),labReset);seg($("whyseg"),renderWhy);labReset();renderWhy();
+seg($("promptseg"));seg($("whyseg"));labReset();renderWhy();
 var start=(location.hash||"#start").slice(1);show(TABS.some(function(x){return x[0]===start})?start:"start");
 })();

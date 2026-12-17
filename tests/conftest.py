@@ -11,13 +11,13 @@ from arfollowup.util import Clock
 class World:
     def __init__(self, **kw):
         self.store, self.ledger, self.gw, self.clock = Store(), Ledger(), MailGateway(**kw.pop("gw", {})), Clock()
-        self.kw = kw
         self.model = kw.pop("model", None) or ScriptedModel()
-        self.eng = self.engine("worker-1", **{k: v for k, v in kw.items() if k != "model"})
+        self.kw = kw
+        self.eng = self.engine("worker-1", **{k: v for k, v in kw.items() if k == "faults"})
         self.rid = self.eng.start_run()
 
     def engine(self, worker, **kw):
-        return Engine(self.store, self.ledger, self.model, self.gw, self.clock, worker=worker, **kw)
+        return Engine(self.store, self.ledger, self.model, self.gw, self.clock, worker=worker, **{**{k: v for k, v in self.kw.items() if k != "faults"}, **kw})
 
     def approve_all(self, eng=None, role="ar_manager", who="morgan"):
         eng = eng or self.eng

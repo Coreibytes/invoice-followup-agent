@@ -13,8 +13,8 @@ def inv(days_overdue, amount=100_000, status="open", cust="C3"):
     return Invoice("INV-X", cust, amount, add_days("2026-12-17", -days_overdue), status)
 
 
-def go(i, cls=NONE, sib=None, recent=None):
-    return decide(i, L.customers[i.customer_id], cls, sib or {}, recent or [])
+def go(i, cls=NONE, sib=None, recent=None, history=None):
+    return decide(i, L.customers[i.customer_id], cls, sib or {}, recent or [], history=history)
 
 
 @pytest.mark.parametrize("days,stage", [(0, 0), (-5, 0), (1, 1), (6, 1), (7, 2), (20, 2), (21, 3), (44, 3), (45, 4), (200, 4)])
@@ -36,14 +36,16 @@ def test_replies_that_stop_a_chase(intent, rule):
 
 def test_low_confidence_goes_to_a_person_even_for_benign_reads():
     assert go(inv(10), Classification("promise_to_pay", 0.79, "2027-01-01")).rule == "R2"
-    assert go(inv(10), Classification("none", 0.1)).action == "draft"  # 'none' is not a claim, so nothing to doubt
+    assert go(inv(10), Classification("none", 0.5)).action == "draft"
+    assert go(inv(10), Classification("none", 0.05)).rule == "R2"  # a reply nobody could read is not "no reply"
+    assert go(inv(10), Classification("refund_request", 0.99)).rule == "R2"  # a label the policy does not know goes to a person
     assert go(inv(10), Classification("dispute", 0.8)).rule == "R4"  # exactly at the threshold is accepted
 
 
 def test_sibling_flag_holds_other_invoices_but_not_for_benign_intents():
     assert go(inv(10), NONE, {"INV-Y": Classification("dispute", 0.9)}).rule == "R6:dispute"
     assert go(inv(10), NONE, {"INV-Y": Classification("extension_request", 0.9)}).action == "draft"
-    assert go(inv(10), NONE, {"INV-Y": Classification("dispute", 0.5)}).action == "draft"  # a doubtful read does not freeze a customer
+    assert go(inv(10), NONE, {"INV-Y": Classification("dispute", 0.5)}).rule == "R6:dispute"  # a doubtful dispute still holds the others
 
 
 def test_promise_in_the_future_holds_and_a_broken_promise_does_not():
@@ -59,6 +61,21 @@ def test_out_of_office_without_date_defaults_to_three_days():
 def test_collections_is_never_automated():
     assert go(inv(COLLECTIONS_DAYS - 1)).action == "draft"
     assert go(inv(COLLECTIONS_DAYS)).rule == "R9"
+
+
+def test_an_older_threat_is_not_erased_by_a_newer_thanks():
+    old = [Classification("legal_threat", 0.9), Classification("none", 0.7)]
+    assert go(inv(10), NONE, history=old).rule == "R3b"
+    assert go(inv(10), NONE, history=[Classification("none", 0.7)]).action == "draft"
+
+
+def test_non_usd_invoices_go_to_a_person():
+    i = Invoice("INV-X", "C3", 100_000, "2026-12-01", "open", "EUR")
+    assert go(i).rule == "R12"
+
+
+def test_cooldown_hold_ends_three_days_after_the_last_contact():
+    assert go(inv(10), recent=[("C3", "2026-12-15")]).hold_until == "2026-12-18"
 
 
 def test_cooldown():
