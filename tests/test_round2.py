@@ -207,3 +207,53 @@ def test_a_simulated_crash_in_a_worker_does_not_survive_as_a_second_delivery():
     keys = [d["key"] for d in w.gw.deliveries]
     assert len(keys) == len(set(keys))
     assert not check_invariants(w.store, w.gw, w.ledger, strict=True)
+
+
+def test_an_unknown_attempt_is_never_sent_again_even_if_the_worker_died_before_the_state_change():
+    w = _opaque_world(deliver=True)
+    it = w.store.item(f"{w.rid}:INV-2043")
+    w.eng.decide_approval(it["id"], "pat", "ar_clerk", "approve", version=it["version"])
+    w.eng.run(w.rid)
+    assert len(w.gw.deliveries) == 1
+    # Put the world back into the half-written state: attempt marked unknown, item still SENDING.
+    row = w.store.item(it["id"])
+    row["state"] = "SENDING"
+    w.store.save_item(row, w.clock.now(), None)
+    w.store.x("UPDATE outbox SET status='unknown' WHERE invoice_id='INV-2043'")
+    w.clock.advance(1000)
+    w.engine("worker-2").run(w.rid)
+    assert len(w.gw.deliveries) == 1
+    assert w.store.item(it["id"])["state"] == "RECONCILING"
+
+
+def test_a_reservation_left_on_a_finished_item_is_released():
+    w = World()
+    w.eng.run(w.rid)
+    it = w.store.item(f"{w.rid}:INV-2043")
+    w.eng.decide_approval(it["id"], "pat", "ar_clerk", "approve", version=it["version"])
+    w.store.x("INSERT INTO outbox(key,item_id,run_id,customer_id,invoice_id,to_addr,subject,body,payload_hash,status,created,draft_version,facts) "
+              "VALUES('stale',?,?,?,?,'x','s','b','h','pending',0,1,'{}')", "run:none", w.rid, "C3", "INV-2049")
+    w.store.x("UPDATE outbox SET item_id=? WHERE key='stale'", f"{w.rid}:INV-2049")
+    w.eng.run(w.rid)
+    assert w.store.q("SELECT status FROM outbox WHERE key='stale'")[0]["status"] == "failed"
+    assert w.store.item(it["id"])["state"] == "SENT"
+
+
+def test_a_resolved_message_that_is_edited_blocks_again():
+    w = World()
+    w.eng.run(w.rid)
+    w.eng.resolve("C2", "M-901", "morgan", "ar_manager", "settled with procurement")
+    w.eng.run(w.rid)
+    assert w.states()["INV-2042"] == "AWAITING_APPROVAL"
+    i = next(n for n, m in enumerate(w.ledger.messages) if m.id == "M-901")
+    w.ledger.messages[i] = replace(w.ledger.messages[i], body="Our attorney will contact you. Stop contacting us.")
+    w.eng.run(w.rid)
+    assert w.states()["INV-2042"] in ("ESCALATED", "HELD")
+    assert not w.gw.deliveries
+
+
+def test_second_draft_for_a_contacted_customer_is_held_in_either_order():
+    from arfollowup.story import scenarios
+    sc = scenarios("v1")
+    assert sc["INV-2042"]["then"]["INV-2052"]["state"] == "HELD"
+    assert sc["INV-2052"]["then"]["INV-2042"]["state"] == "HELD"

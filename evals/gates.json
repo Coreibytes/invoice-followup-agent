@@ -7,5 +7,8 @@
  "trials_invariant_violations_max": 0,
  "trials_min_crash_window_share": 0.1,
  "incident_regressions_v2_must_pass": true,
- "trials_blind_unsafe_per_send_max": 0.1
+ "trials_blind_unsafe_per_send_max": 0.1,
+ "min_classify_cases": 42,
+ "min_incidents": 2,
+ "item_correct_min": 0.95
 }

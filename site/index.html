@@ -208,7 +208,7 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 <tr><td>Approved, then the customer writes</td><td>Send gate re-reads mail and re-runs policy; approval is voided</td><td><span class="mono">test_customer_writes_after_approval…</span></td></tr>
 <tr><td>Partial payment after approval</td><td>Stop the old reminder and require fresh approval for the new balance.</td><td><span class="mono">test_partial_payment_between_immediate_attempts…</span></td></tr>
 <tr><td>Draft edited after review</td><td>New version; approvals bind to a version; editor cannot approve</td><td><span class="mono">test_editing_invalidates…</span></td></tr>
-<tr><td>Same reminder in a later run</td><td>Key is invoice + stage + kind</td><td><span class="mono">test_second_run_never_resends…</span></td></tr>
+<tr><td>Same reminder in a later run</td><td>Attempt id covers invoice, stage, kind, recipient and exact text</td><td><span class="mono">test_second_run_never_resends…</span></td></tr>
 <tr><td>Personal data in logs</td><td>Masked when a span is written; API masks by role</td><td><span class="mono">test_masking…</span>, <span class="mono">test_personal_data…</span></td></tr>
 <tr><td>Someone edits the audit trail</td><td>Hash chain fails verification</td><td><span class="mono">test_audit_chain_detects_tampering</span></td></tr></tbody></table></div>
 <h3>Roll it out to the team that owns the work</h3>

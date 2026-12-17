@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS approvals(id INTEGER PRIMARY KEY AUTOINCREMENT, item_
 CREATE TABLE IF NOT EXISTS outbox(key TEXT PRIMARY KEY, item_id TEXT, run_id TEXT, customer_id TEXT, invoice_id TEXT, to_addr TEXT, subject TEXT, body TEXT,
   payload_hash TEXT, status TEXT, gateway_id TEXT, attempts INTEGER DEFAULT 0, created REAL, sent_at REAL, draft_version INTEGER, sent_day TEXT, facts TEXT);
 CREATE UNIQUE INDEX IF NOT EXISTS one_open_attempt_per_customer ON outbox(customer_id) WHERE status IN ('pending','unknown');
-CREATE TABLE IF NOT EXISTS resolutions(id INTEGER PRIMARY KEY AUTOINCREMENT, customer_id TEXT, message_id TEXT, resolver TEXT, role TEXT, note TEXT, ts REAL,
+CREATE TABLE IF NOT EXISTS resolutions(id INTEGER PRIMARY KEY AUTOINCREMENT, customer_id TEXT, message_id TEXT, body_hash TEXT, resolver TEXT, role TEXT, note TEXT, ts REAL,
   UNIQUE(customer_id, message_id));
 CREATE TABLE IF NOT EXISTS spans(id INTEGER PRIMARY KEY AUTOINCREMENT, trace_id TEXT, parent INTEGER, name TEXT, kind TEXT, start REAL, end REAL,
   status TEXT, attrs TEXT);

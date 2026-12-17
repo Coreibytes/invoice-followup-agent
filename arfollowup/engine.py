@@ -92,7 +92,10 @@ class Engine:
         return [dict(r) for r in rows]
 
     def _resolved(self, customer_id: str) -> frozenset[str]:
-        return frozenset(r["message_id"] for r in self.store.q("SELECT message_id FROM resolutions WHERE customer_id=?", customer_id))
+        """Message ids a person resolved, only while the message still has the text they reviewed (an edited message needs a fresh look)."""
+        now = {m.id: sha(m.body) for m in self.ledger.messages if m.customer_id == customer_id}
+        return frozenset(r["message_id"] for r in self.store.q("SELECT message_id, body_hash FROM resolutions WHERE customer_id=?", customer_id)
+                         if now.get(r["message_id"]) == r["body_hash"])
 
     # ---------------------------------------------------------------- runs
     def start_run(self, run_id: str | None = None, as_of: str = AS_OF) -> str:
@@ -108,6 +111,7 @@ class Engine:
     def run(self, run_id: str) -> dict:
         """Process every item as far as it can go. Safe to call again after a crash, a pause or an approval."""
         ids = [i["id"] for i in self.store.items(run_id)]
+        self._sweep()
         for iid in ids:  # phase 0: anything waiting for a person is re-checked against today's facts, related invoices included
             self._refresh(iid)
         for iid in ids:  # phase A: read every reply first, because one customer's dispute holds its other invoices
@@ -115,6 +119,12 @@ class Engine:
         for iid in ids:
             self._advance(iid)
         return self.status(run_id)
+
+    def _sweep(self) -> None:
+        """Release the reservation of any attempt whose item has already moved on (a worker died between the two writes)."""
+        with self.store.tx():
+            for r in self.store.q("SELECT o.key FROM outbox o JOIN items i ON i.id=o.item_id WHERE o.status IN ('pending','unknown') AND i.state NOT IN ('SENDING','RECONCILING')"):
+                self._abandon(r["key"], "item is no longer sending; reservation released")
 
     def status(self, run_id: str) -> dict:
         items = self.store.items(run_id)
@@ -427,10 +437,11 @@ class Engine:
             self._set(it, "SENT", gateway_id=gid)
 
     def _unknown(self, it: dict, key: str, why: str) -> None:
-        self.store.x("UPDATE outbox SET status='unknown' WHERE key=? AND status='pending'", key)
-        self._tr(it["id"]).event("reconcile", "policy", result=why)
-        self._task(it, "ar_manager", why)
-        self._set(it, "RECONCILING", reason=why)
+        with self.store.tx():  # one commit: a crash cannot leave the attempt 'unknown' while the item still says SENDING
+            self.store.x("UPDATE outbox SET status='unknown' WHERE key=? AND status='pending'", key)
+            self._tr(it["id"]).event("reconcile", "policy", result=why)
+            self._task(it, "ar_manager", why)
+            self._set(it, "RECONCILING", reason=why)
 
     def _receipt(self, key: str) -> dict | None:
         return self.gateway.receipt(key) if hasattr(self.gateway, "receipt") else None
@@ -444,6 +455,13 @@ class Engine:
         if ob["draft_version"] != it["version"] or ob["item_id"] != it["id"]:
             tr.event("send_gate", "policy", result="outbox row does not match the approved draft; back to approval")
             self._abandon(key, "attempt does not belong to the approved draft")
+            self._set(it, "AWAITING_APPROVAL")
+            return
+        if ob["status"] == "unknown":  # an earlier worker could not confirm this attempt; never send it again
+            self._unknown(it, key, "an earlier attempt could not be confirmed; a person reconciles it")
+            return
+        if ob["status"] == "failed":
+            tr.event("send_gate", "policy", result="this attempt was released; back to approval")
             self._set(it, "AWAITING_APPROVAL")
             return
         gid, recovered, last = self.gateway.find(key), False, None  # `find` is the provider's lookup; `receipt` only adds detail to what it found
@@ -467,6 +485,9 @@ class Engine:
                     self._abandon(key, "queued message differs from the approved draft")
                     self._invalidate(it, "queued message differs from approved draft", "NEW")
                     return
+                held = self.store.q("SELECT lease_owner, lease_until FROM items WHERE id=?", it["id"])[0]
+                if held["lease_owner"] != self.worker or held["lease_until"] <= self.clock.now():
+                    return  # this worker lost its lease; whoever holds it now decides, and this one sends nothing
                 try:
                     with tr.span("send", "tool", key=key, attempt=attempt + 1) as s:
                         s.set(outcome="failed")
@@ -488,7 +509,7 @@ class Engine:
                         return
                     self.sleep(0.5 * 2 ** attempt)  # a provider that deduplicates by key makes a same-key retry safe
                 except TransientError:
-                    last = "failed"
+                    last = last or "failed"
                     self.sleep(0.5 * 2 ** attempt)
                     gid = self.gateway.find(key)
                     if gid:
@@ -598,8 +619,8 @@ class Engine:
             raise ValueError("a resolution needs a note saying what was checked")
         moved = []
         with self.store.tx():
-            self.store.x("INSERT OR IGNORE INTO resolutions(customer_id,message_id,resolver,role,note,ts) VALUES(?,?,?,?,?,?)",
-                         customer_id, message_id, who, role, note, self.clock.now())
+            self.store.x("INSERT OR IGNORE INTO resolutions(customer_id,message_id,body_hash,resolver,role,note,ts) VALUES(?,?,?,?,?,?,?)",
+                         customer_id, message_id, sha(next(m.body for m in self.ledger.messages if m.id == message_id)), who, role, note, self.clock.now())
             for row in self.store.q("SELECT id FROM items WHERE customer_id=? AND state IN ('HELD','ESCALATED','AWAITING_APPROVAL','APPROVED')", customer_id):
                 it = self.store.item(row["id"])
                 self._tr(it["id"]).event("resolution", "human", resolver=who, role=role, message=message_id, note=note)
