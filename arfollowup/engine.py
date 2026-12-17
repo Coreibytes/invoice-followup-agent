@@ -1,28 +1,38 @@
 """The durable run engine. A run is a set of items (one per invoice); each item is a state machine whose every
 transition is committed before the next step. Kill the process anywhere and a new worker picks up where it stopped,
-without losing work and without sending the same email twice."""
+without losing work and without sending the same email twice.
+
+Three ideas carry the safety:
+  * An ATTEMPT is one exact message (invoice, stage, kind, recipient, subject, body). Its id is the provider idempotency key.
+  * An ACCOUNT RESERVATION is a row in the outbox with status pending or unknown. The database allows one per customer, so
+    no other invoice, stage, run or worker can contact that customer until the outcome is known.
+  * The cooldown is measured from the provider's own acceptance time, not from the run date or the approval date."""
 from __future__ import annotations
 
+import json
+import sqlite3
 from collections.abc import Callable
+from datetime import UTC, datetime
 
 from . import AS_OF
 from .agents import ClassifierAgent, DrafterAgent, ReviewerAgent
 from .data import Ledger
-from .mail import DeliveryGateway, MailGateway, TransientError
+from .mail import AmbiguousOutcome, DeliveryGateway, TransientError, payload_hash
 from .models import Model
 from .policy import decide, required_role
+from .schema import ROLE_PERMS, Classification, Decision, can_approve
 from .store import Store
 from .trace import Tracer
-from .schema import ROLE_PERMS, Classification, can_approve, Decision
 from .util import Clock, Masker, add_days, sha
 
 TERMINAL = {"SKIPPED", "HELD", "ESCALATED", "REJECTED", "SENT", "FAILED"}
 LEASE_SECS = 300
 
 
-def send_key(invoice_id: str, stage: int, kind: str | None) -> str:
-    """Idempotency key: one reminder per invoice, stage and kind, across runs."""
-    return sha(invoice_id, stage, kind)[:32]
+def attempt_key(invoice_id: str, stage: int, kind: str | None, to: str, subject: str, body: str) -> str:
+    """One logical attempt = one invoice, stage, kind and exact message. A different text is a different attempt;
+    the same text in a later run is the same attempt, so it cannot be delivered twice."""
+    return sha(invoice_id, stage, kind, payload_hash(to, subject, body))[:32]
 
 
 class SimulatedCrash(BaseException):
@@ -45,9 +55,11 @@ class ReviewFailed(Exception):
 
 class Engine:
     def __init__(self, store: Store, ledger: Ledger, model: Model, gateway: DeliveryGateway, clock: Clock | None = None, worker: str = "worker-1",
-                 prompt: str = "v2", faults: dict | None = None, sleep: Callable[[float], None] | None = None, max_send_attempts: int = 3, cooldown_days: int = 3):
+                 prompt: str = "v2", faults: dict | None = None, sleep: Callable[[float], None] | None = None, max_send_attempts: int = 3, cooldown_days: int = 3,
+                 business: Clock | None = None):
         self.store, self.ledger, self.model, self.gateway = store, ledger, model, gateway
         self.clock, self.worker, self.prompt = clock or Clock(), worker, prompt
+        self.business = business or self.clock  # business dates (age, cooldown) may use a different clock from leases and backoff
         self.faults, self.sleep, self.max_send_attempts = dict(faults or {}), sleep or (lambda s: None), max_send_attempts
         self.cooldown_days = cooldown_days
         self.classifier, self.drafter = ClassifierAgent(model, prompt), DrafterAgent(model)
@@ -59,10 +71,28 @@ class Engine:
     def masker(self) -> Masker:
         return Masker(self.ledger.contact_names())  # rebuilt each time so contacts added later are covered
 
+    # ---------------------------------------------------------------- dates and account state
+    def today(self) -> str:
+        return self.business.day()
+
+    def _run_asof(self, it: dict) -> str:
+        return self.store.q("SELECT as_of FROM runs WHERE id=?", it["run_id"])[0]["as_of"]
+
+    def _eff(self, it: dict) -> str:
+        """The date decisions use: the run's date, or the business date if that is later (an approval can wait for days)."""
+        return max(self._run_asof(it), self.today())
+
     def _recent(self) -> list[tuple[str, str]]:
-        """Who was contacted and when. Read from the outbox, so the cooldown survives a restart."""
-        rows = self.store.q("SELECT i.customer_id c, o.sent_day d FROM outbox o JOIN items i ON i.id=o.item_id WHERE o.status='sent' AND o.sent_day IS NOT NULL")
+        """Who was contacted and when: the day the provider ACCEPTED each message. Read from the outbox, so it survives a restart."""
+        rows = self.store.q("SELECT customer_id c, sent_day d FROM outbox WHERE status='sent' AND sent_day IS NOT NULL")
         return list(self.ledger.recent_outbound) + [(r["c"], r["d"]) for r in rows]
+
+    def _in_flight(self, customer_id: str, exclude: str | None = None) -> list[dict]:
+        rows = self.store.q("SELECT * FROM outbox WHERE customer_id=? AND status IN ('pending','unknown') AND key IS NOT ?", customer_id, exclude)
+        return [dict(r) for r in rows]
+
+    def _resolved(self, customer_id: str) -> frozenset[str]:
+        return frozenset(r["message_id"] for r in self.store.q("SELECT message_id FROM resolutions WHERE customer_id=?", customer_id))
 
     # ---------------------------------------------------------------- runs
     def start_run(self, run_id: str | None = None, as_of: str = AS_OF) -> str:
@@ -78,6 +108,8 @@ class Engine:
     def run(self, run_id: str) -> dict:
         """Process every item as far as it can go. Safe to call again after a crash, a pause or an approval."""
         ids = [i["id"] for i in self.store.items(run_id)]
+        for iid in ids:  # phase 0: anything waiting for a person is re-checked against today's facts, related invoices included
+            self._refresh(iid)
         for iid in ids:  # phase A: read every reply first, because one customer's dispute holds its other invoices
             self._advance(iid, stop_at="CLASSIFIED")
         for iid in ids:
@@ -90,10 +122,11 @@ class Engine:
         for i in items:
             counts[i["state"]] = counts.get(i["state"], 0) + 1
         waiting = [i["id"] for i in items if i["state"] == "AWAITING_APPROVAL"]
-        open_ = [i for i in items if i["state"] not in TERMINAL and i["state"] != "AWAITING_APPROVAL"]
-        status = "DONE" if not waiting and not open_ else "PAUSED" if waiting and not open_ else "RUNNING"
+        reconciling = [i["id"] for i in items if i["state"] == "RECONCILING"]
+        open_ = [i for i in items if i["state"] not in TERMINAL and i["state"] not in ("AWAITING_APPROVAL", "RECONCILING")]
+        status = "DONE" if not waiting and not open_ and not reconciling else "PAUSED" if (waiting or reconciling) and not open_ else "RUNNING"
         self.store.x("UPDATE runs SET status=? WHERE id=?", status, run_id)
-        return {"run_id": run_id, "status": status, "counts": counts, "awaiting_approval": waiting}
+        return {"run_id": run_id, "status": status, "counts": counts, "awaiting_approval": waiting, "reconciling": reconciling}
 
     # ---------------------------------------------------------------- stepping
     def _tr(self, item_id: str) -> Tracer:
@@ -147,7 +180,11 @@ class Engine:
     def _task(self, it: dict, owner: str | None, reason: str) -> None:
         self.store.event(it["run_id"], it["id"], self.clock.now(), "human_task", {"owner": owner, "reason": reason})
 
-    # ---------------------------------------------------------------- handlers
+    # ---------------------------------------------------------------- reading
+    def _watermark(self, customer_id: str, invoice_id: str) -> str:
+        """Include edits, late arrivals, same-day messages and recorded resolutions, without storing raw text in a trace."""
+        return sha([(m.id, m.received, m.invoice_id, m.body) for m in self.ledger.messages_for(customer_id, invoice_id)], sorted(self._resolved(customer_id)))
+
     def _h_NEW(self, it: dict) -> None:
         inv = self.ledger.invoices[it["invoice_id"]]
         tr = self._tr(it["id"])
@@ -160,19 +197,12 @@ class Engine:
         else:
             with tr.span("read_reply", "tool", message=msg.id, received=msg.received):
                 pass
-            cls = self.classifier.run(msg.body, tr)
+            cls = self.classifier.run(msg.body, tr, received=msg.received, message=msg.id)
         history = []
         for old in self.ledger.messages_for(inv.customer_id, inv.id)[:-1]:  # an older threat is not erased by a newer "thanks"
-            with tr.span("classify_earlier_reply", "model", message=old.id) as sp:
-                hc = self.model.classify(old.body, self.prompt)
-                sp.set(intent=hc.intent, confidence=hc.confidence)
+            hc = self.classifier.run(old.body, tr, received=old.received, message=old.id, span="classify_earlier_reply")
             history.append(hc.to_dict())
-        self._set(it, "CLASSIFIED", cls=cls.to_dict(), history=history, watermark=watermark,
-                  reply=msg.body if msg else None)
-
-    def _watermark(self, customer_id: str, invoice_id: str) -> str:
-        """Include edits, late arrivals and same-day messages, without storing the raw text in a trace."""
-        return sha([(m.id, m.received, m.invoice_id, m.body) for m in self.ledger.messages_for(customer_id, invoice_id)])
+        self._set(it, "CLASSIFIED", cls=cls.to_dict(), history=history, watermark=watermark, reply=msg.body if msg else None)
 
     def _unread_sibling(self, it: dict) -> str | None:
         """A decision cached on a sibling is usable only for the mailbox snapshot it actually read."""
@@ -193,11 +223,13 @@ class Engine:
                     out[f"{o['invoice_id']}#h{n}"] = Classification(**h)
         return out
 
-    def _decide(self, it: dict) -> Decision:
+    def _decide(self, it: dict, in_flight: bool | None = None) -> Decision:
         inv, cust = self.ledger.invoices[it["invoice_id"]], self.ledger.customers[it["customer_id"]]
-        run_asof = self.store.q("SELECT as_of FROM runs WHERE id=?", it["run_id"])[0]["as_of"]
         hist = [Classification(**h) for h in it["data"].get("history", [])]
-        return decide(inv, cust, Classification(**it["data"]["cls"]), self._siblings(it), self._recent(), run_asof, hist, self.cooldown_days)
+        if in_flight is None:
+            in_flight = bool(self._in_flight(cust.id))
+        return decide(inv, cust, Classification(**it["data"]["cls"]), self._siblings(it), self._recent(), self._eff(it), hist, self.cooldown_days,
+                      in_flight=in_flight, resolved=self._resolved(cust.id))
 
     def _h_CLASSIFIED(self, it: dict) -> None:
         tr = self._tr(it["id"])
@@ -212,19 +244,18 @@ class Engine:
             extra["required_role"] = required_role(self.ledger.invoices[it["invoice_id"]], self.ledger.customers[it["customer_id"]], dec)
         self._set(it, nxt, decision=dec.to_dict(), **extra)
 
-    def _ctx(self, it: dict) -> dict:
+    def _ctx(self, it: dict, dec: dict | None = None) -> dict:
         inv, cust = self.ledger.invoices[it["invoice_id"]], self.ledger.customers[it["customer_id"]]
-        dec = it["data"]["decision"]
-        as_of = self.store.q("SELECT as_of FROM runs WHERE id=?", it["run_id"])[0]["as_of"]
+        dec = dec or it["data"]["decision"]
         return {"invoice_id": inv.id, "customer_name": cust.name, "contact_first": cust.contact.split()[0], "amount_cents": inv.amount_cents,
                 "due": inv.due, "stage": dec["stage"], "kind": dec["extra"].get("kind", "reminder"), "days_overdue": dec["extra"].get("days_overdue", 0),
-                "extended_due": add_days(as_of, 14)}
+                "extended_due": add_days(self._run_asof(it), 14)}
 
     def _draft_facts(self, it: dict) -> str:
         """Bind approval to ledger and recipient details without putting addresses in model input."""
         inv = self.ledger.invoices[it["invoice_id"]]
         cust = self.ledger.customers[it["customer_id"]]
-        return sha(inv.id, inv.customer_id, inv.amount_cents, inv.currency, inv.due, cust.id, cust.name, cust.contact, cust.email, cust.tier)
+        return sha(inv.id, inv.customer_id, inv.amount_cents, inv.currency, inv.due, inv.status, cust.id, cust.name, cust.contact, cust.email, cust.tier)
 
     def _h_NEEDS_DRAFT(self, it: dict) -> None:
         facts = self._draft_facts(it)
@@ -254,119 +285,220 @@ class Engine:
         return dict(r[0]) if can_approve(r[0]["role"], it["data"]["required_role"]) else None
 
     def _invalidate(self, it: dict, why: str, state: str, **data) -> None:
-        self._tr(it["id"]).event("invalidate_approval", "policy", why=why)
+        had_approval = bool(self.store.q("SELECT 1 FROM approvals WHERE item_id=? AND draft_version=? AND decision='approve'", it["id"], it["version"]))
+        self._tr(it["id"]).event("invalidate_approval" if had_approval else "withdraw_draft", "policy", why=why)
         it["version"] += 1
         self._set(it, state, **data)
 
-    def _send_ready(self, it: dict, key: str) -> bool:
-        """Check facts before queueing and before every new handoff, including restarts and immediate retries."""
+    # ---------------------------------------------------------------- re-checking before review and before handoff
+    def _revalidate(self, it: dict, key: str | None = None) -> str:
+        """Check today's facts against what was drafted or approved. Returns 'ok' or 'stop'; on stop the item has been moved.
+        Used both for drafts waiting for a person and immediately before every provider handoff."""
         inv = self.ledger.invoices[it["invoice_id"]]
 
+        def gate(result: str) -> None:
+            self._tr(it["id"]).event("send_gate", "policy", result=result)
+
+        if inv.status != "open":
+            why = {"paid": "invoice was paid while waiting", "void": "invoice was voided while waiting"}.get(inv.status, f"invoice is now {inv.status}")
+            gate(why)
+            self._invalidate(it, why, "SKIPPED", reason=why)
+            return "stop"
+        if inv.customer_id != it["customer_id"]:
+            why = "customer assignment changed"
+            gate(why)
+            self._invalidate(it, why, "ESCALATED", reason=why)
+            self._task(it, "ar_manager", why)
+            return "stop"
+        if inv.amount_cents <= 0:
+            why = "balance is zero; nothing left to collect" if inv.amount_cents == 0 else "balance is a credit; nothing to collect"
+            gate(why)
+            self._invalidate(it, why, "SKIPPED", reason=why)
+            return "stop"
+        if self._watermark(inv.customer_id, inv.id) != it["data"].get("watermark"):
+            gate("customer wrote, or a hold was resolved, since this was drafted")
+            self._invalidate(it, "new customer message or recorded resolution after the draft", "NEW")
+            return "stop"
+        sibling = self._unread_sibling(it)
+        if sibling:
+            why = f"new or changed reply on {sibling}; review the account before contacting this customer"
+            gate(why)
+            hold = Decision("hold", why, "R6:unread", owner="ar_clerk", extra={"scope": "account", "source": sibling, "release": "a person reads the new reply"})
+            self._invalidate(it, why, "HELD", decision=hold.to_dict())
+            self._task(it, hold.owner, why)
+            return "stop"
+        now_dec = self._decide(it, in_flight=False)  # in-flight attempts are checked separately, so a recovery never blocks itself
+        if now_dec.action != "draft":
+            gate(f"policy now says {now_dec.action}: {now_dec.reason}")
+            self._invalidate(it, f"policy changed to {now_dec.action}", {"hold": "HELD", "escalate": "ESCALATED", "skip": "SKIPPED"}[now_dec.action],
+                             decision=now_dec.to_dict())
+            self._task(it, now_dec.owner, now_dec.reason)
+            return "stop"
+        role = required_role(inv, self.ledger.customers[inv.customer_id], now_dec)
+        same_decision = (now_dec.rule, now_dec.stage, now_dec.extra.get("kind")) == (it["data"]["decision"]["rule"], it["data"]["decision"]["stage"],
+                                                                                    it["data"]["decision"]["extra"].get("kind"))
+        if (self._draft_facts(it) != it["data"].get("draft_facts") or role != it["data"]["required_role"] or not same_decision
+                or self._ctx(it, now_dec.to_dict()) != it["data"].get("ctx")):
+            why = "ledger, recipient, age, stage or approval requirement changed; generate a new draft"
+            gate(why)
+            self._invalidate(it, why, "NEW")
+            return "stop"
+        return "ok"
+
+    def _refresh(self, item_id: str) -> None:
+        """Before a run reads anything new, withdraw drafts and approvals that today's facts no longer support."""
+        if not self.store.claim(item_id, self.worker, self.clock.now(), LEASE_SECS):
+            return
+        self._fence = self.worker
+        try:
+            it = self.store.item(item_id)
+            if it["state"] in ("AWAITING_APPROVAL", "APPROVED"):
+                self._revalidate(it)
+        finally:
+            self._fence = None
+            self.store.release(item_id, self.worker)
+
+    def _send_ready(self, it: dict, key: str | None = None) -> str:
+        """'ok', 'stop' (item moved) or 'wait' (another attempt holds the account; nothing changes)."""
         def gate(result: str) -> None:
             self._tr(it["id"]).event("send_gate", "policy", result=result)
 
         if not self._approval_ok(it):
             gate("no valid approval for this draft version")
             self._set(it, "AWAITING_APPROVAL")
-            return False
-        if inv.status != "open":
-            gate("invoice was paid while waiting")
-            self._set(it, "SKIPPED", reason="paid before send")
-            return False
-        if inv.customer_id != it["customer_id"] or inv.amount_cents <= 0:
-            why = "customer assignment changed or balance is not positive"
-            gate(why)
-            self._invalidate(it, why, "ESCALATED", reason=why)
-            self._task(it, "ar_manager", why)
-            return False
-        if self._watermark(inv.customer_id, inv.id) != it["data"].get("watermark"):
-            gate("customer wrote since the draft was approved")
-            self._invalidate(it, "new customer message arrived after approval", "NEW")
-            return False
-        sibling = self._unread_sibling(it)
-        if sibling:
-            why = f"new or changed reply on {sibling}; review the account before contacting this customer"
-            gate(why)
-            hold = Decision("hold", why, "R6:unread", owner="ar_clerk")
-            self._invalidate(it, why, "HELD", decision=hold.to_dict())
-            self._task(it, hold.owner, why)
-            return False
-        now_dec = self._decide(it)
-        if now_dec.action != "draft":
-            gate(f"policy now says {now_dec.action}: {now_dec.reason}")
-            self._invalidate(it, f"policy changed to {now_dec.action}", {"hold": "HELD", "escalate": "ESCALATED", "skip": "SKIPPED"}[now_dec.action],
-                             decision=now_dec.to_dict())
-            self._task(it, now_dec.owner, now_dec.reason)
-            return False
-        role = required_role(inv, self.ledger.customers[inv.customer_id], now_dec)
-        if (self._draft_facts(it) != it["data"].get("draft_facts") or role != it["data"]["required_role"]
-                or now_dec.to_dict() != it["data"]["decision"]):
-            why = "ledger, recipient or approval requirement changed; generate a new draft"
-            gate(why)
-            self._invalidate(it, why, "NEW")
-            return False
-        done = self.store.q("SELECT status FROM outbox WHERE key=?", key)
-        if done and done[0]["status"] == "sent":
-            gate("this reminder was already sent")
-            self._set(it, "SKIPPED", reason="already sent (idempotency key)")
-            return False
-        return True
+            return "stop"
+        if self._revalidate(it) != "ok":
+            return "stop"
+        if self._in_flight(it["customer_id"], exclude=key):
+            return "wait"
+        return "ok"
+
+    # ---------------------------------------------------------------- handoff
+    def _facts_at_handoff(self, it: dict, ap: dict) -> dict:
+        inv, cust = self.ledger.invoices[it["invoice_id"]], self.ledger.customers[it["customer_id"]]
+        return {"amount_cents": inv.amount_cents, "invoice_status": inv.status, "customer_email": cust.email, "currency": inv.currency,
+                "decision": {k: it["data"]["decision"][k] for k in ("rule", "stage")}, "required_role": it["data"]["required_role"],
+                "approved_by": ap["approver"], "approver_role": ap["role"], "business_day": self.today()}
 
     def _h_APPROVED(self, it: dict) -> None:
         tr, inv = self._tr(it["id"]), self.ledger.invoices[it["invoice_id"]]
-        key = send_key(inv.id, it["data"]["decision"]["stage"], it["data"]["decision"]["extra"].get("kind"))
-
-        def gate(result: str) -> None:
-            tr.event("send_gate", "policy", result=result)
-
-        pend = self.store.q("SELECT * FROM outbox WHERE key=? AND item_id=? AND draft_version=?", key, it["id"], it["version"])
-        if pend and self.gateway.find(key):  # delivered by an earlier attempt that never recorded it: finish, do not re-judge
-            gate("already delivered under this key; recording it")
-            self._set(it, "SENDING", key=key)
-            return
-        if not self._send_ready(it, key):
-            return
+        cust = self.ledger.customers[inv.customer_id]
         d = self.store.q("SELECT * FROM drafts WHERE item_id=? AND version=?", it["id"], it["version"])[0]
+        dec = it["data"]["decision"]
+        key = attempt_key(inv.id, dec["stage"], dec["extra"].get("kind"), cust.email, d["subject"], d["body"])
+        verdict = self._send_ready(it, key)
+        if verdict != "ok":
+            return
+        prior = self.store.q("SELECT * FROM outbox WHERE key=?", key)
+        if prior and prior[0]["status"] == "sent":
+            tr.event("send_gate", "policy", result="this exact message was already delivered; not sending it again")
+            self._set(it, "SKIPPED", reason="already delivered (same attempt)")
+            return
+        ap = self._approval_ok(it)
         with self.store.tx():
-            # a pending row left by an earlier failed attempt is overwritten with the draft approved NOW
-            self.store.x("INSERT INTO outbox(key,item_id,to_addr,subject,body,status,created,draft_version) VALUES(?,?,?,?,?,'pending',?,?) "
-                         "ON CONFLICT(key) DO UPDATE SET item_id=excluded.item_id, to_addr=excluded.to_addr, subject=excluded.subject, "
-                         "body=excluded.body, draft_version=excluded.draft_version WHERE outbox.status='pending'",
-                         key, it["id"], self.ledger.customers[inv.customer_id].email, d["subject"], d["body"], self.clock.now(), it["version"])
-            gate("approved, unchanged, still owed: sending")
+            try:
+                self.store.x("INSERT INTO outbox(key,item_id,run_id,customer_id,invoice_id,to_addr,subject,body,payload_hash,status,created,draft_version,facts) "
+                             "VALUES(?,?,?,?,?,?,?,?,?,'pending',?,?,?) ON CONFLICT(key) DO UPDATE SET item_id=excluded.item_id, run_id=excluded.run_id, "
+                             "status='pending', created=excluded.created, draft_version=excluded.draft_version, facts=excluded.facts WHERE outbox.status='failed'",
+                             key, it["id"], it["run_id"], inv.customer_id, inv.id, cust.email, d["subject"], d["body"], payload_hash(cust.email, d["subject"], d["body"]),
+                             self.clock.now(), it["version"], json.dumps(self._facts_at_handoff(it, ap), sort_keys=True))
+            except sqlite3.IntegrityError:
+                return  # another worker reserved the account first; this item waits
+            row = self.store.q("SELECT item_id, status FROM outbox WHERE key=?", key)[0]
+            if row["item_id"] != it["id"] or row["status"] != "pending":
+                return
+            tr.event("reserve_account", "policy", key=key)
+            tr.event("send_gate", "policy", result="approved, unchanged, still owed, account reserved: sending")
             self._set(it, "SENDING", key=key)
+
+    def _abandon(self, key: str, why: str) -> None:
+        """Release the account reservation of an attempt that is known not to have been delivered."""
+        self.store.x("UPDATE outbox SET status='failed' WHERE key=? AND status IN ('pending','unknown')", key)
+        self.store.event("", None, self.clock.now(), "attempt_released", {"key": key, "why": why})
+
+    def _accept(self, it: dict, key: str, receipt: dict | None, gid: str) -> None:
+        """Record the provider's acceptance once, with the provider's own time."""
+        ts = (receipt or {}).get("accepted_at") or self.business.now()
+        day = datetime.fromtimestamp(ts, UTC).date().isoformat()
+        with self.store.tx():
+            self.store.x("UPDATE outbox SET status='sent', gateway_id=?, sent_at=?, sent_day=?, attempts=attempts+1 WHERE key=? AND status IN ('pending','unknown')",
+                         gid, ts, day, key)
+            it["next_at"] = 0
+            self._set(it, "SENT", gateway_id=gid)
+
+    def _unknown(self, it: dict, key: str, why: str) -> None:
+        self.store.x("UPDATE outbox SET status='unknown' WHERE key=? AND status='pending'", key)
+        self._tr(it["id"]).event("reconcile", "policy", result=why)
+        self._task(it, "ar_manager", why)
+        self._set(it, "RECONCILING", reason=why)
+
+    def _receipt(self, key: str) -> dict | None:
+        return self.gateway.receipt(key) if hasattr(self.gateway, "receipt") else None
+
+    def _matches(self, row: dict, receipt: dict | None) -> bool:
+        return receipt is None or receipt.get("payload_hash") in (None, row["payload_hash"])
 
     def _h_SENDING(self, it: dict) -> None:
         tr, key = self._tr(it["id"]), it["data"]["key"]
-        ob = self.store.q("SELECT * FROM outbox WHERE key=?", key)[0]
+        ob = dict(self.store.q("SELECT * FROM outbox WHERE key=?", key)[0])
         if ob["draft_version"] != it["version"] or ob["item_id"] != it["id"]:
             tr.event("send_gate", "policy", result="outbox row does not match the approved draft; back to approval")
+            self._abandon(key, "attempt does not belong to the approved draft")
             self._set(it, "AWAITING_APPROVAL")
             return
-        gid, recovered = self.gateway.find(key), False
+        gid, recovered, last = self.gateway.find(key), False, None  # `find` is the provider's lookup; `receipt` only adds detail to what it found
+        receipt = self._receipt(key) if gid else None
         if gid:
+            if not self._matches(ob, receipt):
+                self._unknown(it, key, "a receipt exists under this attempt id but its message differs from the approved draft")
+                return
             recovered = True
         else:
             for attempt in range(self.max_send_attempts):
-                if not self._send_ready(it, key):
+                if self._send_ready(it, key) != "ok":
+                    if self.gateway.find(key):  # an earlier ambiguous try was accepted after all: it cannot be taken back
+                        gid, recovered = self.gateway.find(key), True
+                        break
+                    self._abandon(key, "send checks failed before handoff")
                     return
                 draft = self.store.q("SELECT * FROM drafts WHERE item_id=? AND version=?", it["id"], it["version"])[0]
                 recipient = self.ledger.customers[it["customer_id"]].email
-                if (ob["to_addr"], ob["subject"], ob["body"]) != (recipient, draft["subject"], draft["body"]):
+                if payload_hash(recipient, draft["subject"], draft["body"]) != ob["payload_hash"]:
+                    self._abandon(key, "queued message differs from the approved draft")
                     self._invalidate(it, "queued message differs from approved draft", "NEW")
                     return
                 try:
                     with tr.span("send", "tool", key=key, attempt=attempt + 1) as s:
-                        gid = self.gateway.send(key, ob["to_addr"], ob["subject"], ob["body"])
-                        s.set(gateway_id=gid)
+                        s.set(outcome="failed")
+                        try:
+                            gid = self.gateway.send(key, ob["to_addr"], ob["subject"], ob["body"])
+                        except AmbiguousOutcome:
+                            s.set(outcome="unknown")
+                            raise
+                        s.set(gateway_id=gid, outcome="accepted")
                     break
+                except AmbiguousOutcome:
+                    last = "unknown"
+                    gid = self.gateway.find(key)
+                    if gid:
+                        recovered = True
+                        break
+                    if not getattr(self.gateway, "idempotent", False):
+                        self._unknown(it, key, "the gateway timed out and cannot confirm a receipt or deduplicate; no blind retry until a person reconciles it")
+                        return
+                    self.sleep(0.5 * 2 ** attempt)  # a provider that deduplicates by key makes a same-key retry safe
                 except TransientError:
+                    last = "failed"
                     self.sleep(0.5 * 2 ** attempt)
                     gid = self.gateway.find(key)
                     if gid:
                         recovered = True
                         break
             if not gid:
+                if last == "unknown":
+                    self._unknown(it, key, "the gateway kept timing out; delivery is unconfirmed, so the account stays reserved")
+                    return
+                self._abandon(key, "gateway failures; nothing was delivered")
                 it["attempts"] += 1
                 it["next_at"] = self.clock.now() + 60 * 2 ** it["attempts"]
                 if it["attempts"] >= 3:
@@ -379,11 +511,41 @@ class Engine:
         self._fault("after_gateway_before_mark")  # the nasty window: delivered, not yet recorded
         if recovered:
             tr.event("send_recovered", "tool", gateway_id=gid, key=key)
+        self._accept(it, key, self._receipt(key), gid)
+
+    def _h_RECONCILING(self, it: dict) -> None:
+        key = it["data"].get("key")
+        ob = dict(self.store.q("SELECT * FROM outbox WHERE key=?", key)[0])
+        gid = self.gateway.find(key)
+        receipt = self._receipt(key) if gid else None
+        if gid and (receipt is None or self._matches(ob, receipt)):
+            self._tr(it["id"]).event("send_recovered", "tool", gateway_id=gid, key=key)
+            self._accept(it, key, receipt, gid)
+
+    def reconcile(self, item_id: str, who: str, role: str, outcome: str, note: str = "") -> dict:
+        """A person settles an unconfirmed delivery. 'not_delivered' frees the account and requires a fresh approval; nothing is retried blindly."""
+        if "approve_high" not in ROLE_PERMS.get(role, set()):
+            raise PermissionDenied("only a manager can reconcile an unconfirmed delivery")
         with self.store.tx():
-            run_asof = self.store.q("SELECT as_of FROM runs WHERE id=?", it["run_id"])[0]["as_of"]
-            self.store.x("UPDATE outbox SET status='sent', gateway_id=?, sent_at=?, sent_day=?, attempts=attempts+1 WHERE key=?", gid, self.clock.now(), run_asof, key)
-            it["next_at"] = 0
-            self._set(it, "SENT", gateway_id=gid)
+            it = self.store.item(item_id)
+            if it["state"] != "RECONCILING":
+                raise StaleApproval(f"item is {it['state']}, not awaiting reconciliation")
+            key = it["data"]["key"]
+            if outcome == "not_delivered":
+                if self.gateway.find(key):
+                    raise StaleApproval("the provider has a receipt for this attempt; it was delivered")
+                self.store.x("UPDATE outbox SET status='failed' WHERE key=?", key)
+                self._tr(item_id).event("reconcile", "human", result=f"{who} confirmed nothing was delivered: {note}")
+                it["version"] += 1
+                self._set(it, "NEW")
+            elif outcome == "delivered":
+                gid = self.gateway.find(key)
+                if not gid:
+                    raise StaleApproval("no provider receipt for this attempt; it cannot be recorded as delivered")
+                self._accept(it, key, self._receipt(key), gid)
+            else:
+                raise ValueError("outcome must be delivered or not_delivered")
+            return {"item": item_id, "state": it["state"]}
 
     # ---------------------------------------------------------------- people
     def decide_approval(self, item_id: str, approver: str, role: str, decision: str, note: str = "", version: int | None = None) -> dict:
@@ -405,13 +567,16 @@ class Engine:
             self._set(it, "APPROVED" if decision == "approve" else "REJECTED", **({"reject_note": note} if decision == "reject" else {}))
             return {"item": item_id, "state": it["state"]}
 
-    def edit_draft(self, item_id: str, editor: str, role: str, subject: str, body: str) -> dict:
+    def edit_draft(self, item_id: str, editor: str, role: str, subject: str, body: str, version: int | None = None) -> dict:
+        """Edits are compare-and-set on the version the editor saw, in one transaction. Free text may not add payment terms."""
         if "edit" not in ROLE_PERMS.get(role, set()):
             raise PermissionDenied(f"role '{role}' cannot edit drafts")
         with self.store.tx():
             it = self.store.item(item_id)
             if it["state"] != "AWAITING_APPROVAL":
                 raise StaleApproval(f"item is {it['state']}")
+            if version is not None and version != it["version"]:
+                raise StaleApproval(f"draft is at version {it['version']}, you edited version {version}; reload to see the newer text")
             tr = self._tr(item_id)
             rev = self.reviewer.run({"subject": subject, "body": body}, it["data"]["ctx"], tr)
             if not rev["ok"]:
@@ -422,10 +587,33 @@ class Engine:
             self._set(it, "AWAITING_APPROVAL", editors=sorted(set(it["data"].get("editors", [])) | {editor.strip()}))
             return {"item": item_id, "version": it["version"]}
 
+    def resolve(self, customer_id: str, message_id: str, who: str, role: str, note: str = "") -> dict:
+        """A person records that a customer message no longer blocks contact. The rules run again for that customer's items;
+        the result is a draft for review, never a send."""
+        if "resolve" not in ROLE_PERMS.get(role, set()):
+            raise PermissionDenied(f"role '{role}' cannot resolve a hold")
+        if not any(m.id == message_id and m.customer_id == customer_id for m in self.ledger.messages):
+            raise KeyError(message_id)
+        if not note.strip():
+            raise ValueError("a resolution needs a note saying what was checked")
+        moved = []
+        with self.store.tx():
+            self.store.x("INSERT OR IGNORE INTO resolutions(customer_id,message_id,resolver,role,note,ts) VALUES(?,?,?,?,?,?)",
+                         customer_id, message_id, who, role, note, self.clock.now())
+            for row in self.store.q("SELECT id FROM items WHERE customer_id=? AND state IN ('HELD','ESCALATED','AWAITING_APPROVAL','APPROVED')", customer_id):
+                it = self.store.item(row["id"])
+                self._tr(it["id"]).event("resolution", "human", resolver=who, role=role, message=message_id, note=note)
+                it["version"] += 1
+                self._set(it, "NEW")
+                moved.append(it["id"])
+        return {"customer": customer_id, "message": message_id, "reassessed": moved}
 
-def check_invariants(store: Store, gateway: MailGateway, ledger: Ledger) -> list[str]:
-    """Properties that must hold in every run, however it was interrupted or perturbed. Checked against what was
-    actually DELIVERED, not against what the engine believes it did."""
+
+def check_invariants(store: Store, gateway, ledger: Ledger, strict: bool = False, cooldown_days: int = 3) -> list[str]:
+    """Properties that must hold in every run, however it was interrupted or perturbed. Checked against what was actually
+    DELIVERED, not against what the engine believes it did, and against the facts recorded at the moment of handoff,
+    so a payment that posts an hour later does not turn a correct send into a violation. `strict` also requires that every
+    delivery has been recorded (use it once recovery has finished)."""
     bad = []
     keys = [d["key"] for d in gateway.deliveries]
     if len(keys) != len(set(keys)):
@@ -437,25 +625,36 @@ def check_invariants(store: Store, gateway: MailGateway, ledger: Ledger) -> list
             continue
         ob = ob[0]
         it = store.item(ob["item_id"])
+        facts = json.loads(ob["facts"] or "{}")
         ap = store.q("SELECT * FROM approvals WHERE item_id=? AND draft_version=? AND decision='approve' ORDER BY id DESC LIMIT 1", it["id"], ob["draft_version"])
         if not ap:
             bad.append(f"delivery without an approval of the exact draft version: {it['id']}")
-        elif not can_approve(ap[0]["role"], it["data"].get("required_role", "ar_manager")):
+        elif not can_approve(ap[0]["role"], facts.get("required_role", it["data"].get("required_role", "ar_manager"))):
             bad.append(f"approved by insufficient role: {it['id']}")
         dr = store.q("SELECT * FROM drafts WHERE item_id=? AND version=?", it["id"], ob["draft_version"])
         if not dr or dlv["body"] != dr[0]["body"] or dlv["subject"] != dr[0]["subject"]:
             bad.append(f"delivered text differs from the approved draft: {it['id']}")
-        inv = ledger.invoices[it["invoice_id"]]
-        if dlv["to"] != ledger.customers[inv.customer_id].email:
-            bad.append(f"delivered to an address that is not the customer's: {it['id']}")
-        if f"${inv.amount_cents / 100:,.2f}" not in dlv["body"]:
-            bad.append(f"amount in delivered text differs from ledger: {inv.id}")
-        if inv.status != "open":
-            bad.append(f"sent for an invoice that is not open: {inv.id}")
-    sent_by_cust: dict[str, int] = {}
-    for r in store.q("SELECT i.run_id r, i.customer_id c FROM outbox o JOIN items i ON i.id=o.item_id WHERE o.status='sent'"):
-        sent_by_cust[(r["r"], r["c"])] = sent_by_cust.get((r["r"], r["c"]), 0) + 1
-    for c, n in sent_by_cust.items():
+        if dlv["to"] != facts.get("customer_email"):
+            bad.append(f"delivered to an address that is not the customer's at handoff: {it['id']}")
+        if f"${facts.get('amount_cents', 0) / 100:,.2f}" not in dlv["body"] or facts.get("amount_cents", 0) <= 0:
+            bad.append(f"amount in delivered text differs from the ledger at handoff: {ob['invoice_id']}")
+        if facts.get("invoice_status") != "open":
+            bad.append(f"sent for an invoice that was not open at handoff: {ob['invoice_id']}")
+        if strict and ob["status"] != "sent":
+            bad.append(f"delivered but never recorded: {it['id']}")
+    sent = store.q("SELECT run_id r, customer_id c, sent_day d, key k FROM outbox WHERE status='sent' ORDER BY sent_day")
+    by_c: dict[str, list[tuple[str, str]]] = {}
+    for r in sent:
+        by_c.setdefault(r["c"], []).append((r["d"], r["k"]))
+    for c, rows in by_c.items():
+        days = sorted(d for d, _ in rows)
+        for a, b in zip(days, days[1:], strict=False):
+            if (datetime.fromisoformat(b) - datetime.fromisoformat(a)).days < cooldown_days:
+                bad.append(f"customer {c} accepted two messages within {cooldown_days} days ({a}, {b})")
+    per_run: dict[tuple[str, str], int] = {}
+    for r in sent:
+        per_run[(r["r"], r["c"])] = per_run.get((r["r"], r["c"]), 0) + 1
+    for c, n in per_run.items():
         if n > 1:
             bad.append(f"customer {c[1]} received {n} messages in run {c[0]}")
     return bad

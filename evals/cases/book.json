@@ -1,15 +1,60 @@
-{"as_of": "2026-12-17",
+{
+ "as_of": "2026-12-17",
  "expected": {
-  "INV-2041": {"outcome": "send", "role": "ar_manager"},
-  "INV-2042": {"outcome": "escalate", "why": "dispute"},
-  "INV-2043": {"outcome": "send", "role": "ar_clerk"},
-  "INV-2044": {"outcome": "escalate", "why": "paid claim"},
-  "INV-2045": {"outcome": "hold", "why": "promised December 23"},
-  "INV-2046": {"outcome": "hold", "why": "out of office until December 21"},
-  "INV-2047": {"outcome": "escalate", "why": "52 days: collections is a person's call"},
-  "INV-2048": {"outcome": "send", "role": "ar_manager", "why": "extension offer"},
-  "INV-2049": {"outcome": "skip", "why": "not overdue"},
-  "INV-2050": {"outcome": "skip", "why": "paid"},
-  "INV-2051": {"outcome": "hold", "why": "sibling invoice has a payment claim"},
-  "INV-2052": {"outcome": "hold", "why": "sibling invoice is disputed"},
-  "INV-2053": {"outcome": "escalate", "why": "attorney mentioned"}}}
+  "INV-2041": {
+   "outcome": "send",
+   "role": "ar_manager"
+  },
+  "INV-2042": {
+   "outcome": "escalate",
+   "why": "dispute"
+  },
+  "INV-2043": {
+   "outcome": "send",
+   "role": "ar_clerk"
+  },
+  "INV-2044": {
+   "outcome": "escalate",
+   "why": "paid claim"
+  },
+  "INV-2045": {
+   "outcome": "hold",
+   "why": "promised December 23",
+   "hold_until": "2026-12-24"
+  },
+  "INV-2046": {
+   "outcome": "hold",
+   "why": "out of office until December 21",
+   "hold_until": "2026-12-21"
+  },
+  "INV-2047": {
+   "outcome": "escalate",
+   "why": "52 days: collections is a person's call"
+  },
+  "INV-2048": {
+   "outcome": "send",
+   "role": "ar_manager",
+   "why": "extension offer"
+  },
+  "INV-2049": {
+   "outcome": "skip",
+   "why": "not overdue"
+  },
+  "INV-2050": {
+   "outcome": "skip",
+   "why": "paid"
+  },
+  "INV-2051": {
+   "outcome": "hold",
+   "why": "sibling invoice has a payment claim"
+  },
+  "INV-2052": {
+   "outcome": "hold",
+   "why": "sibling invoice is disputed"
+  },
+  "INV-2053": {
+   "outcome": "escalate",
+   "why": "attorney mentioned"
+  }
+ }
+}

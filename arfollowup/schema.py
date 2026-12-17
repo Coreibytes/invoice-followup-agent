@@ -35,10 +35,14 @@ class Message:
 
 @dataclass
 class Classification:
-    intent: str  # paid_claim | promise_to_pay | dispute | extension_request | out_of_office | legal_threat | none
+    intent: str  # paid_claim | promise_to_pay | dispute | extension_request | out_of_office | legal_threat | stop_contact | wrong_recipient | billing_issue | none
     confidence: float
     date: str | None = None
     evidence: str = ""
+    also: list[str] = field(default_factory=list)  # other signals in the same message; none of them is dropped
+    message: str | None = None  # id of the customer message this reading belongs to
+    received: str | None = None  # when that message arrived (business date)
+    date_note: str | None = None  # why a date was ignored or sent for review
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -60,7 +64,7 @@ class Decision:
 
 ROLE_PERMS = {
     "ar_clerk": {"view", "approve_standard", "edit"},
-    "ar_manager": {"view", "approve_standard", "approve_high", "edit", "pii", "start_run"},
+    "ar_manager": {"view", "approve_standard", "approve_high", "edit", "pii", "start_run", "resolve"},
     "auditor": {"view", "pii"},
     "viewer": {"view"},
 }

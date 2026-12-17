@@ -6,5 +6,6 @@
  "kill_steps": 35,
  "trials_invariant_violations_max": 0,
  "trials_min_crash_window_share": 0.1,
- "incident_regressions_v2_must_pass": true
+ "incident_regressions_v2_must_pass": true,
+ "trials_blind_unsafe_per_send_max": 0.1
 }

@@ -31,10 +31,14 @@ def money(cents: int, cur: str = "USD") -> str:
     return f"${cents / 100:,.2f}" if cur == "USD" else f"{cents / 100:,.2f} {cur}"
 
 
-class Clock:
-    """Injectable clock so overnight runs, leases and backoff are testable."""
+FIXTURE_NOON = 1_797_508_800.0  # 2026-12-17T12:00:00Z, the fixture's as-of date
 
-    def __init__(self, start: float = 1_800_000_000.0, *, source: Callable[[], float] | None = None):
+
+class Clock:
+    """Injectable clock so overnight runs, leases and backoff are testable. The default starts on the fixture's as-of date,
+    so the business date and the synthetic ledger agree. Leases use one clock and business dates may use another."""
+
+    def __init__(self, start: float = FIXTURE_NOON, *, source: Callable[[], float] | None = None):
         self.t = start
         self._source = source
 
@@ -45,6 +49,11 @@ class Clock:
         if self._source is not None:
             raise RuntimeError("Cannot manually advance an external clock")
         self.t += secs
+
+    def day(self) -> str:
+        """Business date (UTC) of this clock."""
+        from datetime import datetime
+        return datetime.fromtimestamp(self.now(), UTC).date().isoformat()
 
     def iso(self) -> str:
         from datetime import datetime

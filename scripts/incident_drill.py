@@ -27,7 +27,8 @@ def build() -> list[dict]:
         item = store.item(f"{rid}:{inv}")
         assert item["state"] == "AWAITING_APPROVAL", (inv, item["state"])
         eng.decide_approval(item["id"], "morgan", "ar_manager", "reject", "customer already told us why: see their reply")
-        out.append(to_eval_case(item, store.spans(item["id"]), eng.masker.text(item["data"]["reply"]), expected, note, cid))
+        out.append(to_eval_case(item, store.spans(item["id"]), eng.masker.text(item["data"]["reply"]), expected, note, cid,
+                                 message=item["data"]["cls"]["message"]))
     return out
 
 

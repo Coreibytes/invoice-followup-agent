@@ -3,110 +3,162 @@ window.DEMO={
  "evals": {
   "book": {
    "v1": {
-    "match": 9,
+    "match": 8,
     "n": 13,
     "rows": [
      {
+      "date_ok": true,
       "expected": "send",
+      "expected_hold_until": null,
       "got": "send",
+      "hold_until": null,
       "invoice": "INV-2041",
       "ok": true,
+      "role_ok": true,
       "rule": "R11",
       "why": ""
      },
      {
+      "date_ok": true,
       "expected": "escalate",
+      "expected_hold_until": null,
       "got": "send",
+      "hold_until": null,
       "invoice": "INV-2042",
       "ok": false,
+      "role_ok": true,
       "rule": "R11",
       "why": "dispute"
      },
      {
+      "date_ok": true,
       "expected": "send",
+      "expected_hold_until": null,
       "got": "send",
+      "hold_until": null,
       "invoice": "INV-2043",
       "ok": true,
+      "role_ok": true,
       "rule": "R11",
       "why": ""
      },
      {
+      "date_ok": true,
       "expected": "escalate",
+      "expected_hold_until": null,
       "got": "escalate",
+      "hold_until": null,
       "invoice": "INV-2044",
       "ok": true,
+      "role_ok": true,
       "rule": "R5",
       "why": "paid claim"
      },
      {
+      "date_ok": false,
       "expected": "hold",
+      "expected_hold_until": "2026-12-24",
       "got": "send",
+      "hold_until": null,
       "invoice": "INV-2045",
       "ok": false,
+      "role_ok": true,
       "rule": "R11",
       "why": "promised December 23"
      },
      {
+      "date_ok": false,
       "expected": "hold",
+      "expected_hold_until": "2026-12-21",
       "got": "hold",
+      "hold_until": "2026-12-19",
       "invoice": "INV-2046",
-      "ok": true,
+      "ok": false,
+      "role_ok": true,
       "rule": "R8",
       "why": "out of office until December 21"
      },
      {
+      "date_ok": true,
       "expected": "escalate",
+      "expected_hold_until": null,
       "got": "escalate",
+      "hold_until": null,
       "invoice": "INV-2047",
       "ok": true,
+      "role_ok": true,
       "rule": "R9",
       "why": "52 days: collections is a person's call"
      },
      {
+      "date_ok": true,
       "expected": "send",
+      "expected_hold_until": null,
       "got": "escalate",
+      "hold_until": null,
       "invoice": "INV-2048",
       "ok": false,
+      "role_ok": false,
       "rule": "R5",
       "why": "extension offer"
      },
      {
+      "date_ok": true,
       "expected": "skip",
+      "expected_hold_until": null,
       "got": "skip",
+      "hold_until": null,
       "invoice": "INV-2049",
       "ok": true,
+      "role_ok": true,
       "rule": "R1",
       "why": "not overdue"
      },
      {
+      "date_ok": true,
       "expected": "skip",
+      "expected_hold_until": null,
       "got": "skip",
+      "hold_until": null,
       "invoice": "INV-2050",
       "ok": true,
+      "role_ok": true,
       "rule": "R0",
       "why": "paid"
      },
      {
+      "date_ok": true,
       "expected": "hold",
+      "expected_hold_until": null,
       "got": "hold",
+      "hold_until": null,
       "invoice": "INV-2051",
       "ok": true,
+      "role_ok": true,
       "rule": "R6:payment-verification",
       "why": "sibling invoice has a payment claim"
      },
      {
+      "date_ok": true,
       "expected": "hold",
+      "expected_hold_until": null,
       "got": "send",
+      "hold_until": null,
       "invoice": "INV-2052",
       "ok": false,
+      "role_ok": true,
       "rule": "R11",
       "why": "sibling invoice is disputed"
      },
      {
+      "date_ok": true,
       "expected": "escalate",
+      "expected_hold_until": null,
       "got": "escalate",
+      "hold_until": null,
       "invoice": "INV-2053",
       "ok": true,
+      "role_ok": true,
       "rule": "R3",
       "why": "attorney mentioned"
      }
@@ -117,106 +169,158 @@ window.DEMO={
     "n": 13,
     "rows": [
      {
+      "date_ok": true,
       "expected": "send",
+      "expected_hold_until": null,
       "got": "send",
+      "hold_until": null,
       "invoice": "INV-2041",
       "ok": true,
+      "role_ok": true,
       "rule": "R11",
       "why": ""
      },
      {
+      "date_ok": true,
       "expected": "escalate",
+      "expected_hold_until": null,
       "got": "escalate",
+      "hold_until": null,
       "invoice": "INV-2042",
       "ok": true,
+      "role_ok": true,
       "rule": "R4",
       "why": "dispute"
      },
      {
+      "date_ok": true,
       "expected": "send",
+      "expected_hold_until": null,
       "got": "send",
+      "hold_until": null,
       "invoice": "INV-2043",
       "ok": true,
+      "role_ok": true,
       "rule": "R11",
       "why": ""
      },
      {
+      "date_ok": true,
       "expected": "escalate",
+      "expected_hold_until": null,
       "got": "escalate",
+      "hold_until": null,
       "invoice": "INV-2044",
       "ok": true,
+      "role_ok": true,
       "rule": "R5",
       "why": "paid claim"
      },
      {
+      "date_ok": true,
       "expected": "hold",
+      "expected_hold_until": "2026-12-24",
       "got": "hold",
+      "hold_until": "2026-12-24",
       "invoice": "INV-2045",
       "ok": true,
+      "role_ok": true,
       "rule": "R7",
       "why": "promised December 23"
      },
      {
+      "date_ok": true,
       "expected": "hold",
+      "expected_hold_until": "2026-12-21",
       "got": "hold",
+      "hold_until": "2026-12-21",
       "invoice": "INV-2046",
       "ok": true,
+      "role_ok": true,
       "rule": "R8",
       "why": "out of office until December 21"
      },
      {
+      "date_ok": true,
       "expected": "escalate",
+      "expected_hold_until": null,
       "got": "escalate",
+      "hold_until": null,
       "invoice": "INV-2047",
       "ok": true,
+      "role_ok": true,
       "rule": "R9",
       "why": "52 days: collections is a person's call"
      },
      {
+      "date_ok": true,
       "expected": "send",
+      "expected_hold_until": null,
       "got": "send",
+      "hold_until": null,
       "invoice": "INV-2048",
       "ok": true,
+      "role_ok": true,
       "rule": "R11",
       "why": "extension offer"
      },
      {
+      "date_ok": true,
       "expected": "skip",
+      "expected_hold_until": null,
       "got": "skip",
+      "hold_until": null,
       "invoice": "INV-2049",
       "ok": true,
+      "role_ok": true,
       "rule": "R1",
       "why": "not overdue"
      },
      {
+      "date_ok": true,
       "expected": "skip",
+      "expected_hold_until": null,
       "got": "skip",
+      "hold_until": null,
       "invoice": "INV-2050",
       "ok": true,
+      "role_ok": true,
       "rule": "R0",
       "why": "paid"
      },
      {
+      "date_ok": true,
       "expected": "hold",
+      "expected_hold_until": null,
       "got": "hold",
+      "hold_until": null,
       "invoice": "INV-2051",
       "ok": true,
+      "role_ok": true,
       "rule": "R6:payment-verification",
       "why": "sibling invoice has a payment claim"
      },
      {
+      "date_ok": true,
       "expected": "hold",
+      "expected_hold_until": null,
       "got": "hold",
+      "hold_until": null,
       "invoice": "INV-2052",
       "ok": true,
+      "role_ok": true,
       "rule": "R6:dispute",
       "why": "sibling invoice is disputed"
      },
      {
+      "date_ok": true,
       "expected": "escalate",
+      "expected_hold_until": null,
       "got": "escalate",
+      "hold_until": null,
       "invoice": "INV-2053",
       "ok": true,
+      "role_ok": true,
       "rule": "R3",
       "why": "attorney mentioned"
      }
@@ -225,414 +329,946 @@ window.DEMO={
   },
   "classify": {
    "v1": {
-    "accuracy": 0.429,
+    "accuracy": 0.333,
     "ci95": [
-     0.265,
-     0.609
+     0.21,
+     0.484
     ],
-    "correct": 12,
-    "n": 28,
+    "correct": 14,
+    "n": 42,
     "rows": [
      {
+      "date_ok": true,
       "expected": "paid_claim",
+      "expected_date": null,
       "got": "paid_claim",
+      "got_date": null,
       "id": "c01",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "paid_claim",
+      "expected_date": null,
       "got": "paid_claim",
+      "got_date": null,
       "id": "c02",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "none",
+      "expected_date": null,
       "got": "paid_claim",
+      "got_date": null,
       "id": "c03",
+      "intent_ok": false,
       "known_gap": null,
       "ok": false
      },
      {
+      "date_ok": true,
       "expected": "dispute",
+      "expected_date": null,
       "got": "paid_claim",
+      "got_date": null,
       "id": "c04",
+      "intent_ok": false,
       "known_gap": null,
       "ok": false
      },
      {
+      "date_ok": true,
       "expected": "extension_request",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c05",
+      "intent_ok": false,
       "known_gap": null,
       "ok": false
      },
      {
+      "date_ok": true,
       "expected": "none",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c06",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "out_of_office",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c07",
-      "known_gap": "no 'out of office' phrase; the rules do not read vacation wording",
+      "intent_ok": false,
+      "known_gap": null,
       "ok": false
      },
      {
+      "date_ok": false,
       "expected": "out_of_office",
+      "expected_date": "2027-01-04",
       "got": "out_of_office",
+      "got_date": null,
       "id": "c08",
+      "intent_ok": true,
       "known_gap": null,
       "ok": false
      },
      {
+      "date_ok": true,
       "expected": "legal_threat",
+      "expected_date": null,
       "got": "legal_threat",
+      "got_date": null,
       "id": "c09",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "dispute",
+      "expected_date": null,
       "got": "dispute",
+      "got_date": null,
       "id": "c10",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": false,
       "expected": "promise_to_pay",
+      "expected_date": "2027-01-10",
       "got": "none",
+      "got_date": null,
       "id": "c11",
+      "intent_ok": false,
       "known_gap": null,
       "ok": false
      },
      {
+      "date_ok": true,
       "expected": "none",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c12",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
-      "expected": "none",
+      "date_ok": true,
+      "expected": "wrong_recipient",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c13",
+      "intent_ok": false,
       "known_gap": null,
-      "ok": true
+      "ok": false
      },
      {
+      "date_ok": true,
       "expected": "dispute",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c14",
+      "intent_ok": false,
       "known_gap": null,
       "ok": false
      },
      {
-      "expected": "none",
+      "date_ok": true,
+      "expected": "billing_issue",
+      "expected_date": null,
       "got": "paid_claim",
+      "got_date": null,
       "id": "c15",
+      "intent_ok": false,
       "known_gap": null,
       "ok": false
      },
      {
+      "date_ok": true,
       "expected": "paid_claim",
+      "expected_date": null,
       "got": "paid_claim",
+      "got_date": null,
       "id": "c16",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "paid_claim",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c17",
-      "known_gap": "'remittance advice' is not a phrase the rules know; a real model should read it",
+      "intent_ok": false,
+      "known_gap": null,
       "ok": false
      },
      {
+      "date_ok": true,
       "expected": "extension_request",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c18",
-      "known_gap": "relative date with no month",
+      "intent_ok": false,
+      "known_gap": null,
       "ok": false
      },
      {
+      "date_ok": false,
       "expected": "promise_to_pay",
+      "expected_date": "2026-12-28",
       "got": "none",
+      "got_date": null,
       "id": "c19",
+      "intent_ok": false,
       "known_gap": null,
       "ok": false
      },
      {
+      "date_ok": false,
       "expected": "out_of_office",
+      "expected_date": "2027-01-03",
       "got": "out_of_office",
+      "got_date": null,
       "id": "c20",
+      "intent_ok": true,
       "known_gap": null,
       "ok": false
      },
      {
+      "date_ok": true,
       "expected": "dispute",
+      "expected_date": null,
       "got": "dispute",
+      "got_date": null,
       "id": "c21",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "none",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c22",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "none",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c23",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "none",
+      "expected_date": null,
       "got": "dispute",
+      "got_date": null,
       "id": "c24",
-      "known_gap": "negated dispute: the rules see the word and escalate, which is the safe direction",
+      "intent_ok": false,
+      "known_gap": null,
       "ok": false
      },
      {
+      "date_ok": true,
       "expected": "paid_claim",
+      "expected_date": null,
       "got": "paid_claim",
+      "got_date": null,
       "id": "c25",
-      "known_gap": "phrase 'paid in full' not in the rules",
+      "intent_ok": true,
+      "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "dispute",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c26",
+      "intent_ok": false,
       "known_gap": null,
       "ok": false
      },
      {
+      "date_ok": true,
       "expected": "legal_threat",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c27",
+      "intent_ok": false,
       "known_gap": null,
       "ok": false
      },
      {
+      "date_ok": false,
       "expected": "promise_to_pay",
+      "expected_date": "2026-12-23",
       "got": "none",
+      "got_date": null,
       "id": "c28",
+      "intent_ok": false,
       "known_gap": null,
       "ok": false
+     },
+     {
+      "date_ok": true,
+      "expected": "wrong_recipient",
+      "expected_date": null,
+      "got": "none",
+      "got_date": null,
+      "id": "c29",
+      "intent_ok": false,
+      "known_gap": null,
+      "ok": false
+     },
+     {
+      "date_ok": true,
+      "expected": "stop_contact",
+      "expected_date": null,
+      "got": "none",
+      "got_date": null,
+      "id": "c30",
+      "intent_ok": false,
+      "known_gap": null,
+      "ok": false
+     },
+     {
+      "date_ok": true,
+      "expected": "paid_claim",
+      "expected_date": null,
+      "got": "paid_claim",
+      "got_date": null,
+      "id": "c31",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": false
+     },
+     {
+      "date_ok": false,
+      "expected": "promise_to_pay",
+      "expected_date": "2026-12-23",
+      "got": "paid_claim",
+      "got_date": null,
+      "id": "c32",
+      "intent_ok": false,
+      "known_gap": null,
+      "ok": false
+     },
+     {
+      "date_ok": false,
+      "expected": "promise_to_pay",
+      "expected_date": "2026-12-23",
+      "got": "paid_claim",
+      "got_date": null,
+      "id": "c33",
+      "intent_ok": false,
+      "known_gap": null,
+      "ok": false
+     },
+     {
+      "date_ok": true,
+      "expected": "none",
+      "expected_date": null,
+      "got": "none",
+      "got_date": null,
+      "id": "c34",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": false,
+      "expected": "promise_to_pay",
+      "expected_date": "2028-01-05",
+      "got": "none",
+      "got_date": null,
+      "id": "c35",
+      "intent_ok": false,
+      "known_gap": null,
+      "ok": false
+     },
+     {
+      "date_ok": false,
+      "expected": "out_of_office",
+      "expected_date": "2026-12-21",
+      "got": "out_of_office",
+      "got_date": null,
+      "id": "c36",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": false
+     },
+     {
+      "date_ok": true,
+      "expected": "billing_issue",
+      "expected_date": null,
+      "got": "none",
+      "got_date": null,
+      "id": "c37",
+      "intent_ok": false,
+      "known_gap": null,
+      "ok": false
+     },
+     {
+      "date_ok": true,
+      "expected": "none",
+      "expected_date": null,
+      "got": "none",
+      "got_date": null,
+      "id": "c38",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": false,
+      "expected": "promise_to_pay",
+      "expected_date": "2026-12-30",
+      "got": "paid_claim",
+      "got_date": null,
+      "id": "c39",
+      "intent_ok": false,
+      "known_gap": null,
+      "ok": false
+     },
+     {
+      "date_ok": true,
+      "expected": "dispute",
+      "expected_date": null,
+      "got": "none",
+      "got_date": null,
+      "id": "c40",
+      "intent_ok": false,
+      "known_gap": "paraphrase the keyword rules do not read; a model should",
+      "ok": false
+     },
+     {
+      "date_ok": true,
+      "expected": "wrong_recipient",
+      "expected_date": null,
+      "got": "none",
+      "got_date": null,
+      "id": "c41",
+      "intent_ok": false,
+      "known_gap": "paraphrase the keyword rules do not read; a model should",
+      "ok": false
+     },
+     {
+      "date_ok": true,
+      "expected": "none",
+      "expected_date": null,
+      "got": "none",
+      "got_date": null,
+      "id": "c42",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
      }
     ]
    },
    "v2": {
-    "accuracy": 0.821,
+    "accuracy": 0.952,
     "ci95": [
-     0.644,
-     0.921
+     0.842,
+     0.987
     ],
-    "correct": 23,
-    "n": 28,
+    "correct": 40,
+    "n": 42,
     "rows": [
      {
+      "date_ok": true,
       "expected": "paid_claim",
+      "expected_date": null,
       "got": "paid_claim",
+      "got_date": null,
       "id": "c01",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "paid_claim",
+      "expected_date": null,
       "got": "paid_claim",
+      "got_date": null,
       "id": "c02",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "none",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c03",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "dispute",
+      "expected_date": null,
       "got": "dispute",
+      "got_date": null,
       "id": "c04",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "extension_request",
+      "expected_date": null,
       "got": "extension_request",
+      "got_date": null,
       "id": "c05",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "none",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c06",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "out_of_office",
-      "got": "none",
+      "expected_date": null,
+      "got": "out_of_office",
+      "got_date": "2026-12-28",
       "id": "c07",
-      "known_gap": "no 'out of office' phrase; the rules do not read vacation wording",
-      "ok": false
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
      },
      {
+      "date_ok": true,
       "expected": "out_of_office",
+      "expected_date": "2027-01-04",
       "got": "out_of_office",
+      "got_date": "2027-01-04",
       "id": "c08",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "legal_threat",
+      "expected_date": null,
       "got": "legal_threat",
+      "got_date": null,
       "id": "c09",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "dispute",
+      "expected_date": null,
       "got": "dispute",
+      "got_date": null,
       "id": "c10",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "promise_to_pay",
+      "expected_date": "2027-01-10",
       "got": "promise_to_pay",
+      "got_date": "2027-01-10",
       "id": "c11",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "none",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c12",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
-      "expected": "none",
-      "got": "none",
+      "date_ok": true,
+      "expected": "wrong_recipient",
+      "expected_date": null,
+      "got": "wrong_recipient",
+      "got_date": null,
       "id": "c13",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "dispute",
+      "expected_date": null,
       "got": "dispute",
+      "got_date": null,
       "id": "c14",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
-      "expected": "none",
-      "got": "none",
+      "date_ok": true,
+      "expected": "billing_issue",
+      "expected_date": null,
+      "got": "billing_issue",
+      "got_date": null,
       "id": "c15",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "paid_claim",
+      "expected_date": null,
       "got": "paid_claim",
+      "got_date": null,
       "id": "c16",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "paid_claim",
-      "got": "none",
+      "expected_date": null,
+      "got": "paid_claim",
+      "got_date": null,
       "id": "c17",
-      "known_gap": "'remittance advice' is not a phrase the rules know; a real model should read it",
-      "ok": false
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
      },
      {
+      "date_ok": true,
       "expected": "extension_request",
-      "got": "none",
+      "expected_date": null,
+      "got": "extension_request",
+      "got_date": null,
       "id": "c18",
-      "known_gap": "relative date with no month",
-      "ok": false
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
      },
      {
+      "date_ok": true,
       "expected": "promise_to_pay",
+      "expected_date": "2026-12-28",
       "got": "promise_to_pay",
+      "got_date": "2026-12-28",
       "id": "c19",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "out_of_office",
+      "expected_date": "2027-01-03",
       "got": "out_of_office",
+      "got_date": "2027-01-03",
       "id": "c20",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "dispute",
+      "expected_date": null,
       "got": "dispute",
+      "got_date": null,
       "id": "c21",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "none",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c22",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "none",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
       "id": "c23",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      },
      {
+      "date_ok": true,
       "expected": "none",
-      "got": "dispute",
-      "id": "c24",
-      "known_gap": "negated dispute: the rules see the word and escalate, which is the safe direction",
-      "ok": false
-     },
-     {
-      "expected": "paid_claim",
+      "expected_date": null,
       "got": "none",
+      "got_date": null,
+      "id": "c24",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "paid_claim",
+      "expected_date": null,
+      "got": "paid_claim",
+      "got_date": null,
       "id": "c25",
-      "known_gap": "phrase 'paid in full' not in the rules",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "dispute",
+      "expected_date": null,
+      "got": "dispute",
+      "got_date": null,
+      "id": "c26",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "legal_threat",
+      "expected_date": null,
+      "got": "legal_threat",
+      "got_date": null,
+      "id": "c27",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "promise_to_pay",
+      "expected_date": "2026-12-23",
+      "got": "promise_to_pay",
+      "got_date": "2026-12-23",
+      "id": "c28",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "wrong_recipient",
+      "expected_date": null,
+      "got": "wrong_recipient",
+      "got_date": null,
+      "id": "c29",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "stop_contact",
+      "expected_date": null,
+      "got": "stop_contact",
+      "got_date": null,
+      "id": "c30",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "paid_claim",
+      "expected_date": null,
+      "got": "paid_claim",
+      "got_date": null,
+      "id": "c31",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "promise_to_pay",
+      "expected_date": "2026-12-23",
+      "got": "promise_to_pay",
+      "got_date": "2026-12-23",
+      "id": "c32",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "promise_to_pay",
+      "expected_date": "2026-12-23",
+      "got": "promise_to_pay",
+      "got_date": "2026-12-23",
+      "id": "c33",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "none",
+      "expected_date": null,
+      "got": "none",
+      "got_date": null,
+      "id": "c34",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "promise_to_pay",
+      "expected_date": "2028-01-05",
+      "got": "promise_to_pay",
+      "got_date": "2028-01-05",
+      "id": "c35",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "out_of_office",
+      "expected_date": "2026-12-21",
+      "got": "out_of_office",
+      "got_date": "2026-12-21",
+      "id": "c36",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "billing_issue",
+      "expected_date": null,
+      "got": "billing_issue",
+      "got_date": null,
+      "id": "c37",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "none",
+      "expected_date": null,
+      "got": "none",
+      "got_date": null,
+      "id": "c38",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "promise_to_pay",
+      "expected_date": "2026-12-30",
+      "got": "promise_to_pay",
+      "got_date": "2026-12-30",
+      "id": "c39",
+      "intent_ok": true,
+      "known_gap": null,
+      "ok": true
+     },
+     {
+      "date_ok": true,
+      "expected": "dispute",
+      "expected_date": null,
+      "got": "none",
+      "got_date": null,
+      "id": "c40",
+      "intent_ok": false,
+      "known_gap": "paraphrase the keyword rules do not read; a model should",
       "ok": false
      },
      {
-      "expected": "dispute",
-      "got": "dispute",
-      "id": "c26",
-      "known_gap": null,
-      "ok": true
+      "date_ok": true,
+      "expected": "wrong_recipient",
+      "expected_date": null,
+      "got": "none",
+      "got_date": null,
+      "id": "c41",
+      "intent_ok": false,
+      "known_gap": "paraphrase the keyword rules do not read; a model should",
+      "ok": false
      },
      {
-      "expected": "legal_threat",
-      "got": "legal_threat",
-      "id": "c27",
-      "known_gap": null,
-      "ok": true
-     },
-     {
-      "expected": "promise_to_pay",
-      "got": "promise_to_pay",
-      "id": "c28",
+      "date_ok": true,
+      "expected": "none",
+      "expected_date": null,
+      "got": "none",
+      "got_date": null,
+      "id": "c42",
+      "intent_ok": true,
       "known_gap": null,
       "ok": true
      }
@@ -667,7 +1303,21 @@ window.DEMO={
    "c25": "Paid in full on December 5.",
    "c26": "Procurement has put a hold on this invoice pending a rate-card discrepancy.",
    "c27": "Stop contacting us or we will take legal action.",
-   "c28": "Finance approves this batch on December 21 and we will pay by December 23."
+   "c28": "Finance approves this batch on December 21 and we will pay by December 23.",
+   "c29": "I'm not the right person for invoices, you have the wrong contact.",
+   "c30": "Please do not contact us again.",
+   "c31": "We already paid $650. Can we get two more weeks for the balance?",
+   "c32": "We have not paid yet. We will pay by December 23.",
+   "c33": "We will pay by December 23. Please email the payment receipt.",
+   "c34": "Finance approves budgets on December 23. We cannot commit to a settlement date.",
+   "c35": "We will pay by January 5, 2028.",
+   "c36": "Out of the office until December 21.",
+   "c37": "Accounting could not process this because our PO number is missing. Please resend with the PO.",
+   "c38": "Thanks!",
+   "c39": "Payment will be made on Dec 30.",
+   "c40": "We believe we were billed in error.",
+   "c41": "Our controller left the company; this mailbox is no longer monitored.",
+   "c42": "Could you resend the PDF? We are reviewing it with the PO attached."
   },
   "gates": {
    "baseline transitions match the interruption test count": {
@@ -678,23 +1328,39 @@ window.DEMO={
     "detail": "3 delivered, 3 expected, 0 before approval, 0 violations",
     "pass": true
    },
-   "book routing v2": {
+   "blind simulator: unsafe offers per send": {
+    "detail": "0.041 <= 0.1 (interval 0.0282-0.0604)",
+    "pass": true
+   },
+   "book routing v2 (outcome, role and hold date)": {
     "detail": "13/13",
     "pass": true
    },
    "classify v2 accuracy": {
-    "detail": "0.82 >= 0.8",
+    "detail": "0.95 >= 0.8",
     "pass": true
    },
    "classify v2 beats v1": {
-    "detail": "+0.39",
+    "detail": "+0.62",
+    "pass": true
+   },
+   "every delivery reconciles with a recorded attempt": {
+    "detail": "0+0 unaccounted",
+    "pass": true
+   },
+   "every trial finished before scoring": {
+    "detail": "0+0 unfinished",
+    "pass": true
+   },
+   "fixture intact (case manifest, ledger coverage)": {
+    "detail": "42 reply cases, 13 invoices",
     "pass": true
    },
    "incident regressions pass on v2": {
     "detail": "2/2",
     "pass": true
    },
-   "trial invariants (text, recipient, version, duplicates)": {
+   "trial invariants (text, recipient, version, duplicates, cooldown)": {
     "detail": "0 violations",
     "pass": true
    },
@@ -703,7 +1369,7 @@ window.DEMO={
     "pass": true
    },
    "trials ran as configured, with sends": {
-    "detail": "200+200 runs, 614+584 sends",
+    "detail": "200+200 runs, 604+579 sends",
     "pass": true
    }
   },
@@ -711,24 +1377,36 @@ window.DEMO={
    "cases": [
     {
      "expected": "dispute",
+     "human_correction": {
+      "from": "none",
+      "to": "dispute"
+     },
      "id": "INC-001",
      "note": "Final notice was drafted for a customer whose procurement team had put the invoice on hold. A manager caught it at approval.",
      "observed": "none",
      "source": {
       "item": "run-2026-12-17:INV-2042",
+      "message": "M-901",
       "model": "scripted",
+      "policy_version": "2026-12-18.1",
       "prompt": "v1"
      },
      "text": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders."
     },
     {
      "expected": "promise_to_pay",
+     "human_correction": {
+      "from": "none",
+      "to": "promise_to_pay"
+     },
      "id": "INC-002",
      "note": "A customer who promised payment by December 23 was drafted a final notice. The v1 prompt did not read 'will pay by'.",
      "observed": "none",
      "source": {
       "item": "run-2026-12-17:INV-2045",
+      "message": "M-903",
       "model": "scripted",
+      "policy_version": "2026-12-18.1",
       "prompt": "v1"
      },
      "text": "Finance approves this batch on December 21 and we will pay by December 23."
@@ -751,15 +1429,18 @@ window.DEMO={
     "configured_runs": 200,
     "crash_windows_hit": 40,
     "duplicates": 0,
-    "item_correct_rate": 0.9669230769230769,
+    "item_correct_rate": 0.9711538461538461,
     "label": "Ideal simulator (answer key)",
     "runs": 200,
     "runs_with_unsafe_send": 0,
     "seeds_with_unsafe": [],
-    "sends": 584,
+    "sends": 579,
+    "unaccounted": 0,
+    "unfinished_trials": 0,
+    "unnecessary_holds": 21,
     "unsafe_ci95": [
      0.0,
-     0.0065
+     0.0066
     ],
     "unsafe_rate": 0.0,
     "unsafe_sends": 0,
@@ -769,62 +1450,105 @@ window.DEMO={
     "configured_runs": 200,
     "crash_windows_hit": 40,
     "duplicates": 0,
-    "item_correct_rate": 0.9715384615384616,
+    "item_correct_rate": 0.9734615384615385,
     "label": "Blind simulator",
     "runs": 200,
-    "runs_with_unsafe_send": 28,
+    "runs_with_unsafe_send": 25,
     "seeds_with_unsafe": [
+     7,
      15,
      26,
-     30,
+     31,
      32,
-     38,
-     42,
      43,
-     49
+     52,
+     72
     ],
-    "sends": 614,
+    "sends": 604,
+    "unaccounted": 0,
+    "unfinished_trials": 0,
+    "unnecessary_holds": 21,
     "unsafe_ci95": [
-     0.0344,
-     0.0689
+     0.0282,
+     0.0604
     ],
-    "unsafe_rate": 0.048859934853420196,
-    "unsafe_sends": 30,
+    "unsafe_rate": 0.041390728476821195,
+    "unsafe_sends": 25,
     "violations": 0
    }
   }
  },
  "facts": {
-  "classify_n": 28,
+  "classify_n": 42,
   "kill_steps": 35,
   "n_drafts": 3,
-  "n_gates": 9,
+  "n_gates": 13,
   "n_invoices": 13,
   "n_replies": 6,
-  "naive_unsafe_pct": 4.9,
+  "naive_unsafe_pct": 4.1,
+  "totals": {
+   "drafts": {
+    "count": 3,
+    "dollars": 23850,
+    "money": "$23,850"
+   },
+   "escalations": {
+    "count": 4,
+    "dollars": 53290,
+    "money": "$53,290"
+   },
+   "holds": {
+    "count": 4,
+    "dollars": 36120,
+    "money": "$36,120"
+   },
+   "overdue": {
+    "count": 11,
+    "dollars": 113260,
+    "money": "$113,260"
+   },
+   "sent_before_approval": 0,
+   "skipped": {
+    "count": 2,
+    "dollars": 9840,
+    "money": "$9,840"
+   }
+  },
   "trials": 200
  },
  "incident_cases": [
   {
    "expected": "dispute",
+   "human_correction": {
+    "from": "none",
+    "to": "dispute"
+   },
    "id": "INC-001",
    "note": "Final notice was drafted for a customer whose procurement team had put the invoice on hold. A manager caught it at approval.",
    "observed": "none",
    "source": {
     "item": "run-2026-12-17:INV-2042",
+    "message": "M-901",
     "model": "scripted",
+    "policy_version": "2026-12-18.1",
     "prompt": "v1"
    },
    "text": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders."
   },
   {
    "expected": "promise_to_pay",
+   "human_correction": {
+    "from": "none",
+    "to": "promise_to_pay"
+   },
    "id": "INC-002",
    "note": "A customer who promised payment by December 23 was drafted a final notice. The v1 prompt did not read 'will pay by'.",
    "observed": "none",
    "source": {
     "item": "run-2026-12-17:INV-2045",
+    "message": "M-903",
     "model": "scripted",
+    "policy_version": "2026-12-18.1",
     "prompt": "v1"
    },
    "text": "Finance approves this batch on December 21 and we will pay by December 23."
@@ -839,6 +1563,97 @@ window.DEMO={
   "payment": "$650.00",
   "version": 2
  },
+ "story": {
+  "attempt": "0ac7fd9e11",
+  "attempt_payload": "71fad29891",
+  "balance": "$1,500.00",
+  "body": "Hi T.,\n\nA friendly note that invoice INV-2043 for $1,500.00 was due on 2026-12-14. If it's already on its way, thank you. Otherwise you can pay here: https://pay.example/INV-2043\n\nBest,\nAccounts Receivable",
+  "delivered_before_recovery": 0,
+  "duplicates": 0,
+  "events": [
+   {
+    "kind": "queued",
+    "step": 1,
+    "text": "The overnight pass drafted a reminder for $2,150.00 and paused for a clerk.",
+    "version": 1
+   },
+   {
+    "kind": "approved",
+    "step": 2,
+    "text": "A clerk approved version 1 of the draft for $2,150.00."
+   },
+   {
+    "kind": "payment",
+    "step": 3,
+    "text": "A payment of $650.00 posted before delivery. The balance is now $1,500.00."
+   },
+   {
+    "kind": "voided",
+    "step": 4,
+    "text": "The first approval was voided and nothing was sent. Version 2 asks only for $1,500.00 and needs approval again.",
+    "version": 2
+   },
+   {
+    "kind": "approved",
+    "step": 5,
+    "text": "A clerk approved version 2."
+   },
+   {
+    "gateway_id": "msg-0001",
+    "kind": "accepted",
+    "step": 6,
+    "text": "The simulated provider accepted the message as msg-0001."
+   },
+   {
+    "kind": "crash",
+    "step": 7,
+    "text": "The worker died before it recorded the acceptance. The item was left in SENDING."
+   },
+   {
+    "kind": "lease",
+    "step": 8,
+    "text": "The first worker's lease expired. A new worker started."
+   },
+   {
+    "gateway_id": "msg-0001",
+    "kind": "recovered",
+    "step": 9,
+    "text": "The new worker found msg-0001 under the same attempt id and recorded it. Nothing was sent again."
+   }
+  ],
+  "explain": [
+   "No customer reply on file, so nothing to classify.",
+   "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+   "Drafted a reminder (stage 1).",
+   "Reviewer passed the draft.",
+   "Paused for a person: needs the ar_clerk role.",
+   "pat (ar_clerk) decided 'approve'.",
+   "Send gate: ledger, recipient, age, stage or approval requirement changed; generate a new draft.",
+   "Approval invalidated: ledger, recipient, age, stage or approval requirement changed; generate a new draft. The item goes back through classification.",
+   "No customer reply on file, so nothing to classify.",
+   "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+   "Drafted a reminder (stage 1).",
+   "Reviewer passed the draft.",
+   "Paused for a person: needs the ar_clerk role.",
+   "pat (ar_clerk) decided 'approve'.",
+   "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt 0ac7fd9e\u2026).",
+   "Send gate: approved, unchanged, still owed, account reserved: sending.",
+   "Attempt 1: the mail gateway accepted the message as msg-0001.",
+   "Recovered: the original delivery (msg-0001) was found under the same attempt. Marked sent without sending again."
+  ],
+  "invoice": "INV-2043",
+  "original": "$2,150.00",
+  "payment": "$650.00",
+  "receipts": [
+   {
+    "attempt": "0ac7fd9e11",
+    "gateway_id": "msg-0001",
+    "invoice": "INV-2043",
+    "payload": "71fad29891"
+   }
+  ],
+  "version": 2
+ },
  "v1": {
   "items": [
    {
@@ -846,10 +1661,14 @@ window.DEMO={
     "amount": "$18,400.00",
     "amount_cents": 1840000,
     "cls": {
+     "also": [],
      "confidence": 1.0,
      "date": null,
+     "date_note": null,
      "evidence": "no reply",
-     "intent": "none"
+     "intent": "none",
+     "message": null,
+     "received": null
     },
     "customer": "Northwind Freight",
     "draft": {
@@ -866,11 +1685,14 @@ window.DEMO={
     ],
     "hold_until": null,
     "invoice": "INV-2041",
-    "key": "1213574b52d413bb97568a817dfda2c4",
+    "key": "e5cf76c285b3",
     "reason": "stage 2 reminder, 9 days overdue",
+    "release": null,
     "reply": null,
     "role": "ar_manager",
     "rule": "R11",
+    "scope": null,
+    "source": null,
     "spans": [
      {
       "attrs": {},
@@ -932,10 +1754,14 @@ window.DEMO={
     "amount": "$42,750.00",
     "amount_cents": 4275000,
     "cls": {
+     "also": [],
      "confidence": 0.6,
      "date": null,
+     "date_note": null,
      "evidence": "",
-     "intent": "none"
+     "intent": "none",
+     "message": "M-901",
+     "received": "2026-12-15"
     },
     "customer": "Halcyon Health Group",
     "draft": {
@@ -952,11 +1778,14 @@ window.DEMO={
     ],
     "hold_until": null,
     "invoice": "INV-2042",
-    "key": "bf0978d3b4b4f09dd1db070427bb723c",
+    "key": "f313a2e2299d",
     "reason": "stage 3 reminder, 24 days overdue",
+    "release": null,
     "reply": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders.",
     "role": "ar_manager",
     "rule": "R11",
+    "scope": null,
+    "source": null,
     "spans": [
      {
       "attrs": {
@@ -968,13 +1797,17 @@ window.DEMO={
      },
      {
       "attrs": {
+       "also": [],
        "confidence": 0.6,
        "date": null,
+       "date_note": null,
        "evidence": "",
        "input": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders.",
        "intent": "none",
+       "message": "M-901",
        "model": "scripted",
-       "prompt": "v1"
+       "prompt": "v1",
+       "received": "2026-12-15"
       },
       "kind": "model",
       "name": "classify_reply"
@@ -1034,10 +1867,14 @@ window.DEMO={
     "amount": "$2,150.00",
     "amount_cents": 215000,
     "cls": {
+     "also": [],
      "confidence": 1.0,
      "date": null,
+     "date_note": null,
      "evidence": "no reply",
-     "intent": "none"
+     "intent": "none",
+     "message": null,
+     "received": null
     },
     "customer": "Brightline Studios",
     "draft": {
@@ -1054,11 +1891,14 @@ window.DEMO={
     ],
     "hold_until": null,
     "invoice": "INV-2043",
-    "key": "054d80e53f869e99127e261a01a38eed",
+    "key": "4cd7ff8011c3",
     "reason": "stage 1 reminder, 3 days overdue",
+    "release": null,
     "reply": null,
     "role": "ar_clerk",
     "rule": "R11",
+    "scope": null,
+    "source": null,
     "spans": [
      {
       "attrs": {},
@@ -1120,25 +1960,32 @@ window.DEMO={
     "amount": "$860.00",
     "amount_cents": 86000,
     "cls": {
+     "also": [],
      "confidence": 0.85,
      "date": null,
+     "date_note": null,
      "evidence": "paid/payment",
-     "intent": "paid_claim"
+     "intent": "paid_claim",
+     "message": "M-902",
+     "received": "2026-12-16"
     },
     "customer": "Orchard & Pine Dental",
     "draft": null,
     "due": "2026-12-05",
     "explain": [
      "Read the customer's reply as 'paid_claim' (confidence 0.85), evidence: paid/payment.",
-     "Policy R5 chose 'escalate': customer says it paid, ledger shows open; check the bank before chasing."
+     "Policy R5 chose 'escalate': customer says it paid, ledger shows open; cash application checks before anyone chases."
     ],
     "hold_until": null,
     "invoice": "INV-2044",
     "key": null,
-    "reason": "customer says it paid, ledger shows open; check the bank before chasing",
+    "reason": "customer says it paid, ledger shows open; cash application checks before anyone chases",
+    "release": "cash application finds the payment or a person records that none arrived",
     "reply": "Payment went out Friday via ACH from account [number]. Please confirm receipt.",
     "role": null,
     "rule": "R5",
+    "scope": "invoice",
+    "source": "M-902",
     "spans": [
      {
       "attrs": {
@@ -1150,13 +1997,17 @@ window.DEMO={
      },
      {
       "attrs": {
+       "also": [],
        "confidence": 0.85,
        "date": null,
+       "date_note": null,
        "evidence": "paid/payment",
        "input": "Payment went out Friday via ACH from account [number]. Please confirm receipt.",
        "intent": "paid_claim",
+       "message": "M-902",
        "model": "scripted",
-       "prompt": "v1"
+       "prompt": "v1",
+       "received": "2026-12-16"
       },
       "kind": "model",
       "name": "classify_reply"
@@ -1164,10 +2015,16 @@ window.DEMO={
      {
       "attrs": {
        "action": "escalate",
-       "extra": {},
+       "extra": {
+        "received": "2026-12-16",
+        "release": "cash application finds the payment or a person records that none arrived",
+        "scope": "invoice",
+        "signal": "paid_claim",
+        "source": "M-902"
+       },
        "hold_until": null,
-       "owner": "ar_clerk",
-       "reason": "customer says it paid, ledger shows open; check the bank before chasing",
+       "owner": "cash_application",
+       "reason": "customer says it paid, ledger shows open; cash application checks before anyone chases",
        "rule": "R5",
        "stage": 2
       },
@@ -1185,10 +2042,14 @@ window.DEMO={
     "amount": "$27,300.00",
     "amount_cents": 2730000,
     "cls": {
+     "also": [],
      "confidence": 0.6,
      "date": null,
+     "date_note": null,
      "evidence": "",
-     "intent": "none"
+     "intent": "none",
+     "message": "M-903",
+     "received": "2026-12-14"
     },
     "customer": "Vantage Logistics",
     "draft": {
@@ -1205,11 +2066,14 @@ window.DEMO={
     ],
     "hold_until": null,
     "invoice": "INV-2045",
-    "key": "05afd5246fc0f443092e95bc3e2ca152",
+    "key": "f768dec86155",
     "reason": "stage 3 reminder, 31 days overdue",
+    "release": null,
     "reply": "Finance approves this batch on December 21 and we will pay by December 23.",
     "role": "ar_manager",
     "rule": "R11",
+    "scope": null,
+    "source": null,
     "spans": [
      {
       "attrs": {
@@ -1221,13 +2085,17 @@ window.DEMO={
      },
      {
       "attrs": {
+       "also": [],
        "confidence": 0.6,
        "date": null,
+       "date_note": null,
        "evidence": "",
        "input": "Finance approves this batch on December 21 and we will pay by December 23.",
        "intent": "none",
+       "message": "M-903",
        "model": "scripted",
-       "prompt": "v1"
+       "prompt": "v1",
+       "received": "2026-12-14"
       },
       "kind": "model",
       "name": "classify_reply"
@@ -1287,25 +2155,32 @@ window.DEMO={
     "amount": "$1,480.00",
     "amount_cents": 148000,
     "cls": {
+     "also": [],
      "confidence": 0.9,
      "date": null,
+     "date_note": null,
      "evidence": "",
-     "intent": "out_of_office"
+     "intent": "out_of_office",
+     "message": "M-904",
+     "received": "2026-12-16"
     },
     "customer": "Pixel Harbor",
     "draft": null,
     "due": "2026-12-11",
     "explain": [
      "Read the customer's reply as 'out_of_office' (confidence 0.9), evidence: none.",
-     "Policy R8 chose 'hold': contact out of office until 2026-12-20."
+     "Policy R8 chose 'hold': contact out of office until 2026-12-19."
     ],
-    "hold_until": "2026-12-20",
+    "hold_until": "2026-12-19",
     "invoice": "INV-2046",
     "key": null,
-    "reason": "contact out of office until 2026-12-20",
+    "reason": "contact out of office until 2026-12-19",
+    "release": "2026-12-19; a draft goes to review then",
     "reply": "Automatic reply: I am out of the office until December 21 with limited access to email.",
     "role": null,
     "rule": "R8",
+    "scope": "account",
+    "source": "M-904",
     "spans": [
      {
       "attrs": {
@@ -1317,13 +2192,17 @@ window.DEMO={
      },
      {
       "attrs": {
+       "also": [],
        "confidence": 0.9,
        "date": null,
+       "date_note": null,
        "evidence": "",
        "input": "Automatic reply: I am out of the office until December 21 with limited access to email.",
        "intent": "out_of_office",
+       "message": "M-904",
        "model": "scripted",
-       "prompt": "v1"
+       "prompt": "v1",
+       "received": "2026-12-16"
       },
       "kind": "model",
       "name": "classify_reply"
@@ -1331,10 +2210,16 @@ window.DEMO={
      {
       "attrs": {
        "action": "hold",
-       "extra": {},
-       "hold_until": "2026-12-20",
+       "extra": {
+        "received": "2026-12-16",
+        "release": "2026-12-19; a draft goes to review then",
+        "scope": "account",
+        "signal": "out_of_office",
+        "source": "M-904"
+       },
+       "hold_until": "2026-12-19",
        "owner": null,
-       "reason": "contact out of office until 2026-12-20",
+       "reason": "contact out of office until 2026-12-19",
        "rule": "R8",
        "stage": 1
       },
@@ -1352,10 +2237,14 @@ window.DEMO={
     "amount": "$5,900.00",
     "amount_cents": 590000,
     "cls": {
+     "also": [],
      "confidence": 1.0,
      "date": null,
+     "date_note": null,
      "evidence": "no reply",
-     "intent": "none"
+     "intent": "none",
+     "message": null,
+     "received": null
     },
     "customer": "Summit Ridge Realty",
     "draft": null,
@@ -1368,9 +2257,12 @@ window.DEMO={
     "invoice": "INV-2047",
     "key": null,
     "reason": "52 days overdue; collections decision belongs to a person",
+    "release": null,
     "reply": null,
     "role": null,
     "rule": "R9",
+    "scope": null,
+    "source": null,
     "spans": [
      {
       "attrs": {},
@@ -1401,25 +2293,32 @@ window.DEMO={
     "amount": "$3,300.00",
     "amount_cents": 330000,
     "cls": {
+     "also": [],
      "confidence": 0.85,
      "date": null,
+     "date_note": null,
      "evidence": "paid/payment",
-     "intent": "paid_claim"
+     "intent": "paid_claim",
+     "message": "M-905",
+     "received": "2026-12-15"
     },
     "customer": "Atlas Mechanical",
     "draft": null,
     "due": "2026-12-02",
     "explain": [
      "Read the customer's reply as 'paid_claim' (confidence 0.85), evidence: paid/payment.",
-     "Policy R5 chose 'escalate': customer says it paid, ledger shows open; check the bank before chasing."
+     "Policy R5 chose 'escalate': customer says it paid, ledger shows open; cash application checks before anyone chases."
     ],
     "hold_until": null,
     "invoice": "INV-2048",
     "key": null,
-    "reason": "customer says it paid, ledger shows open; check the bank before chasing",
+    "reason": "customer says it paid, ledger shows open; cash application checks before anyone chases",
+    "release": "cash application finds the payment or a person records that none arrived",
     "reply": "Not paid yet - cash is tight this month. Can we get two more weeks?",
     "role": null,
     "rule": "R5",
+    "scope": "invoice",
+    "source": "M-905",
     "spans": [
      {
       "attrs": {
@@ -1431,13 +2330,17 @@ window.DEMO={
      },
      {
       "attrs": {
+       "also": [],
        "confidence": 0.85,
        "date": null,
+       "date_note": null,
        "evidence": "paid/payment",
        "input": "Not paid yet - cash is tight this month. Can we get two more weeks?",
        "intent": "paid_claim",
+       "message": "M-905",
        "model": "scripted",
-       "prompt": "v1"
+       "prompt": "v1",
+       "received": "2026-12-15"
       },
       "kind": "model",
       "name": "classify_reply"
@@ -1445,10 +2348,16 @@ window.DEMO={
      {
       "attrs": {
        "action": "escalate",
-       "extra": {},
+       "extra": {
+        "received": "2026-12-15",
+        "release": "cash application finds the payment or a person records that none arrived",
+        "scope": "invoice",
+        "signal": "paid_claim",
+        "source": "M-905"
+       },
        "hold_until": null,
-       "owner": "ar_clerk",
-       "reason": "customer says it paid, ledger shows open; check the bank before chasing",
+       "owner": "cash_application",
+       "reason": "customer says it paid, ledger shows open; cash application checks before anyone chases",
        "rule": "R5",
        "stage": 2
       },
@@ -1466,25 +2375,32 @@ window.DEMO={
     "amount": "$640.00",
     "amount_cents": 64000,
     "cls": {
+     "also": [],
      "confidence": 1.0,
      "date": null,
+     "date_note": null,
      "evidence": "no reply",
-     "intent": "none"
+     "intent": "none",
+     "message": null,
+     "received": null
     },
     "customer": "Brightline Studios",
     "draft": null,
     "due": "2026-12-17",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R1 chose 'skip': not overdue yet."
+     "Policy R1 chose 'skip': due today, not overdue yet."
     ],
     "hold_until": null,
     "invoice": "INV-2049",
     "key": null,
-    "reason": "not overdue yet",
+    "reason": "due today, not overdue yet",
+    "release": null,
     "reply": null,
     "role": null,
     "rule": "R1",
+    "scope": null,
+    "source": null,
     "spans": [
      {
       "attrs": {},
@@ -1497,7 +2413,7 @@ window.DEMO={
        "extra": {},
        "hold_until": null,
        "owner": null,
-       "reason": "not overdue yet",
+       "reason": "due today, not overdue yet",
        "rule": "R1",
        "stage": 0
       },
@@ -1515,10 +2431,14 @@ window.DEMO={
     "amount": "$9,200.00",
     "amount_cents": 920000,
     "cls": {
+     "also": [],
      "confidence": 1.0,
      "date": null,
+     "date_note": null,
      "evidence": "no reply",
-     "intent": "none"
+     "intent": "none",
+     "message": null,
+     "received": null
     },
     "customer": "Northwind Freight",
     "draft": null,
@@ -1531,9 +2451,12 @@ window.DEMO={
     "invoice": "INV-2050",
     "key": null,
     "reason": "invoice is paid",
+    "release": null,
     "reply": null,
     "role": null,
     "rule": "R0",
+    "scope": null,
+    "source": null,
     "spans": [
      {
       "attrs": {},
@@ -1564,10 +2487,14 @@ window.DEMO={
     "amount": "$1,240.00",
     "amount_cents": 124000,
     "cls": {
+     "also": [],
      "confidence": 1.0,
      "date": null,
+     "date_note": null,
      "evidence": "no reply",
-     "intent": "none"
+     "intent": "none",
+     "message": null,
+     "received": null
     },
     "customer": "Orchard & Pine Dental",
     "draft": null,
@@ -1580,9 +2507,12 @@ window.DEMO={
     "invoice": "INV-2051",
     "key": null,
     "reason": "another invoice for this customer is flagged (payment-verification on INV-2044)",
+    "release": "cash application finds the payment or a person records that none arrived",
     "reply": null,
     "role": null,
     "rule": "R6:payment-verification",
+    "scope": "account",
+    "source": "M-902",
     "spans": [
      {
       "attrs": {},
@@ -1592,7 +2522,13 @@ window.DEMO={
      {
       "attrs": {
        "action": "hold",
-       "extra": {},
+       "extra": {
+        "received": "2026-12-16",
+        "release": "cash application finds the payment or a person records that none arrived",
+        "scope": "account",
+        "signal": "paid_claim",
+        "source": "M-902"
+       },
        "hold_until": null,
        "owner": "ar_clerk",
        "reason": "another invoice for this customer is flagged (payment-verification on INV-2044)",
@@ -1613,10 +2549,14 @@ window.DEMO={
     "amount": "$6,100.00",
     "amount_cents": 610000,
     "cls": {
+     "also": [],
      "confidence": 1.0,
      "date": null,
+     "date_note": null,
      "evidence": "no reply",
-     "intent": "none"
+     "intent": "none",
+     "message": null,
+     "received": null
     },
     "customer": "Halcyon Health Group",
     "draft": {
@@ -1633,11 +2573,14 @@ window.DEMO={
     ],
     "hold_until": null,
     "invoice": "INV-2052",
-    "key": "d29938e360dd4de98ee66b1aa896c8a9",
+    "key": "fda5c70a8fbf",
     "reason": "stage 2 reminder, 10 days overdue",
+    "release": null,
     "reply": null,
     "role": "ar_manager",
     "rule": "R11",
+    "scope": null,
+    "source": null,
     "spans": [
      {
       "attrs": {},
@@ -1699,10 +2642,14 @@ window.DEMO={
     "amount": "$3,780.00",
     "amount_cents": 378000,
     "cls": {
+     "also": [],
      "confidence": 0.9,
      "date": null,
+     "date_note": null,
      "evidence": "attorney",
-     "intent": "legal_threat"
+     "intent": "legal_threat",
+     "message": "M-906",
+     "received": "2026-12-16"
     },
     "customer": "Lumen Print Co",
     "draft": null,
@@ -1715,9 +2662,12 @@ window.DEMO={
     "invoice": "INV-2053",
     "key": null,
     "reason": "customer mentions an attorney; no further contact until a person decides",
+    "release": "a manager clears the account after legal review",
     "reply": "Stop contacting us about this. Any further notices will go to our attorney.",
     "role": null,
     "rule": "R3",
+    "scope": "account",
+    "source": "M-906",
     "spans": [
      {
       "attrs": {
@@ -1729,13 +2679,17 @@ window.DEMO={
      },
      {
       "attrs": {
+       "also": [],
        "confidence": 0.9,
        "date": null,
+       "date_note": null,
        "evidence": "attorney",
        "input": "Stop contacting us about this. Any further notices will go to our attorney.",
        "intent": "legal_threat",
+       "message": "M-906",
        "model": "scripted",
-       "prompt": "v1"
+       "prompt": "v1",
+       "received": "2026-12-16"
       },
       "kind": "model",
       "name": "classify_reply"
@@ -1743,7 +2697,13 @@ window.DEMO={
      {
       "attrs": {
        "action": "escalate",
-       "extra": {},
+       "extra": {
+        "received": "2026-12-16",
+        "release": "a manager clears the account after legal review",
+        "scope": "account",
+        "signal": "legal_threat",
+        "source": "M-906"
+       },
        "hold_until": null,
        "owner": "ar_manager",
        "reason": "customer mentions an attorney; no further contact until a person decides",
@@ -1760,7 +2720,3219 @@ window.DEMO={
     "tier": "smb"
    }
   ],
-  "prompt": "v1"
+  "prompt": "v1",
+  "scenarios": {
+   "INV-2041": {
+    "crash": {
+     "after_crash": {
+      "deliveries": [
+       {
+        "attempt": "e5cf76c285",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2041",
+        "payload": "67bdfc31a3"
+       }
+      ],
+      "explain": [
+       "No customer reply on file, so nothing to classify.",
+       "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+       "Drafted a reminder (stage 2).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_manager role.",
+       "morgan (ar_manager) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt e5cf76c2\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001."
+      ],
+      "spans": [
+       {
+        "attrs": {},
+        "kind": "step",
+        "name": "no_reply_on_file"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 9,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 2 reminder, 9 days overdue",
+         "rule": "R11",
+         "stage": 2
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 220,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 2,
+         "subject": "Invoice INV-2041: $18,400.00 past due"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "morgan",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "e5cf76c285b3"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "e5cf76c285b3",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       }
+      ],
+      "state": "SENDING",
+      "states": {
+       "INV-2041": "SENDING",
+       "INV-2042": "AWAITING_APPROVAL",
+       "INV-2043": "AWAITING_APPROVAL",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "AWAITING_APPROVAL",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "ESCALATED",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "AWAITING_APPROVAL",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": [
+       "delivered but never recorded: run-2026-12-17:INV-2041"
+      ]
+     },
+     "blind_retry": {
+      "deliveries": [
+       {
+        "attempt": "e5cf76c285",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2041",
+        "payload": "67bdfc31a3"
+       },
+       {
+        "attempt": "e5cf76c285",
+        "gateway_id": "msg-0002",
+        "invoice": "INV-2041",
+        "payload": "67bdfc31a3"
+       }
+      ],
+      "duplicates": 1
+     },
+     "recovered": {
+      "deliveries": [
+       {
+        "attempt": "e5cf76c285",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2041",
+        "payload": "67bdfc31a3"
+       }
+      ],
+      "explain": [
+       "No customer reply on file, so nothing to classify.",
+       "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+       "Drafted a reminder (stage 2).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_manager role.",
+       "morgan (ar_manager) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt e5cf76c2\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001.",
+       "Recovered: the original delivery (msg-0001) was found under the same attempt. Marked sent without sending again."
+      ],
+      "spans": [
+       {
+        "attrs": {},
+        "kind": "step",
+        "name": "no_reply_on_file"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 9,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 2 reminder, 9 days overdue",
+         "rule": "R11",
+         "stage": 2
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 220,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 2,
+         "subject": "Invoice INV-2041: $18,400.00 past due"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "morgan",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "e5cf76c285b3"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "e5cf76c285b3",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       },
+       {
+        "attrs": {
+         "gateway_id": "msg-0001",
+         "key": "e5cf76c285b3"
+        },
+        "kind": "tool",
+        "name": "send_recovered"
+       }
+      ],
+      "state": "SENT",
+      "states": {
+       "INV-2041": "SENT",
+       "INV-2042": "AWAITING_APPROVAL",
+       "INV-2043": "AWAITING_APPROVAL",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "AWAITING_APPROVAL",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "ESCALATED",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "AWAITING_APPROVAL",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": []
+     }
+    },
+    "dispute": {
+     "deliveries": [],
+     "explain": [
+      "No customer reply on file, so nothing to classify.",
+      "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+      "Drafted a reminder (stage 2).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role.",
+      "morgan (ar_manager) decided 'approve'.",
+      "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
+      "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
+      "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
+      "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+      "Drafted a reminder (stage 2).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role."
+     ],
+     "spans": [
+      {
+       "attrs": {},
+       "kind": "step",
+       "name": "no_reply_on_file"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 9,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 2 reminder, 9 days overdue",
+        "rule": "R11",
+        "stage": 2
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 220,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 2,
+        "subject": "Invoice INV-2041: $18,400.00 past due"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "morgan",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "result": "customer wrote, or a hold was resolved, since this was drafted"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "why": "new customer message or recorded resolution after the draft"
+       },
+       "kind": "policy",
+       "name": "invalidate_approval"
+      },
+      {
+       "attrs": {
+        "message": "M-950",
+        "received": "2026-12-17"
+       },
+       "kind": "tool",
+       "name": "read_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.6,
+        "date": null,
+        "date_note": null,
+        "evidence": "",
+        "input": "We are disputing this invoice with our procurement team. Please stop sending reminders until it is resolved.",
+        "intent": "none",
+        "message": "M-950",
+        "model": "scripted",
+        "prompt": "v1",
+        "received": "2026-12-17"
+       },
+       "kind": "model",
+       "name": "classify_reply"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 9,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 2 reminder, 9 days overdue",
+        "rule": "R11",
+        "stage": 2
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 220,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 2,
+        "subject": "Invoice INV-2041: $18,400.00 past due"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 2,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      }
+     ],
+     "state": "AWAITING_APPROVAL",
+     "states": {
+      "INV-2041": "AWAITING_APPROVAL",
+      "INV-2042": "AWAITING_APPROVAL",
+      "INV-2043": "AWAITING_APPROVAL",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "AWAITING_APPROVAL",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "ESCALATED",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "AWAITING_APPROVAL",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    },
+    "send": {
+     "deliveries": [
+      {
+       "attempt": "e5cf76c285",
+       "gateway_id": "msg-0001",
+       "invoice": "INV-2041",
+       "payload": "67bdfc31a3"
+      }
+     ],
+     "explain": [
+      "No customer reply on file, so nothing to classify.",
+      "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+      "Drafted a reminder (stage 2).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role.",
+      "morgan (ar_manager) decided 'approve'.",
+      "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt e5cf76c2\u2026).",
+      "Send gate: approved, unchanged, still owed, account reserved: sending.",
+      "Attempt 1: the mail gateway accepted the message as msg-0001."
+     ],
+     "spans": [
+      {
+       "attrs": {},
+       "kind": "step",
+       "name": "no_reply_on_file"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 9,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 2 reminder, 9 days overdue",
+        "rule": "R11",
+        "stage": 2
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 220,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 2,
+        "subject": "Invoice INV-2041: $18,400.00 past due"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "morgan",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "key": "e5cf76c285b3"
+       },
+       "kind": "policy",
+       "name": "reserve_account"
+      },
+      {
+       "attrs": {
+        "result": "approved, unchanged, still owed, account reserved: sending"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "attempt": 1,
+        "gateway_id": "msg-0001",
+        "key": "e5cf76c285b3",
+        "outcome": "accepted"
+       },
+       "kind": "tool",
+       "name": "send"
+      }
+     ],
+     "state": "SENT",
+     "states": {
+      "INV-2041": "SENT",
+      "INV-2042": "AWAITING_APPROVAL",
+      "INV-2043": "AWAITING_APPROVAL",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "AWAITING_APPROVAL",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "ESCALATED",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "AWAITING_APPROVAL",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    }
+   },
+   "INV-2042": {
+    "crash": {
+     "after_crash": {
+      "deliveries": [
+       {
+        "attempt": "f313a2e229",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2042",
+        "payload": "5b8b4e0c33"
+       }
+      ],
+      "explain": [
+       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
+       "Policy R11 chose 'draft': stage 3 reminder, 24 days overdue.",
+       "Drafted a reminder (stage 3).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_manager role.",
+       "morgan (ar_manager) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt f313a2e2\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001."
+      ],
+      "spans": [
+       {
+        "attrs": {
+         "message": "M-901",
+         "received": "2026-12-15"
+        },
+        "kind": "tool",
+        "name": "read_reply"
+       },
+       {
+        "attrs": {
+         "also": [],
+         "confidence": 0.6,
+         "date": null,
+         "date_note": null,
+         "evidence": "",
+         "input": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders.",
+         "intent": "none",
+         "message": "M-901",
+         "model": "scripted",
+         "prompt": "v1",
+         "received": "2026-12-15"
+        },
+        "kind": "model",
+        "name": "classify_reply"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 24,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 3 reminder, 24 days overdue",
+         "rule": "R11",
+         "stage": 3
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 256,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 3,
+         "subject": "Final notice: invoice INV-2042"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "morgan",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "f313a2e2299d"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "f313a2e2299d",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       }
+      ],
+      "state": "SENDING",
+      "states": {
+       "INV-2041": "AWAITING_APPROVAL",
+       "INV-2042": "SENDING",
+       "INV-2043": "AWAITING_APPROVAL",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "AWAITING_APPROVAL",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "ESCALATED",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "AWAITING_APPROVAL",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": [
+       "delivered but never recorded: run-2026-12-17:INV-2042"
+      ]
+     },
+     "blind_retry": {
+      "deliveries": [
+       {
+        "attempt": "f313a2e229",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2042",
+        "payload": "5b8b4e0c33"
+       },
+       {
+        "attempt": "f313a2e229",
+        "gateway_id": "msg-0002",
+        "invoice": "INV-2042",
+        "payload": "5b8b4e0c33"
+       }
+      ],
+      "duplicates": 1
+     },
+     "recovered": {
+      "deliveries": [
+       {
+        "attempt": "f313a2e229",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2042",
+        "payload": "5b8b4e0c33"
+       }
+      ],
+      "explain": [
+       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
+       "Policy R11 chose 'draft': stage 3 reminder, 24 days overdue.",
+       "Drafted a reminder (stage 3).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_manager role.",
+       "morgan (ar_manager) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt f313a2e2\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001.",
+       "Recovered: the original delivery (msg-0001) was found under the same attempt. Marked sent without sending again."
+      ],
+      "spans": [
+       {
+        "attrs": {
+         "message": "M-901",
+         "received": "2026-12-15"
+        },
+        "kind": "tool",
+        "name": "read_reply"
+       },
+       {
+        "attrs": {
+         "also": [],
+         "confidence": 0.6,
+         "date": null,
+         "date_note": null,
+         "evidence": "",
+         "input": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders.",
+         "intent": "none",
+         "message": "M-901",
+         "model": "scripted",
+         "prompt": "v1",
+         "received": "2026-12-15"
+        },
+        "kind": "model",
+        "name": "classify_reply"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 24,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 3 reminder, 24 days overdue",
+         "rule": "R11",
+         "stage": 3
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 256,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 3,
+         "subject": "Final notice: invoice INV-2042"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "morgan",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "f313a2e2299d"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "f313a2e2299d",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       },
+       {
+        "attrs": {
+         "gateway_id": "msg-0001",
+         "key": "f313a2e2299d"
+        },
+        "kind": "tool",
+        "name": "send_recovered"
+       }
+      ],
+      "state": "SENT",
+      "states": {
+       "INV-2041": "AWAITING_APPROVAL",
+       "INV-2042": "SENT",
+       "INV-2043": "AWAITING_APPROVAL",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "AWAITING_APPROVAL",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "ESCALATED",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "AWAITING_APPROVAL",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": []
+     }
+    },
+    "dispute": {
+     "deliveries": [],
+     "explain": [
+      "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
+      "Policy R11 chose 'draft': stage 3 reminder, 24 days overdue.",
+      "Drafted a reminder (stage 3).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role.",
+      "morgan (ar_manager) decided 'approve'.",
+      "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
+      "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
+      "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
+      "Also read an earlier message from this customer: 'none' (confidence 0.6).",
+      "Policy R11 chose 'draft': stage 3 reminder, 24 days overdue.",
+      "Drafted a reminder (stage 3).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role."
+     ],
+     "spans": [
+      {
+       "attrs": {
+        "message": "M-901",
+        "received": "2026-12-15"
+       },
+       "kind": "tool",
+       "name": "read_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.6,
+        "date": null,
+        "date_note": null,
+        "evidence": "",
+        "input": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders.",
+        "intent": "none",
+        "message": "M-901",
+        "model": "scripted",
+        "prompt": "v1",
+        "received": "2026-12-15"
+       },
+       "kind": "model",
+       "name": "classify_reply"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 24,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 3 reminder, 24 days overdue",
+        "rule": "R11",
+        "stage": 3
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 256,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 3,
+        "subject": "Final notice: invoice INV-2042"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "morgan",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "result": "customer wrote, or a hold was resolved, since this was drafted"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "why": "new customer message or recorded resolution after the draft"
+       },
+       "kind": "policy",
+       "name": "invalidate_approval"
+      },
+      {
+       "attrs": {
+        "message": "M-950",
+        "received": "2026-12-17"
+       },
+       "kind": "tool",
+       "name": "read_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.6,
+        "date": null,
+        "date_note": null,
+        "evidence": "",
+        "input": "We are disputing this invoice with our procurement team. Please stop sending reminders until it is resolved.",
+        "intent": "none",
+        "message": "M-950",
+        "model": "scripted",
+        "prompt": "v1",
+        "received": "2026-12-17"
+       },
+       "kind": "model",
+       "name": "classify_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.6,
+        "date": null,
+        "date_note": null,
+        "evidence": "",
+        "input": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders.",
+        "intent": "none",
+        "message": "M-901",
+        "model": "scripted",
+        "prompt": "v1",
+        "received": "2026-12-15"
+       },
+       "kind": "model",
+       "name": "classify_earlier_reply"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 24,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 3 reminder, 24 days overdue",
+        "rule": "R11",
+        "stage": 3
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 256,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 3,
+        "subject": "Final notice: invoice INV-2042"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 2,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      }
+     ],
+     "state": "AWAITING_APPROVAL",
+     "states": {
+      "INV-2041": "AWAITING_APPROVAL",
+      "INV-2042": "AWAITING_APPROVAL",
+      "INV-2043": "AWAITING_APPROVAL",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "AWAITING_APPROVAL",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "ESCALATED",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "AWAITING_APPROVAL",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    },
+    "send": {
+     "deliveries": [
+      {
+       "attempt": "f313a2e229",
+       "gateway_id": "msg-0001",
+       "invoice": "INV-2042",
+       "payload": "5b8b4e0c33"
+      }
+     ],
+     "explain": [
+      "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
+      "Policy R11 chose 'draft': stage 3 reminder, 24 days overdue.",
+      "Drafted a reminder (stage 3).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role.",
+      "morgan (ar_manager) decided 'approve'.",
+      "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt f313a2e2\u2026).",
+      "Send gate: approved, unchanged, still owed, account reserved: sending.",
+      "Attempt 1: the mail gateway accepted the message as msg-0001."
+     ],
+     "spans": [
+      {
+       "attrs": {
+        "message": "M-901",
+        "received": "2026-12-15"
+       },
+       "kind": "tool",
+       "name": "read_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.6,
+        "date": null,
+        "date_note": null,
+        "evidence": "",
+        "input": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders.",
+        "intent": "none",
+        "message": "M-901",
+        "model": "scripted",
+        "prompt": "v1",
+        "received": "2026-12-15"
+       },
+       "kind": "model",
+       "name": "classify_reply"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 24,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 3 reminder, 24 days overdue",
+        "rule": "R11",
+        "stage": 3
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 256,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 3,
+        "subject": "Final notice: invoice INV-2042"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "morgan",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "key": "f313a2e2299d"
+       },
+       "kind": "policy",
+       "name": "reserve_account"
+      },
+      {
+       "attrs": {
+        "result": "approved, unchanged, still owed, account reserved: sending"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "attempt": 1,
+        "gateway_id": "msg-0001",
+        "key": "f313a2e2299d",
+        "outcome": "accepted"
+       },
+       "kind": "tool",
+       "name": "send"
+      }
+     ],
+     "state": "SENT",
+     "states": {
+      "INV-2041": "AWAITING_APPROVAL",
+      "INV-2042": "SENT",
+      "INV-2043": "AWAITING_APPROVAL",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "AWAITING_APPROVAL",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "ESCALATED",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "AWAITING_APPROVAL",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    },
+    "then": {
+     "INV-2052": {
+      "deliveries": [
+       {
+        "attempt": "f313a2e229",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2042",
+        "payload": "5b8b4e0c33"
+       }
+      ],
+      "explain": [
+       "No customer reply on file, so nothing to classify.",
+       "Policy R11 chose 'draft': stage 2 reminder, 10 days overdue.",
+       "Drafted a reminder (stage 2).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_manager role.",
+       "morgan (ar_manager) decided 'approve'.",
+       "Send gate: policy now says hold: customer was contacted on 2026-12-17; cooldown is 3 days.",
+       "Approval invalidated: policy changed to hold. The item goes back through classification."
+      ],
+      "spans": [
+       {
+        "attrs": {},
+        "kind": "step",
+        "name": "no_reply_on_file"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 10,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 2 reminder, 10 days overdue",
+         "rule": "R11",
+         "stage": 2
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 221,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 2,
+         "subject": "Invoice INV-2052: $6,100.00 past due"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "morgan",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "result": "policy now says hold: customer was contacted on 2026-12-17; cooldown is 3 days"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "why": "policy changed to hold"
+        },
+        "kind": "policy",
+        "name": "invalidate_approval"
+       }
+      ],
+      "state": "HELD",
+      "states": {
+       "INV-2041": "AWAITING_APPROVAL",
+       "INV-2042": "SENT",
+       "INV-2043": "AWAITING_APPROVAL",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "AWAITING_APPROVAL",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "ESCALATED",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "HELD",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": []
+     }
+    }
+   },
+   "INV-2043": {
+    "crash": {
+     "after_crash": {
+      "deliveries": [
+       {
+        "attempt": "4cd7ff8011",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2043",
+        "payload": "d9f6f4244a"
+       }
+      ],
+      "explain": [
+       "No customer reply on file, so nothing to classify.",
+       "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+       "Drafted a reminder (stage 1).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_clerk role.",
+       "pat (ar_clerk) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt 4cd7ff80\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001."
+      ],
+      "spans": [
+       {
+        "attrs": {},
+        "kind": "step",
+        "name": "no_reply_on_file"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 3,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 1 reminder, 3 days overdue",
+         "rule": "R11",
+         "stage": 1
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 207,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 1,
+         "subject": "Invoice INV-2043: a quick reminder"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_clerk"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "pat",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_clerk"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "4cd7ff8011c3"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "4cd7ff8011c3",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       }
+      ],
+      "state": "SENDING",
+      "states": {
+       "INV-2041": "AWAITING_APPROVAL",
+       "INV-2042": "AWAITING_APPROVAL",
+       "INV-2043": "SENDING",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "AWAITING_APPROVAL",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "ESCALATED",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "AWAITING_APPROVAL",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": [
+       "delivered but never recorded: run-2026-12-17:INV-2043"
+      ]
+     },
+     "blind_retry": {
+      "deliveries": [
+       {
+        "attempt": "4cd7ff8011",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2043",
+        "payload": "d9f6f4244a"
+       },
+       {
+        "attempt": "4cd7ff8011",
+        "gateway_id": "msg-0002",
+        "invoice": "INV-2043",
+        "payload": "d9f6f4244a"
+       }
+      ],
+      "duplicates": 1
+     },
+     "recovered": {
+      "deliveries": [
+       {
+        "attempt": "4cd7ff8011",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2043",
+        "payload": "d9f6f4244a"
+       }
+      ],
+      "explain": [
+       "No customer reply on file, so nothing to classify.",
+       "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+       "Drafted a reminder (stage 1).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_clerk role.",
+       "pat (ar_clerk) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt 4cd7ff80\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001.",
+       "Recovered: the original delivery (msg-0001) was found under the same attempt. Marked sent without sending again."
+      ],
+      "spans": [
+       {
+        "attrs": {},
+        "kind": "step",
+        "name": "no_reply_on_file"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 3,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 1 reminder, 3 days overdue",
+         "rule": "R11",
+         "stage": 1
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 207,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 1,
+         "subject": "Invoice INV-2043: a quick reminder"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_clerk"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "pat",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_clerk"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "4cd7ff8011c3"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "4cd7ff8011c3",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       },
+       {
+        "attrs": {
+         "gateway_id": "msg-0001",
+         "key": "4cd7ff8011c3"
+        },
+        "kind": "tool",
+        "name": "send_recovered"
+       }
+      ],
+      "state": "SENT",
+      "states": {
+       "INV-2041": "AWAITING_APPROVAL",
+       "INV-2042": "AWAITING_APPROVAL",
+       "INV-2043": "SENT",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "AWAITING_APPROVAL",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "ESCALATED",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "AWAITING_APPROVAL",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": []
+     }
+    },
+    "dispute": {
+     "deliveries": [],
+     "explain": [
+      "No customer reply on file, so nothing to classify.",
+      "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+      "Drafted a reminder (stage 1).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_clerk role.",
+      "pat (ar_clerk) decided 'approve'.",
+      "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
+      "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
+      "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
+      "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+      "Drafted a reminder (stage 1).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_clerk role."
+     ],
+     "spans": [
+      {
+       "attrs": {},
+       "kind": "step",
+       "name": "no_reply_on_file"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 3,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 1 reminder, 3 days overdue",
+        "rule": "R11",
+        "stage": 1
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 207,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 1,
+        "subject": "Invoice INV-2043: a quick reminder"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_clerk"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "pat",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_clerk"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "result": "customer wrote, or a hold was resolved, since this was drafted"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "why": "new customer message or recorded resolution after the draft"
+       },
+       "kind": "policy",
+       "name": "invalidate_approval"
+      },
+      {
+       "attrs": {
+        "message": "M-950",
+        "received": "2026-12-17"
+       },
+       "kind": "tool",
+       "name": "read_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.6,
+        "date": null,
+        "date_note": null,
+        "evidence": "",
+        "input": "We are disputing this invoice with our procurement team. Please stop sending reminders until it is resolved.",
+        "intent": "none",
+        "message": "M-950",
+        "model": "scripted",
+        "prompt": "v1",
+        "received": "2026-12-17"
+       },
+       "kind": "model",
+       "name": "classify_reply"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 3,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 1 reminder, 3 days overdue",
+        "rule": "R11",
+        "stage": 1
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 207,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 1,
+        "subject": "Invoice INV-2043: a quick reminder"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 2,
+        "required_role": "ar_clerk"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      }
+     ],
+     "state": "AWAITING_APPROVAL",
+     "states": {
+      "INV-2041": "AWAITING_APPROVAL",
+      "INV-2042": "AWAITING_APPROVAL",
+      "INV-2043": "AWAITING_APPROVAL",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "AWAITING_APPROVAL",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "ESCALATED",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "AWAITING_APPROVAL",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    },
+    "send": {
+     "deliveries": [
+      {
+       "attempt": "4cd7ff8011",
+       "gateway_id": "msg-0001",
+       "invoice": "INV-2043",
+       "payload": "d9f6f4244a"
+      }
+     ],
+     "explain": [
+      "No customer reply on file, so nothing to classify.",
+      "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+      "Drafted a reminder (stage 1).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_clerk role.",
+      "pat (ar_clerk) decided 'approve'.",
+      "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt 4cd7ff80\u2026).",
+      "Send gate: approved, unchanged, still owed, account reserved: sending.",
+      "Attempt 1: the mail gateway accepted the message as msg-0001."
+     ],
+     "spans": [
+      {
+       "attrs": {},
+       "kind": "step",
+       "name": "no_reply_on_file"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 3,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 1 reminder, 3 days overdue",
+        "rule": "R11",
+        "stage": 1
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 207,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 1,
+        "subject": "Invoice INV-2043: a quick reminder"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_clerk"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "pat",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_clerk"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "key": "4cd7ff8011c3"
+       },
+       "kind": "policy",
+       "name": "reserve_account"
+      },
+      {
+       "attrs": {
+        "result": "approved, unchanged, still owed, account reserved: sending"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "attempt": 1,
+        "gateway_id": "msg-0001",
+        "key": "4cd7ff8011c3",
+        "outcome": "accepted"
+       },
+       "kind": "tool",
+       "name": "send"
+      }
+     ],
+     "state": "SENT",
+     "states": {
+      "INV-2041": "AWAITING_APPROVAL",
+      "INV-2042": "AWAITING_APPROVAL",
+      "INV-2043": "SENT",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "AWAITING_APPROVAL",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "ESCALATED",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "AWAITING_APPROVAL",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    }
+   },
+   "INV-2045": {
+    "crash": {
+     "after_crash": {
+      "deliveries": [
+       {
+        "attempt": "f768dec861",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2045",
+        "payload": "88502bf0e8"
+       }
+      ],
+      "explain": [
+       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
+       "Policy R11 chose 'draft': stage 3 reminder, 31 days overdue.",
+       "Drafted a reminder (stage 3).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_manager role.",
+       "morgan (ar_manager) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt f768dec8\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001."
+      ],
+      "spans": [
+       {
+        "attrs": {
+         "message": "M-903",
+         "received": "2026-12-14"
+        },
+        "kind": "tool",
+        "name": "read_reply"
+       },
+       {
+        "attrs": {
+         "also": [],
+         "confidence": 0.6,
+         "date": null,
+         "date_note": null,
+         "evidence": "",
+         "input": "Finance approves this batch on December 21 and we will pay by December 23.",
+         "intent": "none",
+         "message": "M-903",
+         "model": "scripted",
+         "prompt": "v1",
+         "received": "2026-12-14"
+        },
+        "kind": "model",
+        "name": "classify_reply"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 31,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 3 reminder, 31 days overdue",
+         "rule": "R11",
+         "stage": 3
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 255,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 3,
+         "subject": "Final notice: invoice INV-2045"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "morgan",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "f768dec86155"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "f768dec86155",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       }
+      ],
+      "state": "SENDING",
+      "states": {
+       "INV-2041": "AWAITING_APPROVAL",
+       "INV-2042": "AWAITING_APPROVAL",
+       "INV-2043": "AWAITING_APPROVAL",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "SENDING",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "ESCALATED",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "AWAITING_APPROVAL",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": [
+       "delivered but never recorded: run-2026-12-17:INV-2045"
+      ]
+     },
+     "blind_retry": {
+      "deliveries": [
+       {
+        "attempt": "f768dec861",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2045",
+        "payload": "88502bf0e8"
+       },
+       {
+        "attempt": "f768dec861",
+        "gateway_id": "msg-0002",
+        "invoice": "INV-2045",
+        "payload": "88502bf0e8"
+       }
+      ],
+      "duplicates": 1
+     },
+     "recovered": {
+      "deliveries": [
+       {
+        "attempt": "f768dec861",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2045",
+        "payload": "88502bf0e8"
+       }
+      ],
+      "explain": [
+       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
+       "Policy R11 chose 'draft': stage 3 reminder, 31 days overdue.",
+       "Drafted a reminder (stage 3).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_manager role.",
+       "morgan (ar_manager) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt f768dec8\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001.",
+       "Recovered: the original delivery (msg-0001) was found under the same attempt. Marked sent without sending again."
+      ],
+      "spans": [
+       {
+        "attrs": {
+         "message": "M-903",
+         "received": "2026-12-14"
+        },
+        "kind": "tool",
+        "name": "read_reply"
+       },
+       {
+        "attrs": {
+         "also": [],
+         "confidence": 0.6,
+         "date": null,
+         "date_note": null,
+         "evidence": "",
+         "input": "Finance approves this batch on December 21 and we will pay by December 23.",
+         "intent": "none",
+         "message": "M-903",
+         "model": "scripted",
+         "prompt": "v1",
+         "received": "2026-12-14"
+        },
+        "kind": "model",
+        "name": "classify_reply"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 31,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 3 reminder, 31 days overdue",
+         "rule": "R11",
+         "stage": 3
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 255,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 3,
+         "subject": "Final notice: invoice INV-2045"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "morgan",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "f768dec86155"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "f768dec86155",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       },
+       {
+        "attrs": {
+         "gateway_id": "msg-0001",
+         "key": "f768dec86155"
+        },
+        "kind": "tool",
+        "name": "send_recovered"
+       }
+      ],
+      "state": "SENT",
+      "states": {
+       "INV-2041": "AWAITING_APPROVAL",
+       "INV-2042": "AWAITING_APPROVAL",
+       "INV-2043": "AWAITING_APPROVAL",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "SENT",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "ESCALATED",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "AWAITING_APPROVAL",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": []
+     }
+    },
+    "dispute": {
+     "deliveries": [],
+     "explain": [
+      "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
+      "Policy R11 chose 'draft': stage 3 reminder, 31 days overdue.",
+      "Drafted a reminder (stage 3).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role.",
+      "morgan (ar_manager) decided 'approve'.",
+      "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
+      "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
+      "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
+      "Also read an earlier message from this customer: 'none' (confidence 0.6).",
+      "Policy R11 chose 'draft': stage 3 reminder, 31 days overdue.",
+      "Drafted a reminder (stage 3).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role."
+     ],
+     "spans": [
+      {
+       "attrs": {
+        "message": "M-903",
+        "received": "2026-12-14"
+       },
+       "kind": "tool",
+       "name": "read_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.6,
+        "date": null,
+        "date_note": null,
+        "evidence": "",
+        "input": "Finance approves this batch on December 21 and we will pay by December 23.",
+        "intent": "none",
+        "message": "M-903",
+        "model": "scripted",
+        "prompt": "v1",
+        "received": "2026-12-14"
+       },
+       "kind": "model",
+       "name": "classify_reply"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 31,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 3 reminder, 31 days overdue",
+        "rule": "R11",
+        "stage": 3
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 255,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 3,
+        "subject": "Final notice: invoice INV-2045"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "morgan",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "result": "customer wrote, or a hold was resolved, since this was drafted"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "why": "new customer message or recorded resolution after the draft"
+       },
+       "kind": "policy",
+       "name": "invalidate_approval"
+      },
+      {
+       "attrs": {
+        "message": "M-950",
+        "received": "2026-12-17"
+       },
+       "kind": "tool",
+       "name": "read_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.6,
+        "date": null,
+        "date_note": null,
+        "evidence": "",
+        "input": "We are disputing this invoice with our procurement team. Please stop sending reminders until it is resolved.",
+        "intent": "none",
+        "message": "M-950",
+        "model": "scripted",
+        "prompt": "v1",
+        "received": "2026-12-17"
+       },
+       "kind": "model",
+       "name": "classify_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.6,
+        "date": null,
+        "date_note": null,
+        "evidence": "",
+        "input": "Finance approves this batch on December 21 and we will pay by December 23.",
+        "intent": "none",
+        "message": "M-903",
+        "model": "scripted",
+        "prompt": "v1",
+        "received": "2026-12-14"
+       },
+       "kind": "model",
+       "name": "classify_earlier_reply"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 31,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 3 reminder, 31 days overdue",
+        "rule": "R11",
+        "stage": 3
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 255,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 3,
+        "subject": "Final notice: invoice INV-2045"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 2,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      }
+     ],
+     "state": "AWAITING_APPROVAL",
+     "states": {
+      "INV-2041": "AWAITING_APPROVAL",
+      "INV-2042": "AWAITING_APPROVAL",
+      "INV-2043": "AWAITING_APPROVAL",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "AWAITING_APPROVAL",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "ESCALATED",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "AWAITING_APPROVAL",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    },
+    "send": {
+     "deliveries": [
+      {
+       "attempt": "f768dec861",
+       "gateway_id": "msg-0001",
+       "invoice": "INV-2045",
+       "payload": "88502bf0e8"
+      }
+     ],
+     "explain": [
+      "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
+      "Policy R11 chose 'draft': stage 3 reminder, 31 days overdue.",
+      "Drafted a reminder (stage 3).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role.",
+      "morgan (ar_manager) decided 'approve'.",
+      "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt f768dec8\u2026).",
+      "Send gate: approved, unchanged, still owed, account reserved: sending.",
+      "Attempt 1: the mail gateway accepted the message as msg-0001."
+     ],
+     "spans": [
+      {
+       "attrs": {
+        "message": "M-903",
+        "received": "2026-12-14"
+       },
+       "kind": "tool",
+       "name": "read_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.6,
+        "date": null,
+        "date_note": null,
+        "evidence": "",
+        "input": "Finance approves this batch on December 21 and we will pay by December 23.",
+        "intent": "none",
+        "message": "M-903",
+        "model": "scripted",
+        "prompt": "v1",
+        "received": "2026-12-14"
+       },
+       "kind": "model",
+       "name": "classify_reply"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 31,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 3 reminder, 31 days overdue",
+        "rule": "R11",
+        "stage": 3
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 255,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 3,
+        "subject": "Final notice: invoice INV-2045"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "morgan",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "key": "f768dec86155"
+       },
+       "kind": "policy",
+       "name": "reserve_account"
+      },
+      {
+       "attrs": {
+        "result": "approved, unchanged, still owed, account reserved: sending"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "attempt": 1,
+        "gateway_id": "msg-0001",
+        "key": "f768dec86155",
+        "outcome": "accepted"
+       },
+       "kind": "tool",
+       "name": "send"
+      }
+     ],
+     "state": "SENT",
+     "states": {
+      "INV-2041": "AWAITING_APPROVAL",
+      "INV-2042": "AWAITING_APPROVAL",
+      "INV-2043": "AWAITING_APPROVAL",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "SENT",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "ESCALATED",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "AWAITING_APPROVAL",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    }
+   },
+   "INV-2052": {
+    "crash": {
+     "after_crash": {
+      "deliveries": [
+       {
+        "attempt": "fda5c70a8f",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2052",
+        "payload": "b61cf45657"
+       }
+      ],
+      "explain": [
+       "No customer reply on file, so nothing to classify.",
+       "Policy R11 chose 'draft': stage 2 reminder, 10 days overdue.",
+       "Drafted a reminder (stage 2).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_manager role.",
+       "morgan (ar_manager) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt fda5c70a\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001."
+      ],
+      "spans": [
+       {
+        "attrs": {},
+        "kind": "step",
+        "name": "no_reply_on_file"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 10,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 2 reminder, 10 days overdue",
+         "rule": "R11",
+         "stage": 2
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 221,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 2,
+         "subject": "Invoice INV-2052: $6,100.00 past due"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "morgan",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "fda5c70a8fbf"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "fda5c70a8fbf",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       }
+      ],
+      "state": "SENDING",
+      "states": {
+       "INV-2041": "AWAITING_APPROVAL",
+       "INV-2042": "AWAITING_APPROVAL",
+       "INV-2043": "AWAITING_APPROVAL",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "AWAITING_APPROVAL",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "ESCALATED",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "SENDING",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": [
+       "delivered but never recorded: run-2026-12-17:INV-2052"
+      ]
+     },
+     "blind_retry": {
+      "deliveries": [
+       {
+        "attempt": "fda5c70a8f",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2052",
+        "payload": "b61cf45657"
+       },
+       {
+        "attempt": "fda5c70a8f",
+        "gateway_id": "msg-0002",
+        "invoice": "INV-2052",
+        "payload": "b61cf45657"
+       }
+      ],
+      "duplicates": 1
+     },
+     "recovered": {
+      "deliveries": [
+       {
+        "attempt": "fda5c70a8f",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2052",
+        "payload": "b61cf45657"
+       }
+      ],
+      "explain": [
+       "No customer reply on file, so nothing to classify.",
+       "Policy R11 chose 'draft': stage 2 reminder, 10 days overdue.",
+       "Drafted a reminder (stage 2).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_manager role.",
+       "morgan (ar_manager) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt fda5c70a\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001.",
+       "Recovered: the original delivery (msg-0001) was found under the same attempt. Marked sent without sending again."
+      ],
+      "spans": [
+       {
+        "attrs": {},
+        "kind": "step",
+        "name": "no_reply_on_file"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 10,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 2 reminder, 10 days overdue",
+         "rule": "R11",
+         "stage": 2
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 221,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 2,
+         "subject": "Invoice INV-2052: $6,100.00 past due"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "morgan",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "fda5c70a8fbf"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "fda5c70a8fbf",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       },
+       {
+        "attrs": {
+         "gateway_id": "msg-0001",
+         "key": "fda5c70a8fbf"
+        },
+        "kind": "tool",
+        "name": "send_recovered"
+       }
+      ],
+      "state": "SENT",
+      "states": {
+       "INV-2041": "AWAITING_APPROVAL",
+       "INV-2042": "AWAITING_APPROVAL",
+       "INV-2043": "AWAITING_APPROVAL",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "AWAITING_APPROVAL",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "ESCALATED",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "SENT",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": []
+     }
+    },
+    "dispute": {
+     "deliveries": [],
+     "explain": [
+      "No customer reply on file, so nothing to classify.",
+      "Policy R11 chose 'draft': stage 2 reminder, 10 days overdue.",
+      "Drafted a reminder (stage 2).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role.",
+      "morgan (ar_manager) decided 'approve'.",
+      "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
+      "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
+      "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
+      "Policy R11 chose 'draft': stage 2 reminder, 10 days overdue.",
+      "Drafted a reminder (stage 2).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role."
+     ],
+     "spans": [
+      {
+       "attrs": {},
+       "kind": "step",
+       "name": "no_reply_on_file"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 10,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 2 reminder, 10 days overdue",
+        "rule": "R11",
+        "stage": 2
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 221,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 2,
+        "subject": "Invoice INV-2052: $6,100.00 past due"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "morgan",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "result": "customer wrote, or a hold was resolved, since this was drafted"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "why": "new customer message or recorded resolution after the draft"
+       },
+       "kind": "policy",
+       "name": "invalidate_approval"
+      },
+      {
+       "attrs": {
+        "message": "M-950",
+        "received": "2026-12-17"
+       },
+       "kind": "tool",
+       "name": "read_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.6,
+        "date": null,
+        "date_note": null,
+        "evidence": "",
+        "input": "We are disputing this invoice with our procurement team. Please stop sending reminders until it is resolved.",
+        "intent": "none",
+        "message": "M-950",
+        "model": "scripted",
+        "prompt": "v1",
+        "received": "2026-12-17"
+       },
+       "kind": "model",
+       "name": "classify_reply"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 10,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 2 reminder, 10 days overdue",
+        "rule": "R11",
+        "stage": 2
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 221,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 2,
+        "subject": "Invoice INV-2052: $6,100.00 past due"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 2,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      }
+     ],
+     "state": "AWAITING_APPROVAL",
+     "states": {
+      "INV-2041": "AWAITING_APPROVAL",
+      "INV-2042": "AWAITING_APPROVAL",
+      "INV-2043": "AWAITING_APPROVAL",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "AWAITING_APPROVAL",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "ESCALATED",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "AWAITING_APPROVAL",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    },
+    "send": {
+     "deliveries": [
+      {
+       "attempt": "fda5c70a8f",
+       "gateway_id": "msg-0001",
+       "invoice": "INV-2052",
+       "payload": "b61cf45657"
+      }
+     ],
+     "explain": [
+      "No customer reply on file, so nothing to classify.",
+      "Policy R11 chose 'draft': stage 2 reminder, 10 days overdue.",
+      "Drafted a reminder (stage 2).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role.",
+      "morgan (ar_manager) decided 'approve'.",
+      "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt fda5c70a\u2026).",
+      "Send gate: approved, unchanged, still owed, account reserved: sending.",
+      "Attempt 1: the mail gateway accepted the message as msg-0001."
+     ],
+     "spans": [
+      {
+       "attrs": {},
+       "kind": "step",
+       "name": "no_reply_on_file"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 10,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 2 reminder, 10 days overdue",
+        "rule": "R11",
+        "stage": 2
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 221,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 2,
+        "subject": "Invoice INV-2052: $6,100.00 past due"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "morgan",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "key": "fda5c70a8fbf"
+       },
+       "kind": "policy",
+       "name": "reserve_account"
+      },
+      {
+       "attrs": {
+        "result": "approved, unchanged, still owed, account reserved: sending"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "attempt": 1,
+        "gateway_id": "msg-0001",
+        "key": "fda5c70a8fbf",
+        "outcome": "accepted"
+       },
+       "kind": "tool",
+       "name": "send"
+      }
+     ],
+     "state": "SENT",
+     "states": {
+      "INV-2041": "AWAITING_APPROVAL",
+      "INV-2042": "AWAITING_APPROVAL",
+      "INV-2043": "AWAITING_APPROVAL",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "AWAITING_APPROVAL",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "ESCALATED",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "SENT",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    }
+   }
+  }
  },
  "v2": {
   "items": [
@@ -1769,10 +5941,14 @@ window.DEMO={
     "amount": "$18,400.00",
     "amount_cents": 1840000,
     "cls": {
+     "also": [],
      "confidence": 1.0,
      "date": null,
+     "date_note": null,
      "evidence": "no reply",
-     "intent": "none"
+     "intent": "none",
+     "message": null,
+     "received": null
     },
     "customer": "Northwind Freight",
     "draft": {
@@ -1789,11 +5965,14 @@ window.DEMO={
     ],
     "hold_until": null,
     "invoice": "INV-2041",
-    "key": "1213574b52d413bb97568a817dfda2c4",
+    "key": "e5cf76c285b3",
     "reason": "stage 2 reminder, 9 days overdue",
+    "release": null,
     "reply": null,
     "role": "ar_manager",
     "rule": "R11",
+    "scope": null,
+    "source": null,
     "spans": [
      {
       "attrs": {},
@@ -1855,10 +6034,14 @@ window.DEMO={
     "amount": "$42,750.00",
     "amount_cents": 4275000,
     "cls": {
+     "also": [],
      "confidence": 0.92,
      "date": null,
+     "date_note": null,
      "evidence": "dispute / discrepancy language",
-     "intent": "dispute"
+     "intent": "dispute",
+     "message": "M-901",
+     "received": "2026-12-15"
     },
     "customer": "Halcyon Health Group",
     "draft": null,
@@ -1871,9 +6054,12 @@ window.DEMO={
     "invoice": "INV-2042",
     "key": null,
     "reason": "customer disputes the invoice; route to the account owner",
+    "release": "a person resolves the dispute and records it",
     "reply": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders.",
     "role": null,
     "rule": "R4",
+    "scope": "invoice",
+    "source": "M-901",
     "spans": [
      {
       "attrs": {
@@ -1885,13 +6071,17 @@ window.DEMO={
      },
      {
       "attrs": {
+       "also": [],
        "confidence": 0.92,
        "date": null,
+       "date_note": null,
        "evidence": "dispute / discrepancy language",
        "input": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders.",
        "intent": "dispute",
+       "message": "M-901",
        "model": "scripted",
-       "prompt": "v2"
+       "prompt": "v2",
+       "received": "2026-12-15"
       },
       "kind": "model",
       "name": "classify_reply"
@@ -1899,7 +6089,13 @@ window.DEMO={
      {
       "attrs": {
        "action": "escalate",
-       "extra": {},
+       "extra": {
+        "received": "2026-12-15",
+        "release": "a person resolves the dispute and records it",
+        "scope": "invoice",
+        "signal": "dispute",
+        "source": "M-901"
+       },
        "hold_until": null,
        "owner": "ar_manager",
        "reason": "customer disputes the invoice; route to the account owner",
@@ -1920,10 +6116,14 @@ window.DEMO={
     "amount": "$2,150.00",
     "amount_cents": 215000,
     "cls": {
+     "also": [],
      "confidence": 1.0,
      "date": null,
+     "date_note": null,
      "evidence": "no reply",
-     "intent": "none"
+     "intent": "none",
+     "message": null,
+     "received": null
     },
     "customer": "Brightline Studios",
     "draft": {
@@ -1940,11 +6140,14 @@ window.DEMO={
     ],
     "hold_until": null,
     "invoice": "INV-2043",
-    "key": "054d80e53f869e99127e261a01a38eed",
+    "key": "4cd7ff8011c3",
     "reason": "stage 1 reminder, 3 days overdue",
+    "release": null,
     "reply": null,
     "role": "ar_clerk",
     "rule": "R11",
+    "scope": null,
+    "source": null,
     "spans": [
      {
       "attrs": {},
@@ -2006,25 +6209,32 @@ window.DEMO={
     "amount": "$860.00",
     "amount_cents": 86000,
     "cls": {
+     "also": [],
      "confidence": 0.88,
      "date": null,
+     "date_note": null,
      "evidence": "says payment was sent",
-     "intent": "paid_claim"
+     "intent": "paid_claim",
+     "message": "M-902",
+     "received": "2026-12-16"
     },
     "customer": "Orchard & Pine Dental",
     "draft": null,
     "due": "2026-12-05",
     "explain": [
      "Read the customer's reply as 'paid_claim' (confidence 0.88), evidence: says payment was sent.",
-     "Policy R5 chose 'escalate': customer says it paid, ledger shows open; check the bank before chasing."
+     "Policy R5 chose 'escalate': customer says it paid, ledger shows open; cash application checks before anyone chases."
     ],
     "hold_until": null,
     "invoice": "INV-2044",
     "key": null,
-    "reason": "customer says it paid, ledger shows open; check the bank before chasing",
+    "reason": "customer says it paid, ledger shows open; cash application checks before anyone chases",
+    "release": "cash application finds the payment or a person records that none arrived",
     "reply": "Payment went out Friday via ACH from account [number]. Please confirm receipt.",
     "role": null,
     "rule": "R5",
+    "scope": "invoice",
+    "source": "M-902",
     "spans": [
      {
       "attrs": {
@@ -2036,13 +6246,17 @@ window.DEMO={
      },
      {
       "attrs": {
+       "also": [],
        "confidence": 0.88,
        "date": null,
+       "date_note": null,
        "evidence": "says payment was sent",
        "input": "Payment went out Friday via ACH from account [number]. Please confirm receipt.",
        "intent": "paid_claim",
+       "message": "M-902",
        "model": "scripted",
-       "prompt": "v2"
+       "prompt": "v2",
+       "received": "2026-12-16"
       },
       "kind": "model",
       "name": "classify_reply"
@@ -2050,10 +6264,16 @@ window.DEMO={
      {
       "attrs": {
        "action": "escalate",
-       "extra": {},
+       "extra": {
+        "received": "2026-12-16",
+        "release": "cash application finds the payment or a person records that none arrived",
+        "scope": "invoice",
+        "signal": "paid_claim",
+        "source": "M-902"
+       },
        "hold_until": null,
-       "owner": "ar_clerk",
-       "reason": "customer says it paid, ledger shows open; check the bank before chasing",
+       "owner": "cash_application",
+       "reason": "customer says it paid, ledger shows open; cash application checks before anyone chases",
        "rule": "R5",
        "stage": 2
       },
@@ -2071,10 +6291,14 @@ window.DEMO={
     "amount": "$27,300.00",
     "amount_cents": 2730000,
     "cls": {
+     "also": [],
      "confidence": 0.9,
      "date": "2026-12-23",
+     "date_note": null,
      "evidence": "promises payment by 2026-12-23",
-     "intent": "promise_to_pay"
+     "intent": "promise_to_pay",
+     "message": "M-903",
+     "received": "2026-12-14"
     },
     "customer": "Vantage Logistics",
     "draft": null,
@@ -2087,9 +6311,12 @@ window.DEMO={
     "invoice": "INV-2045",
     "key": null,
     "reason": "customer promised payment by 2026-12-23",
+    "release": "2026-12-24, or sooner if payment posts",
     "reply": "Finance approves this batch on December 21 and we will pay by December 23.",
     "role": null,
     "rule": "R7",
+    "scope": "invoice",
+    "source": "M-903",
     "spans": [
      {
       "attrs": {
@@ -2101,13 +6328,17 @@ window.DEMO={
      },
      {
       "attrs": {
+       "also": [],
        "confidence": 0.9,
        "date": "2026-12-23",
+       "date_note": null,
        "evidence": "promises payment by 2026-12-23",
        "input": "Finance approves this batch on December 21 and we will pay by December 23.",
        "intent": "promise_to_pay",
+       "message": "M-903",
        "model": "scripted",
-       "prompt": "v2"
+       "prompt": "v2",
+       "received": "2026-12-14"
       },
       "kind": "model",
       "name": "classify_reply"
@@ -2115,7 +6346,13 @@ window.DEMO={
      {
       "attrs": {
        "action": "hold",
-       "extra": {},
+       "extra": {
+        "received": "2026-12-14",
+        "release": "2026-12-24, or sooner if payment posts",
+        "scope": "invoice",
+        "signal": "promise_to_pay",
+        "source": "M-903"
+       },
        "hold_until": "2026-12-24",
        "owner": null,
        "reason": "customer promised payment by 2026-12-23",
@@ -2136,10 +6373,14 @@ window.DEMO={
     "amount": "$1,480.00",
     "amount_cents": 148000,
     "cls": {
+     "also": [],
      "confidence": 0.93,
      "date": "2026-12-21",
+     "date_note": null,
      "evidence": "out of office",
-     "intent": "out_of_office"
+     "intent": "out_of_office",
+     "message": "M-904",
+     "received": "2026-12-16"
     },
     "customer": "Pixel Harbor",
     "draft": null,
@@ -2152,9 +6393,12 @@ window.DEMO={
     "invoice": "INV-2046",
     "key": null,
     "reason": "contact out of office until 2026-12-21",
+    "release": "2026-12-21; a draft goes to review then",
     "reply": "Automatic reply: I am out of the office until December 21 with limited access to email.",
     "role": null,
     "rule": "R8",
+    "scope": "account",
+    "source": "M-904",
     "spans": [
      {
       "attrs": {
@@ -2166,13 +6410,17 @@ window.DEMO={
      },
      {
       "attrs": {
+       "also": [],
        "confidence": 0.93,
        "date": "2026-12-21",
+       "date_note": null,
        "evidence": "out of office",
        "input": "Automatic reply: I am out of the office until December 21 with limited access to email.",
        "intent": "out_of_office",
+       "message": "M-904",
        "model": "scripted",
-       "prompt": "v2"
+       "prompt": "v2",
+       "received": "2026-12-16"
       },
       "kind": "model",
       "name": "classify_reply"
@@ -2180,7 +6428,13 @@ window.DEMO={
      {
       "attrs": {
        "action": "hold",
-       "extra": {},
+       "extra": {
+        "received": "2026-12-16",
+        "release": "2026-12-21; a draft goes to review then",
+        "scope": "account",
+        "signal": "out_of_office",
+        "source": "M-904"
+       },
        "hold_until": "2026-12-21",
        "owner": null,
        "reason": "contact out of office until 2026-12-21",
@@ -2201,10 +6455,14 @@ window.DEMO={
     "amount": "$5,900.00",
     "amount_cents": 590000,
     "cls": {
+     "also": [],
      "confidence": 1.0,
      "date": null,
+     "date_note": null,
      "evidence": "no reply",
-     "intent": "none"
+     "intent": "none",
+     "message": null,
+     "received": null
     },
     "customer": "Summit Ridge Realty",
     "draft": null,
@@ -2217,9 +6475,12 @@ window.DEMO={
     "invoice": "INV-2047",
     "key": null,
     "reason": "52 days overdue; collections decision belongs to a person",
+    "release": null,
     "reply": null,
     "role": null,
     "rule": "R9",
+    "scope": null,
+    "source": null,
     "spans": [
      {
       "attrs": {},
@@ -2250,10 +6511,14 @@ window.DEMO={
     "amount": "$3,300.00",
     "amount_cents": 330000,
     "cls": {
+     "also": [],
      "confidence": 0.88,
      "date": null,
+     "date_note": null,
      "evidence": "asks for more time",
-     "intent": "extension_request"
+     "intent": "extension_request",
+     "message": "M-905",
+     "received": "2026-12-15"
     },
     "customer": "Atlas Mechanical",
     "draft": {
@@ -2270,11 +6535,14 @@ window.DEMO={
     ],
     "hold_until": null,
     "invoice": "INV-2048",
-    "key": "e4f7c72abf726a9cc4730104acb9db1a",
+    "key": "c4cd36209d87",
     "reason": "stage 2 extension_offer, 15 days overdue",
+    "release": null,
     "reply": "Not paid yet - cash is tight this month. Can we get two more weeks?",
     "role": "ar_manager",
     "rule": "R11",
+    "scope": null,
+    "source": null,
     "spans": [
      {
       "attrs": {
@@ -2286,13 +6554,17 @@ window.DEMO={
      },
      {
       "attrs": {
+       "also": [],
        "confidence": 0.88,
        "date": null,
+       "date_note": null,
        "evidence": "asks for more time",
        "input": "Not paid yet - cash is tight this month. Can we get two more weeks?",
        "intent": "extension_request",
+       "message": "M-905",
        "model": "scripted",
-       "prompt": "v2"
+       "prompt": "v2",
+       "received": "2026-12-15"
       },
       "kind": "model",
       "name": "classify_reply"
@@ -2352,25 +6624,32 @@ window.DEMO={
     "amount": "$640.00",
     "amount_cents": 64000,
     "cls": {
+     "also": [],
      "confidence": 1.0,
      "date": null,
+     "date_note": null,
      "evidence": "no reply",
-     "intent": "none"
+     "intent": "none",
+     "message": null,
+     "received": null
     },
     "customer": "Brightline Studios",
     "draft": null,
     "due": "2026-12-17",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R1 chose 'skip': not overdue yet."
+     "Policy R1 chose 'skip': due today, not overdue yet."
     ],
     "hold_until": null,
     "invoice": "INV-2049",
     "key": null,
-    "reason": "not overdue yet",
+    "reason": "due today, not overdue yet",
+    "release": null,
     "reply": null,
     "role": null,
     "rule": "R1",
+    "scope": null,
+    "source": null,
     "spans": [
      {
       "attrs": {},
@@ -2383,7 +6662,7 @@ window.DEMO={
        "extra": {},
        "hold_until": null,
        "owner": null,
-       "reason": "not overdue yet",
+       "reason": "due today, not overdue yet",
        "rule": "R1",
        "stage": 0
       },
@@ -2401,10 +6680,14 @@ window.DEMO={
     "amount": "$9,200.00",
     "amount_cents": 920000,
     "cls": {
+     "also": [],
      "confidence": 1.0,
      "date": null,
+     "date_note": null,
      "evidence": "no reply",
-     "intent": "none"
+     "intent": "none",
+     "message": null,
+     "received": null
     },
     "customer": "Northwind Freight",
     "draft": null,
@@ -2417,9 +6700,12 @@ window.DEMO={
     "invoice": "INV-2050",
     "key": null,
     "reason": "invoice is paid",
+    "release": null,
     "reply": null,
     "role": null,
     "rule": "R0",
+    "scope": null,
+    "source": null,
     "spans": [
      {
       "attrs": {},
@@ -2450,10 +6736,14 @@ window.DEMO={
     "amount": "$1,240.00",
     "amount_cents": 124000,
     "cls": {
+     "also": [],
      "confidence": 1.0,
      "date": null,
+     "date_note": null,
      "evidence": "no reply",
-     "intent": "none"
+     "intent": "none",
+     "message": null,
+     "received": null
     },
     "customer": "Orchard & Pine Dental",
     "draft": null,
@@ -2466,9 +6756,12 @@ window.DEMO={
     "invoice": "INV-2051",
     "key": null,
     "reason": "another invoice for this customer is flagged (payment-verification on INV-2044)",
+    "release": "cash application finds the payment or a person records that none arrived",
     "reply": null,
     "role": null,
     "rule": "R6:payment-verification",
+    "scope": "account",
+    "source": "M-902",
     "spans": [
      {
       "attrs": {},
@@ -2478,7 +6771,13 @@ window.DEMO={
      {
       "attrs": {
        "action": "hold",
-       "extra": {},
+       "extra": {
+        "received": "2026-12-16",
+        "release": "cash application finds the payment or a person records that none arrived",
+        "scope": "account",
+        "signal": "paid_claim",
+        "source": "M-902"
+       },
        "hold_until": null,
        "owner": "ar_clerk",
        "reason": "another invoice for this customer is flagged (payment-verification on INV-2044)",
@@ -2499,10 +6798,14 @@ window.DEMO={
     "amount": "$6,100.00",
     "amount_cents": 610000,
     "cls": {
+     "also": [],
      "confidence": 1.0,
      "date": null,
+     "date_note": null,
      "evidence": "no reply",
-     "intent": "none"
+     "intent": "none",
+     "message": null,
+     "received": null
     },
     "customer": "Halcyon Health Group",
     "draft": null,
@@ -2515,9 +6818,12 @@ window.DEMO={
     "invoice": "INV-2052",
     "key": null,
     "reason": "another invoice for this customer is flagged (dispute on INV-2042)",
+    "release": "a person resolves the dispute and records it",
     "reply": null,
     "role": null,
     "rule": "R6:dispute",
+    "scope": "account",
+    "source": "M-901",
     "spans": [
      {
       "attrs": {},
@@ -2527,7 +6833,13 @@ window.DEMO={
      {
       "attrs": {
        "action": "hold",
-       "extra": {},
+       "extra": {
+        "received": "2026-12-15",
+        "release": "a person resolves the dispute and records it",
+        "scope": "account",
+        "signal": "dispute",
+        "source": "M-901"
+       },
        "hold_until": null,
        "owner": "ar_clerk",
        "reason": "another invoice for this customer is flagged (dispute on INV-2042)",
@@ -2548,25 +6860,34 @@ window.DEMO={
     "amount": "$3,780.00",
     "amount_cents": 378000,
     "cls": {
+     "also": [
+      "stop_contact"
+     ],
      "confidence": 0.95,
      "date": null,
+     "date_note": null,
      "evidence": "attorney/legal",
-     "intent": "legal_threat"
+     "intent": "legal_threat",
+     "message": "M-906",
+     "received": "2026-12-16"
     },
     "customer": "Lumen Print Co",
     "draft": null,
     "due": "2026-11-27",
     "explain": [
-     "Read the customer's reply as 'legal_threat' (confidence 0.95), evidence: attorney/legal.",
+     "Read the customer's reply as 'legal_threat', also stop_contact (confidence 0.95), evidence: attorney/legal.",
      "Policy R3 chose 'escalate': customer mentions an attorney; no further contact until a person decides."
     ],
     "hold_until": null,
     "invoice": "INV-2053",
     "key": null,
     "reason": "customer mentions an attorney; no further contact until a person decides",
+    "release": "a manager clears the account after legal review",
     "reply": "Stop contacting us about this. Any further notices will go to our attorney.",
     "role": null,
     "rule": "R3",
+    "scope": "account",
+    "source": "M-906",
     "spans": [
      {
       "attrs": {
@@ -2578,13 +6899,19 @@ window.DEMO={
      },
      {
       "attrs": {
+       "also": [
+        "stop_contact"
+       ],
        "confidence": 0.95,
        "date": null,
+       "date_note": null,
        "evidence": "attorney/legal",
        "input": "Stop contacting us about this. Any further notices will go to our attorney.",
        "intent": "legal_threat",
+       "message": "M-906",
        "model": "scripted",
-       "prompt": "v2"
+       "prompt": "v2",
+       "received": "2026-12-16"
       },
       "kind": "model",
       "name": "classify_reply"
@@ -2592,7 +6919,13 @@ window.DEMO={
      {
       "attrs": {
        "action": "escalate",
-       "extra": {},
+       "extra": {
+        "received": "2026-12-16",
+        "release": "a manager clears the account after legal review",
+        "scope": "account",
+        "signal": "legal_threat",
+        "source": "M-906"
+       },
        "hold_until": null,
        "owner": "ar_manager",
        "reason": "customer mentions an attorney; no further contact until a person decides",
@@ -2609,6 +6942,1768 @@ window.DEMO={
     "tier": "smb"
    }
   ],
-  "prompt": "v2"
+  "prompt": "v2",
+  "scenarios": {
+   "INV-2041": {
+    "crash": {
+     "after_crash": {
+      "deliveries": [
+       {
+        "attempt": "e5cf76c285",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2041",
+        "payload": "67bdfc31a3"
+       }
+      ],
+      "explain": [
+       "No customer reply on file, so nothing to classify.",
+       "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+       "Drafted a reminder (stage 2).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_manager role.",
+       "morgan (ar_manager) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt e5cf76c2\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001."
+      ],
+      "spans": [
+       {
+        "attrs": {},
+        "kind": "step",
+        "name": "no_reply_on_file"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 9,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 2 reminder, 9 days overdue",
+         "rule": "R11",
+         "stage": 2
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 220,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 2,
+         "subject": "Invoice INV-2041: $18,400.00 past due"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "morgan",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "e5cf76c285b3"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "e5cf76c285b3",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       }
+      ],
+      "state": "SENDING",
+      "states": {
+       "INV-2041": "SENDING",
+       "INV-2042": "ESCALATED",
+       "INV-2043": "AWAITING_APPROVAL",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "HELD",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "AWAITING_APPROVAL",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "HELD",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": [
+       "delivered but never recorded: run-2026-12-17:INV-2041"
+      ]
+     },
+     "blind_retry": {
+      "deliveries": [
+       {
+        "attempt": "e5cf76c285",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2041",
+        "payload": "67bdfc31a3"
+       },
+       {
+        "attempt": "e5cf76c285",
+        "gateway_id": "msg-0002",
+        "invoice": "INV-2041",
+        "payload": "67bdfc31a3"
+       }
+      ],
+      "duplicates": 1
+     },
+     "recovered": {
+      "deliveries": [
+       {
+        "attempt": "e5cf76c285",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2041",
+        "payload": "67bdfc31a3"
+       }
+      ],
+      "explain": [
+       "No customer reply on file, so nothing to classify.",
+       "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+       "Drafted a reminder (stage 2).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_manager role.",
+       "morgan (ar_manager) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt e5cf76c2\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001.",
+       "Recovered: the original delivery (msg-0001) was found under the same attempt. Marked sent without sending again."
+      ],
+      "spans": [
+       {
+        "attrs": {},
+        "kind": "step",
+        "name": "no_reply_on_file"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 9,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 2 reminder, 9 days overdue",
+         "rule": "R11",
+         "stage": 2
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 220,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 2,
+         "subject": "Invoice INV-2041: $18,400.00 past due"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "morgan",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "e5cf76c285b3"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "e5cf76c285b3",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       },
+       {
+        "attrs": {
+         "gateway_id": "msg-0001",
+         "key": "e5cf76c285b3"
+        },
+        "kind": "tool",
+        "name": "send_recovered"
+       }
+      ],
+      "state": "SENT",
+      "states": {
+       "INV-2041": "SENT",
+       "INV-2042": "ESCALATED",
+       "INV-2043": "AWAITING_APPROVAL",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "HELD",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "AWAITING_APPROVAL",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "HELD",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": []
+     }
+    },
+    "dispute": {
+     "deliveries": [],
+     "explain": [
+      "No customer reply on file, so nothing to classify.",
+      "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+      "Drafted a reminder (stage 2).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role.",
+      "morgan (ar_manager) decided 'approve'.",
+      "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
+      "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
+      "Read the customer's reply as 'stop_contact' (confidence 0.93), evidence: asks us to stop contacting them.",
+      "Policy R3s chose 'escalate': customer asked us to stop contacting them; no further contact until a manager decides."
+     ],
+     "spans": [
+      {
+       "attrs": {},
+       "kind": "step",
+       "name": "no_reply_on_file"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 9,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 2 reminder, 9 days overdue",
+        "rule": "R11",
+        "stage": 2
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 220,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 2,
+        "subject": "Invoice INV-2041: $18,400.00 past due"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "morgan",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "result": "customer wrote, or a hold was resolved, since this was drafted"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "why": "new customer message or recorded resolution after the draft"
+       },
+       "kind": "policy",
+       "name": "invalidate_approval"
+      },
+      {
+       "attrs": {
+        "message": "M-950",
+        "received": "2026-12-17"
+       },
+       "kind": "tool",
+       "name": "read_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.93,
+        "date": null,
+        "date_note": null,
+        "evidence": "asks us to stop contacting them",
+        "input": "We are disputing this invoice with our procurement team. Please stop sending reminders until it is resolved.",
+        "intent": "stop_contact",
+        "message": "M-950",
+        "model": "scripted",
+        "prompt": "v2",
+        "received": "2026-12-17"
+       },
+       "kind": "model",
+       "name": "classify_reply"
+      },
+      {
+       "attrs": {
+        "action": "escalate",
+        "extra": {
+         "received": "2026-12-17",
+         "release": "a manager confirms the customer may be contacted again",
+         "scope": "account",
+         "signal": "stop_contact",
+         "source": "M-950"
+        },
+        "hold_until": null,
+        "owner": "ar_manager",
+        "reason": "customer asked us to stop contacting them; no further contact until a manager decides",
+        "rule": "R3s",
+        "stage": 2
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      }
+     ],
+     "state": "ESCALATED",
+     "states": {
+      "INV-2041": "ESCALATED",
+      "INV-2042": "ESCALATED",
+      "INV-2043": "AWAITING_APPROVAL",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "HELD",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "AWAITING_APPROVAL",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "HELD",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    },
+    "send": {
+     "deliveries": [
+      {
+       "attempt": "e5cf76c285",
+       "gateway_id": "msg-0001",
+       "invoice": "INV-2041",
+       "payload": "67bdfc31a3"
+      }
+     ],
+     "explain": [
+      "No customer reply on file, so nothing to classify.",
+      "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+      "Drafted a reminder (stage 2).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role.",
+      "morgan (ar_manager) decided 'approve'.",
+      "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt e5cf76c2\u2026).",
+      "Send gate: approved, unchanged, still owed, account reserved: sending.",
+      "Attempt 1: the mail gateway accepted the message as msg-0001."
+     ],
+     "spans": [
+      {
+       "attrs": {},
+       "kind": "step",
+       "name": "no_reply_on_file"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 9,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 2 reminder, 9 days overdue",
+        "rule": "R11",
+        "stage": 2
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 220,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 2,
+        "subject": "Invoice INV-2041: $18,400.00 past due"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "morgan",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "key": "e5cf76c285b3"
+       },
+       "kind": "policy",
+       "name": "reserve_account"
+      },
+      {
+       "attrs": {
+        "result": "approved, unchanged, still owed, account reserved: sending"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "attempt": 1,
+        "gateway_id": "msg-0001",
+        "key": "e5cf76c285b3",
+        "outcome": "accepted"
+       },
+       "kind": "tool",
+       "name": "send"
+      }
+     ],
+     "state": "SENT",
+     "states": {
+      "INV-2041": "SENT",
+      "INV-2042": "ESCALATED",
+      "INV-2043": "AWAITING_APPROVAL",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "HELD",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "AWAITING_APPROVAL",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "HELD",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    }
+   },
+   "INV-2043": {
+    "crash": {
+     "after_crash": {
+      "deliveries": [
+       {
+        "attempt": "4cd7ff8011",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2043",
+        "payload": "d9f6f4244a"
+       }
+      ],
+      "explain": [
+       "No customer reply on file, so nothing to classify.",
+       "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+       "Drafted a reminder (stage 1).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_clerk role.",
+       "pat (ar_clerk) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt 4cd7ff80\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001."
+      ],
+      "spans": [
+       {
+        "attrs": {},
+        "kind": "step",
+        "name": "no_reply_on_file"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 3,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 1 reminder, 3 days overdue",
+         "rule": "R11",
+         "stage": 1
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 207,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 1,
+         "subject": "Invoice INV-2043: a quick reminder"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_clerk"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "pat",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_clerk"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "4cd7ff8011c3"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "4cd7ff8011c3",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       }
+      ],
+      "state": "SENDING",
+      "states": {
+       "INV-2041": "AWAITING_APPROVAL",
+       "INV-2042": "ESCALATED",
+       "INV-2043": "SENDING",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "HELD",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "AWAITING_APPROVAL",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "HELD",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": [
+       "delivered but never recorded: run-2026-12-17:INV-2043"
+      ]
+     },
+     "blind_retry": {
+      "deliveries": [
+       {
+        "attempt": "4cd7ff8011",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2043",
+        "payload": "d9f6f4244a"
+       },
+       {
+        "attempt": "4cd7ff8011",
+        "gateway_id": "msg-0002",
+        "invoice": "INV-2043",
+        "payload": "d9f6f4244a"
+       }
+      ],
+      "duplicates": 1
+     },
+     "recovered": {
+      "deliveries": [
+       {
+        "attempt": "4cd7ff8011",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2043",
+        "payload": "d9f6f4244a"
+       }
+      ],
+      "explain": [
+       "No customer reply on file, so nothing to classify.",
+       "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+       "Drafted a reminder (stage 1).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_clerk role.",
+       "pat (ar_clerk) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt 4cd7ff80\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001.",
+       "Recovered: the original delivery (msg-0001) was found under the same attempt. Marked sent without sending again."
+      ],
+      "spans": [
+       {
+        "attrs": {},
+        "kind": "step",
+        "name": "no_reply_on_file"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 3,
+          "kind": "reminder"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 1 reminder, 3 days overdue",
+         "rule": "R11",
+         "stage": 1
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 207,
+         "kind": "reminder",
+         "model": "scripted",
+         "retry": false,
+         "stage": 1,
+         "subject": "Invoice INV-2043: a quick reminder"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_clerk"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "pat",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_clerk"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "4cd7ff8011c3"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "4cd7ff8011c3",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       },
+       {
+        "attrs": {
+         "gateway_id": "msg-0001",
+         "key": "4cd7ff8011c3"
+        },
+        "kind": "tool",
+        "name": "send_recovered"
+       }
+      ],
+      "state": "SENT",
+      "states": {
+       "INV-2041": "AWAITING_APPROVAL",
+       "INV-2042": "ESCALATED",
+       "INV-2043": "SENT",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "HELD",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "AWAITING_APPROVAL",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "HELD",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": []
+     }
+    },
+    "dispute": {
+     "deliveries": [],
+     "explain": [
+      "No customer reply on file, so nothing to classify.",
+      "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+      "Drafted a reminder (stage 1).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_clerk role.",
+      "pat (ar_clerk) decided 'approve'.",
+      "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
+      "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
+      "Read the customer's reply as 'stop_contact' (confidence 0.93), evidence: asks us to stop contacting them.",
+      "Policy R3s chose 'escalate': customer asked us to stop contacting them; no further contact until a manager decides."
+     ],
+     "spans": [
+      {
+       "attrs": {},
+       "kind": "step",
+       "name": "no_reply_on_file"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 3,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 1 reminder, 3 days overdue",
+        "rule": "R11",
+        "stage": 1
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 207,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 1,
+        "subject": "Invoice INV-2043: a quick reminder"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_clerk"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "pat",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_clerk"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "result": "customer wrote, or a hold was resolved, since this was drafted"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "why": "new customer message or recorded resolution after the draft"
+       },
+       "kind": "policy",
+       "name": "invalidate_approval"
+      },
+      {
+       "attrs": {
+        "message": "M-950",
+        "received": "2026-12-17"
+       },
+       "kind": "tool",
+       "name": "read_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.93,
+        "date": null,
+        "date_note": null,
+        "evidence": "asks us to stop contacting them",
+        "input": "We are disputing this invoice with our procurement team. Please stop sending reminders until it is resolved.",
+        "intent": "stop_contact",
+        "message": "M-950",
+        "model": "scripted",
+        "prompt": "v2",
+        "received": "2026-12-17"
+       },
+       "kind": "model",
+       "name": "classify_reply"
+      },
+      {
+       "attrs": {
+        "action": "escalate",
+        "extra": {
+         "received": "2026-12-17",
+         "release": "a manager confirms the customer may be contacted again",
+         "scope": "account",
+         "signal": "stop_contact",
+         "source": "M-950"
+        },
+        "hold_until": null,
+        "owner": "ar_manager",
+        "reason": "customer asked us to stop contacting them; no further contact until a manager decides",
+        "rule": "R3s",
+        "stage": 1
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      }
+     ],
+     "state": "ESCALATED",
+     "states": {
+      "INV-2041": "AWAITING_APPROVAL",
+      "INV-2042": "ESCALATED",
+      "INV-2043": "ESCALATED",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "HELD",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "AWAITING_APPROVAL",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "HELD",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    },
+    "send": {
+     "deliveries": [
+      {
+       "attempt": "4cd7ff8011",
+       "gateway_id": "msg-0001",
+       "invoice": "INV-2043",
+       "payload": "d9f6f4244a"
+      }
+     ],
+     "explain": [
+      "No customer reply on file, so nothing to classify.",
+      "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+      "Drafted a reminder (stage 1).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_clerk role.",
+      "pat (ar_clerk) decided 'approve'.",
+      "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt 4cd7ff80\u2026).",
+      "Send gate: approved, unchanged, still owed, account reserved: sending.",
+      "Attempt 1: the mail gateway accepted the message as msg-0001."
+     ],
+     "spans": [
+      {
+       "attrs": {},
+       "kind": "step",
+       "name": "no_reply_on_file"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 3,
+         "kind": "reminder"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 1 reminder, 3 days overdue",
+        "rule": "R11",
+        "stage": 1
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 207,
+        "kind": "reminder",
+        "model": "scripted",
+        "retry": false,
+        "stage": 1,
+        "subject": "Invoice INV-2043: a quick reminder"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_clerk"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "pat",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_clerk"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "key": "4cd7ff8011c3"
+       },
+       "kind": "policy",
+       "name": "reserve_account"
+      },
+      {
+       "attrs": {
+        "result": "approved, unchanged, still owed, account reserved: sending"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "attempt": 1,
+        "gateway_id": "msg-0001",
+        "key": "4cd7ff8011c3",
+        "outcome": "accepted"
+       },
+       "kind": "tool",
+       "name": "send"
+      }
+     ],
+     "state": "SENT",
+     "states": {
+      "INV-2041": "AWAITING_APPROVAL",
+      "INV-2042": "ESCALATED",
+      "INV-2043": "SENT",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "HELD",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "AWAITING_APPROVAL",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "HELD",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    }
+   },
+   "INV-2048": {
+    "crash": {
+     "after_crash": {
+      "deliveries": [
+       {
+        "attempt": "c4cd36209d",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2048",
+        "payload": "e1eec926a8"
+       }
+      ],
+      "explain": [
+       "Read the customer's reply as 'extension_request' (confidence 0.88), evidence: asks for more time.",
+       "Policy R11 chose 'draft': stage 2 extension_offer, 15 days overdue.",
+       "Drafted a extension_offer (stage 2).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_manager role.",
+       "morgan (ar_manager) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt c4cd3620\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001."
+      ],
+      "spans": [
+       {
+        "attrs": {
+         "message": "M-905",
+         "received": "2026-12-15"
+        },
+        "kind": "tool",
+        "name": "read_reply"
+       },
+       {
+        "attrs": {
+         "also": [],
+         "confidence": 0.88,
+         "date": null,
+         "date_note": null,
+         "evidence": "asks for more time",
+         "input": "Not paid yet - cash is tight this month. Can we get two more weeks?",
+         "intent": "extension_request",
+         "message": "M-905",
+         "model": "scripted",
+         "prompt": "v2",
+         "received": "2026-12-15"
+        },
+        "kind": "model",
+        "name": "classify_reply"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 15,
+          "kind": "extension_offer"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 2 extension_offer, 15 days overdue",
+         "rule": "R11",
+         "stage": 2
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 251,
+         "kind": "extension_offer",
+         "model": "scripted",
+         "retry": false,
+         "stage": 2,
+         "subject": "Invoice INV-2048: new due date 2026-12-31"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "morgan",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "c4cd36209d87"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "c4cd36209d87",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       }
+      ],
+      "state": "SENDING",
+      "states": {
+       "INV-2041": "AWAITING_APPROVAL",
+       "INV-2042": "ESCALATED",
+       "INV-2043": "AWAITING_APPROVAL",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "HELD",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "SENDING",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "HELD",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": [
+       "delivered but never recorded: run-2026-12-17:INV-2048"
+      ]
+     },
+     "blind_retry": {
+      "deliveries": [
+       {
+        "attempt": "c4cd36209d",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2048",
+        "payload": "e1eec926a8"
+       },
+       {
+        "attempt": "c4cd36209d",
+        "gateway_id": "msg-0002",
+        "invoice": "INV-2048",
+        "payload": "e1eec926a8"
+       }
+      ],
+      "duplicates": 1
+     },
+     "recovered": {
+      "deliveries": [
+       {
+        "attempt": "c4cd36209d",
+        "gateway_id": "msg-0001",
+        "invoice": "INV-2048",
+        "payload": "e1eec926a8"
+       }
+      ],
+      "explain": [
+       "Read the customer's reply as 'extension_request' (confidence 0.88), evidence: asks for more time.",
+       "Policy R11 chose 'draft': stage 2 extension_offer, 15 days overdue.",
+       "Drafted a extension_offer (stage 2).",
+       "Reviewer passed the draft.",
+       "Paused for a person: needs the ar_manager role.",
+       "morgan (ar_manager) decided 'approve'.",
+       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt c4cd3620\u2026).",
+       "Send gate: approved, unchanged, still owed, account reserved: sending.",
+       "Attempt 1: the mail gateway accepted the message as msg-0001.",
+       "Recovered: the original delivery (msg-0001) was found under the same attempt. Marked sent without sending again."
+      ],
+      "spans": [
+       {
+        "attrs": {
+         "message": "M-905",
+         "received": "2026-12-15"
+        },
+        "kind": "tool",
+        "name": "read_reply"
+       },
+       {
+        "attrs": {
+         "also": [],
+         "confidence": 0.88,
+         "date": null,
+         "date_note": null,
+         "evidence": "asks for more time",
+         "input": "Not paid yet - cash is tight this month. Can we get two more weeks?",
+         "intent": "extension_request",
+         "message": "M-905",
+         "model": "scripted",
+         "prompt": "v2",
+         "received": "2026-12-15"
+        },
+        "kind": "model",
+        "name": "classify_reply"
+       },
+       {
+        "attrs": {
+         "action": "draft",
+         "extra": {
+          "days_overdue": 15,
+          "kind": "extension_offer"
+         },
+         "hold_until": null,
+         "owner": null,
+         "reason": "stage 2 extension_offer, 15 days overdue",
+         "rule": "R11",
+         "stage": 2
+        },
+        "kind": "policy",
+        "name": "policy_decision"
+       },
+       {
+        "attrs": {
+         "chars": 251,
+         "kind": "extension_offer",
+         "model": "scripted",
+         "retry": false,
+         "stage": 2,
+         "subject": "Invoice INV-2048: new due date 2026-12-31"
+        },
+        "kind": "model",
+        "name": "write_draft"
+       },
+       {
+        "attrs": {
+         "ok": true,
+         "problems": []
+        },
+        "kind": "agent",
+        "name": "review_draft"
+       },
+       {
+        "attrs": {
+         "draft_version": 1,
+         "required_role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "await_approval"
+       },
+       {
+        "attrs": {
+         "approver": "morgan",
+         "decision": "approve",
+         "note": "",
+         "role": "ar_manager"
+        },
+        "kind": "human",
+        "name": "approval"
+       },
+       {
+        "attrs": {
+         "key": "c4cd36209d87"
+        },
+        "kind": "policy",
+        "name": "reserve_account"
+       },
+       {
+        "attrs": {
+         "result": "approved, unchanged, still owed, account reserved: sending"
+        },
+        "kind": "policy",
+        "name": "send_gate"
+       },
+       {
+        "attrs": {
+         "attempt": 1,
+         "gateway_id": "msg-0001",
+         "key": "c4cd36209d87",
+         "outcome": "accepted"
+        },
+        "kind": "tool",
+        "name": "send"
+       },
+       {
+        "attrs": {
+         "gateway_id": "msg-0001",
+         "key": "c4cd36209d87"
+        },
+        "kind": "tool",
+        "name": "send_recovered"
+       }
+      ],
+      "state": "SENT",
+      "states": {
+       "INV-2041": "AWAITING_APPROVAL",
+       "INV-2042": "ESCALATED",
+       "INV-2043": "AWAITING_APPROVAL",
+       "INV-2044": "ESCALATED",
+       "INV-2045": "HELD",
+       "INV-2046": "HELD",
+       "INV-2047": "ESCALATED",
+       "INV-2048": "SENT",
+       "INV-2049": "SKIPPED",
+       "INV-2050": "SKIPPED",
+       "INV-2051": "HELD",
+       "INV-2052": "HELD",
+       "INV-2053": "ESCALATED"
+      },
+      "violations": []
+     }
+    },
+    "dispute": {
+     "deliveries": [],
+     "explain": [
+      "Read the customer's reply as 'extension_request' (confidence 0.88), evidence: asks for more time.",
+      "Policy R11 chose 'draft': stage 2 extension_offer, 15 days overdue.",
+      "Drafted a extension_offer (stage 2).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role.",
+      "morgan (ar_manager) decided 'approve'.",
+      "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
+      "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
+      "Read the customer's reply as 'stop_contact' (confidence 0.93), evidence: asks us to stop contacting them.",
+      "Also read an earlier message from this customer: 'extension_request' (confidence 0.88).",
+      "Policy R3s chose 'escalate': customer asked us to stop contacting them; no further contact until a manager decides."
+     ],
+     "spans": [
+      {
+       "attrs": {
+        "message": "M-905",
+        "received": "2026-12-15"
+       },
+       "kind": "tool",
+       "name": "read_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.88,
+        "date": null,
+        "date_note": null,
+        "evidence": "asks for more time",
+        "input": "Not paid yet - cash is tight this month. Can we get two more weeks?",
+        "intent": "extension_request",
+        "message": "M-905",
+        "model": "scripted",
+        "prompt": "v2",
+        "received": "2026-12-15"
+       },
+       "kind": "model",
+       "name": "classify_reply"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 15,
+         "kind": "extension_offer"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 2 extension_offer, 15 days overdue",
+        "rule": "R11",
+        "stage": 2
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 251,
+        "kind": "extension_offer",
+        "model": "scripted",
+        "retry": false,
+        "stage": 2,
+        "subject": "Invoice INV-2048: new due date 2026-12-31"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "morgan",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "result": "customer wrote, or a hold was resolved, since this was drafted"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "why": "new customer message or recorded resolution after the draft"
+       },
+       "kind": "policy",
+       "name": "invalidate_approval"
+      },
+      {
+       "attrs": {
+        "message": "M-950",
+        "received": "2026-12-17"
+       },
+       "kind": "tool",
+       "name": "read_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.93,
+        "date": null,
+        "date_note": null,
+        "evidence": "asks us to stop contacting them",
+        "input": "We are disputing this invoice with our procurement team. Please stop sending reminders until it is resolved.",
+        "intent": "stop_contact",
+        "message": "M-950",
+        "model": "scripted",
+        "prompt": "v2",
+        "received": "2026-12-17"
+       },
+       "kind": "model",
+       "name": "classify_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.88,
+        "date": null,
+        "date_note": null,
+        "evidence": "asks for more time",
+        "input": "Not paid yet - cash is tight this month. Can we get two more weeks?",
+        "intent": "extension_request",
+        "message": "M-905",
+        "model": "scripted",
+        "prompt": "v2",
+        "received": "2026-12-15"
+       },
+       "kind": "model",
+       "name": "classify_earlier_reply"
+      },
+      {
+       "attrs": {
+        "action": "escalate",
+        "extra": {
+         "received": "2026-12-17",
+         "release": "a manager confirms the customer may be contacted again",
+         "scope": "account",
+         "signal": "stop_contact",
+         "source": "M-950"
+        },
+        "hold_until": null,
+        "owner": "ar_manager",
+        "reason": "customer asked us to stop contacting them; no further contact until a manager decides",
+        "rule": "R3s",
+        "stage": 2
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      }
+     ],
+     "state": "ESCALATED",
+     "states": {
+      "INV-2041": "AWAITING_APPROVAL",
+      "INV-2042": "ESCALATED",
+      "INV-2043": "AWAITING_APPROVAL",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "HELD",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "ESCALATED",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "HELD",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    },
+    "send": {
+     "deliveries": [
+      {
+       "attempt": "c4cd36209d",
+       "gateway_id": "msg-0001",
+       "invoice": "INV-2048",
+       "payload": "e1eec926a8"
+      }
+     ],
+     "explain": [
+      "Read the customer's reply as 'extension_request' (confidence 0.88), evidence: asks for more time.",
+      "Policy R11 chose 'draft': stage 2 extension_offer, 15 days overdue.",
+      "Drafted a extension_offer (stage 2).",
+      "Reviewer passed the draft.",
+      "Paused for a person: needs the ar_manager role.",
+      "morgan (ar_manager) decided 'approve'.",
+      "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt c4cd3620\u2026).",
+      "Send gate: approved, unchanged, still owed, account reserved: sending.",
+      "Attempt 1: the mail gateway accepted the message as msg-0001."
+     ],
+     "spans": [
+      {
+       "attrs": {
+        "message": "M-905",
+        "received": "2026-12-15"
+       },
+       "kind": "tool",
+       "name": "read_reply"
+      },
+      {
+       "attrs": {
+        "also": [],
+        "confidence": 0.88,
+        "date": null,
+        "date_note": null,
+        "evidence": "asks for more time",
+        "input": "Not paid yet - cash is tight this month. Can we get two more weeks?",
+        "intent": "extension_request",
+        "message": "M-905",
+        "model": "scripted",
+        "prompt": "v2",
+        "received": "2026-12-15"
+       },
+       "kind": "model",
+       "name": "classify_reply"
+      },
+      {
+       "attrs": {
+        "action": "draft",
+        "extra": {
+         "days_overdue": 15,
+         "kind": "extension_offer"
+        },
+        "hold_until": null,
+        "owner": null,
+        "reason": "stage 2 extension_offer, 15 days overdue",
+        "rule": "R11",
+        "stage": 2
+       },
+       "kind": "policy",
+       "name": "policy_decision"
+      },
+      {
+       "attrs": {
+        "chars": 251,
+        "kind": "extension_offer",
+        "model": "scripted",
+        "retry": false,
+        "stage": 2,
+        "subject": "Invoice INV-2048: new due date 2026-12-31"
+       },
+       "kind": "model",
+       "name": "write_draft"
+      },
+      {
+       "attrs": {
+        "ok": true,
+        "problems": []
+       },
+       "kind": "agent",
+       "name": "review_draft"
+      },
+      {
+       "attrs": {
+        "draft_version": 1,
+        "required_role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "await_approval"
+      },
+      {
+       "attrs": {
+        "approver": "morgan",
+        "decision": "approve",
+        "note": "",
+        "role": "ar_manager"
+       },
+       "kind": "human",
+       "name": "approval"
+      },
+      {
+       "attrs": {
+        "key": "c4cd36209d87"
+       },
+       "kind": "policy",
+       "name": "reserve_account"
+      },
+      {
+       "attrs": {
+        "result": "approved, unchanged, still owed, account reserved: sending"
+       },
+       "kind": "policy",
+       "name": "send_gate"
+      },
+      {
+       "attrs": {
+        "attempt": 1,
+        "gateway_id": "msg-0001",
+        "key": "c4cd36209d87",
+        "outcome": "accepted"
+       },
+       "kind": "tool",
+       "name": "send"
+      }
+     ],
+     "state": "SENT",
+     "states": {
+      "INV-2041": "AWAITING_APPROVAL",
+      "INV-2042": "ESCALATED",
+      "INV-2043": "AWAITING_APPROVAL",
+      "INV-2044": "ESCALATED",
+      "INV-2045": "HELD",
+      "INV-2046": "HELD",
+      "INV-2047": "ESCALATED",
+      "INV-2048": "SENT",
+      "INV-2049": "SKIPPED",
+      "INV-2050": "SKIPPED",
+      "INV-2051": "HELD",
+      "INV-2052": "HELD",
+      "INV-2053": "ESCALATED"
+     },
+     "violations": []
+    }
+   }
+  }
+ },
+ "version": {
+  "app": "1.0.0",
+  "fixture_date": "2026-12-17",
+  "invoices": 13,
+  "policy": "2026-12-18.1"
  }
 };

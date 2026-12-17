@@ -49,7 +49,7 @@ def test_full_flow_over_http(api):
     code, st = call("POST", f"/runs/{w.rid}/work", "tok-manager")
     assert st["counts"]["SENT"] == 1 and len(w.gw.deliveries) == 1
     code, ex = call("GET", f"/items/{item}/explain", "tok-viewer")
-    assert code == 200 and any("Sent via the mail gateway" in line for line in ex["lines"])
+    assert code == 200 and any("mail gateway accepted the message" in line for line in ex["lines"])
 
 
 def test_edit_endpoint_runs_the_reviewer(api):
@@ -57,8 +57,10 @@ def test_edit_endpoint_runs_the_reviewer(api):
     call("POST", f"/runs/{w.rid}/work", "tok-manager")
     item = f"{w.rid}:INV-2043"
     d = call("GET", f"/items/{item}", "tok-manager")[1]["drafts"][0]
-    code, r = call("POST", f"/items/{item}/edit", "tok-clerk", {"subject": d["subject"], "body": d["body"].replace("$2,150.00", "$9.00")})
+    code, r = call("POST", f"/items/{item}/edit", "tok-clerk", {"subject": d["subject"], "body": d["body"].replace("$2,150.00", "$9.00"), "version": 1})
     assert code == 422 and "amount" in r["problems"][0]
+    code, r = call("POST", f"/items/{item}/edit", "tok-clerk", {"subject": d["subject"], "body": d["body"]})
+    assert code == 422 and "version" in r["error"]  # an edit must say which version it saw
 
 
 def test_personal_data_is_masked_for_everyone_without_the_pii_permission(api):

@@ -2,6 +2,7 @@
 classifier reads a reply -> (code decides) -> drafter writes -> reviewer checks -> a person approves."""
 from __future__ import annotations
 
+import inspect
 import re
 
 from .models import Model
@@ -9,6 +10,9 @@ from .trace import Tracer
 from .schema import Classification
 from .util import money
 
+# Wording that would promise terms nobody approved. Payment terms come from the extension offer, never from free text.
+TERMS = re.compile(r"\b(extend(?:ed|ing|s)?|extension|waive[sd]?|waiver|discount(?:ed)?|payment plan|instal+ments?|grace period|late fees? (?:removed|waived)|"
+                   r"no late fee|additional \d+ days|\d+ more days|new due date|reduced? (?:the )?(?:amount|balance))\b", re.I)
 FORBIDDEN = re.compile(r"\b(attorney|lawyer|lawsuit|sue|legal action|collections agency|credit report)\b", re.I)
 
 
@@ -22,11 +26,14 @@ LINK = re.compile(r"https?://[^\s<>]+", re.I)
 class ClassifierAgent:
     def __init__(self, model: Model, prompt: str = "v2"):
         self.model, self.prompt = model, prompt
+        # models written before messages carried a date take only (text, prompt)
+        self._dated = "received" in inspect.signature(model.classify).parameters
 
-    def run(self, text: str, tr: Tracer) -> Classification:
-        with tr.span("classify_reply", "model", prompt=self.prompt, model=self.model.name, input=text) as s:
-            c = self.model.classify(text, self.prompt)
-            s.set(intent=c.intent, confidence=c.confidence, date=c.date, evidence=c.evidence)
+    def run(self, text: str, tr: Tracer, received: str | None = None, message: str | None = None, span: str = "classify_reply") -> Classification:
+        with tr.span(span, "model", prompt=self.prompt, model=self.model.name, input=text, message=message, received=received) as s:
+            c = self.model.classify(text, self.prompt, received) if self._dated else self.model.classify(text, self.prompt)
+            c.message, c.received = message, received
+            s.set(intent=c.intent, confidence=c.confidence, date=c.date, evidence=c.evidence, also=c.also, date_note=c.date_note)
             return c
 
 
@@ -65,6 +72,8 @@ class ReviewerAgent:
                 problems.append("missing or conflicting due date")
             if any(link.rstrip(".,)") != f"https://pay.example/{ctx['invoice_id']}" for link in LINK.findall(text)):
                 problems.append("unexpected payment link")
+            if ctx["kind"] != "extension_offer" and TERMS.search(text):
+                problems.append("promises payment terms; only the extension offer, approved by a manager, may do that")
             if FORBIDDEN.search(text) and ctx["stage"] < 4:
                 problems.append("threatening or legal language")
             if ctx["stage"] < 3 and "final notice" in text.lower():

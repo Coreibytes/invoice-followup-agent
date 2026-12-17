@@ -11,6 +11,7 @@ from arfollowup.util import Clock
 class World:
     def __init__(self, **kw):
         self.store, self.ledger, self.gw, self.clock = Store(), Ledger(), MailGateway(**kw.pop("gw", {})), Clock()
+        self.gw.clock = self.clock  # provider acceptance is stamped with the same business clock
         self.model = kw.pop("model", None) or ScriptedModel()
         self.kw = kw
         self.eng = self.engine("worker-1", **{k: v for k, v in kw.items() if k == "faults"})
