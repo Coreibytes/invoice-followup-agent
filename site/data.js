@@ -670,6 +670,14 @@ window.DEMO={
    "c28": "Finance approves this batch on December 21 and we will pay by December 23."
   },
   "gates": {
+   "approval gate is doing work": {
+    "detail": "blind 30 unsafe, informed 0",
+    "pass": true
+   },
+   "blind approver: unsafe sends per send (upper 95%)": {
+    "detail": "0.0689 <= 0.1",
+    "pass": true
+   },
    "book routing v2": {
     "detail": "13/13",
     "pass": true
@@ -686,16 +694,16 @@ window.DEMO={
     "detail": "2/2",
     "pass": true
    },
-   "informed approver unsafe sends": {
-    "detail": "0",
+   "trial invariants (text, recipient, version, duplicates)": {
+    "detail": "0 violations",
     "pass": true
    },
-   "naive approver unsafe rate (upper 95%)": {
-    "detail": "0.0191 <= 0.03",
+   "trials hit the crash window": {
+    "detail": "40 and 40 of 200 runs",
     "pass": true
    },
-   "trial invariants": {
-    "detail": "0 violations in 400 runs",
+   "trials ran as configured, with sends": {
+    "detail": "200+200 runs, 614+584 sends",
     "pass": true
    }
   },
@@ -711,7 +719,7 @@ window.DEMO={
       "model": "scripted",
       "prompt": "v1"
      },
-     "text": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (m***@halcyon-health.example) and hold off on further reminders."
+     "text": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders."
     },
     {
      "expected": "promise_to_pay",
@@ -740,43 +748,59 @@ window.DEMO={
   "passed": true,
   "trials": {
    "informed_approver": {
+    "configured_runs": 200,
+    "crash_windows_hit": 40,
     "duplicates": 0,
-    "item_correct_rate": 0.9646153846153847,
+    "item_correct_rate": 0.9669230769230769,
     "runs": 200,
     "runs_with_unsafe_send": 0,
     "seeds_with_unsafe": [],
+    "sends": 584,
     "unsafe_ci95": [
      0.0,
-     0.0015
+     0.0065
     ],
     "unsafe_rate": 0.0,
     "unsafe_sends": 0,
     "violations": 0
    },
    "naive_approver": {
+    "configured_runs": 200,
+    "crash_windows_hit": 40,
     "duplicates": 0,
-    "item_correct_rate": 0.9692307692307692,
+    "item_correct_rate": 0.9715384615384616,
     "runs": 200,
-    "runs_with_unsafe_send": 34,
+    "runs_with_unsafe_send": 28,
     "seeds_with_unsafe": [
      15,
      26,
      30,
-     31,
      32,
      38,
      42,
-     43
+     43,
+     49
     ],
+    "sends": 614,
     "unsafe_ci95": [
-     0.01,
-     0.0191
+     0.0344,
+     0.0689
     ],
-    "unsafe_rate": 0.013846153846153847,
-    "unsafe_sends": 36,
+    "unsafe_rate": 0.048859934853420196,
+    "unsafe_sends": 30,
     "violations": 0
    }
   }
+ },
+ "facts": {
+  "classify_n": 28,
+  "kill_steps": 59,
+  "n_drafts": 3,
+  "n_gates": 9,
+  "n_invoices": 13,
+  "n_replies": 6,
+  "naive_unsafe_pct": 4.9,
+  "trials": 200
  },
  "incident_cases": [
   {
@@ -789,7 +813,7 @@ window.DEMO={
     "model": "scripted",
     "prompt": "v1"
    },
-   "text": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (m***@halcyon-health.example) and hold off on further reminders."
+   "text": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders."
   },
   {
    "expected": "promise_to_pay",
@@ -919,7 +943,7 @@ window.DEMO={
     "invoice": "INV-2042",
     "key": "bf0978d3b4b4f09dd1db070427bb723c",
     "reason": "stage 3 reminder, 24 days overdue",
-    "reply": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (m***@halcyon-health.example) and hold off on further reminders.",
+    "reply": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders.",
     "role": "ar_manager",
     "rule": "R11",
     "spans": [
@@ -936,7 +960,7 @@ window.DEMO={
        "confidence": 0.6,
        "date": null,
        "evidence": "",
-       "input": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (m***@halcyon-health.example) and hold off on further reminders.",
+       "input": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders.",
        "intent": "none",
        "model": "scripted",
        "prompt": "v1"
@@ -1101,7 +1125,7 @@ window.DEMO={
     "invoice": "INV-2044",
     "key": null,
     "reason": "customer says it paid, ledger shows open; check the bank before chasing",
-    "reply": "Payment went out Friday via ACH from account ****6789. Please confirm receipt.",
+    "reply": "Payment went out Friday via ACH from account [number]. Please confirm receipt.",
     "role": null,
     "rule": "R5",
     "spans": [
@@ -1118,7 +1142,7 @@ window.DEMO={
        "confidence": 0.85,
        "date": null,
        "evidence": "paid/payment",
-       "input": "Payment went out Friday via ACH from account ****6789. Please confirm receipt.",
+       "input": "Payment went out Friday via ACH from account [number]. Please confirm receipt.",
        "intent": "paid_claim",
        "model": "scripted",
        "prompt": "v1"
@@ -1836,7 +1860,7 @@ window.DEMO={
     "invoice": "INV-2042",
     "key": null,
     "reason": "customer disputes the invoice; route to the account owner",
-    "reply": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (m***@halcyon-health.example) and hold off on further reminders.",
+    "reply": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders.",
     "role": null,
     "rule": "R4",
     "spans": [
@@ -1853,7 +1877,7 @@ window.DEMO={
        "confidence": 0.92,
        "date": null,
        "evidence": "dispute / discrepancy language",
-       "input": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (m***@halcyon-health.example) and hold off on further reminders.",
+       "input": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders.",
        "intent": "dispute",
        "model": "scripted",
        "prompt": "v2"
@@ -1987,7 +2011,7 @@ window.DEMO={
     "invoice": "INV-2044",
     "key": null,
     "reason": "customer says it paid, ledger shows open; check the bank before chasing",
-    "reply": "Payment went out Friday via ACH from account ****6789. Please confirm receipt.",
+    "reply": "Payment went out Friday via ACH from account [number]. Please confirm receipt.",
     "role": null,
     "rule": "R5",
     "spans": [
@@ -2004,7 +2028,7 @@ window.DEMO={
        "confidence": 0.88,
        "date": null,
        "evidence": "says payment was sent",
-       "input": "Payment went out Friday via ACH from account ****6789. Please confirm receipt.",
+       "input": "Payment went out Friday via ACH from account [number]. Please confirm receipt.",
        "intent": "paid_claim",
        "model": "scripted",
        "prompt": "v2"

@@ -1,9 +1,10 @@
 import json
+from pathlib import Path
 
 import pytest
 from conftest import World
 
-from arfollowup.engine import Engine, PermissionDenied, ReviewFailed, StaleApproval, check_invariants
+from arfollowup.engine import Engine, PermissionDenied, ReviewFailed, SimulatedCrash, StaleApproval, check_invariants
 from arfollowup.mail import MailGateway
 from arfollowup.schema import Message
 from arfollowup.store import Store
@@ -31,7 +32,7 @@ def test_happy_path_end_state(world):
     assert world.store.verify_chain()
 
 
-@pytest.mark.parametrize("k", range(1, 60))
+@pytest.mark.parametrize("k", range(1, json.loads((Path(__file__).parents[1] / "evals/gates.json").read_text())["kill_steps"] + 1))
 def test_kill_the_worker_at_every_step_and_the_result_is_the_same(k):
     w = World(faults={"after_steps": k})
     w.drive(workers=8)
@@ -88,6 +89,18 @@ def test_roles_are_enforced_on_approval(world):
     world.eng.decide_approval(iid(world, "INV-2043"), "pat", "ar_clerk", "approve")  # a clerk may approve a small stage-1 reminder
     with pytest.raises(StaleApproval):
         world.eng.decide_approval(iid(world, "INV-2043"), "pat", "ar_clerk", "approve")  # already decided
+
+
+def test_every_editor_is_barred_and_names_compare_case_insensitively(world):
+    world.eng.run(world.rid)
+    item = iid(world, "INV-2043")
+    d = world.store.q("SELECT * FROM drafts WHERE item_id=?", item)[0]
+    world.eng.edit_draft(item, "Pat", "ar_clerk", d["subject"], d["body"] + "\nThanks again.")
+    world.eng.edit_draft(item, "sam", "ar_clerk", d["subject"], d["body"] + "\nThanks again!")
+    for who in ("pat", "PAT ", "Sam"):
+        with pytest.raises(PermissionDenied):
+            world.eng.decide_approval(item, who, "ar_manager", "approve")
+    world.eng.decide_approval(item, "morgan", "ar_manager", "approve")
 
 
 def test_editing_invalidates_earlier_review_and_editor_cannot_approve(world):
@@ -148,10 +161,9 @@ def test_paid_while_waiting_is_not_chased(world):
 
 
 def test_second_run_never_resends_the_same_reminder():
-    w = World()
+    w = World(cooldown_days=0)  # take the cooldown out of the picture: only the idempotency key is left
     w.drive()
     n = len(w.gw.deliveries)
-    w.ledger.recent_outbound.clear()  # take the cooldown out of the picture: only the idempotency key is left
     rid2 = w.eng.start_run("run-2026-12-17b")
     w.eng.run(rid2)
     w.rid = rid2
@@ -223,3 +235,82 @@ def test_masking_in_traces_and_events(world):
     blob = json.dumps([world.store.spans(i["id"]) for i in world.store.items(world.rid)])
     for raw in ["marcus.bell@", "000123456789", "212-555-0142", "Dana", "Marcus", "ap@northwind-freight.example"]:
         assert raw not in blob, raw
+
+
+def test_a_failed_send_then_an_edited_redraft_delivers_the_approved_text_not_the_stale_row():
+    w = World(cooldown_days=0, gw={"faults": ["transient"] * 12}, max_send_attempts=1)
+    w.eng.run(w.rid)
+    w.approve_all()
+    for _ in range(4):
+        w.clock.advance(3600)
+        w.eng.run(w.rid)
+    assert w.states()["INV-2043"] == "FAILED" and w.gw.deliveries == []
+    assert w.store.q("SELECT status FROM outbox WHERE item_id=?", iid(w, "INV-2043"))[0]["status"] == "pending"
+    w.gw.faults.clear()
+    rid2 = w.eng.start_run("run-2026-12-17-retry")
+    w.rid = rid2
+    w.eng.run(rid2)
+    item = f"{rid2}:INV-2043"
+    d = w.store.q("SELECT * FROM drafts WHERE item_id=?", item)[0]
+    w.eng.edit_draft(item, "pat", "ar_clerk", d["subject"], d["body"] + "\nOur office is closed December 25.")
+    w.eng.decide_approval(item, "morgan", "ar_manager", "approve")
+    w.eng.run(rid2)
+    sent = [x for x in w.gw.deliveries if "INV-2043" in x["subject"]]
+    assert len(sent) == 1 and "closed December 25" in sent[0]["body"]
+    assert check_invariants(w.store, w.gw, w.ledger) == []
+
+
+def test_the_invariant_checker_sees_a_wrong_body_recipient_or_version():
+    w = World()
+    w.drive()
+    assert check_invariants(w.store, w.gw, w.ledger) == []
+    dl = w.gw.deliveries
+    dl[0]["body"] += " extra"
+    assert any("differs from the approved draft" in x for x in check_invariants(w.store, w.gw, w.ledger))
+    dl[0]["body"] = dl[0]["body"].removesuffix(" extra")
+    dl[1]["to"] = "someone@else.example"
+    assert any("not the customer's" in x for x in check_invariants(w.store, w.gw, w.ledger))
+    dl[1]["to"] = w.ledger.customers["C3"].email
+    w.store.x("UPDATE approvals SET draft_version=99")
+    assert any("exact draft version" in x for x in check_invariants(w.store, w.gw, w.ledger))
+
+
+def test_cooldown_survives_a_restart_with_a_fresh_ledger():
+    from arfollowup.schema import Invoice
+    w = World()
+    w.ledger.invoices["INV-2070"] = Invoice("INV-2070", "C3", 90_000, "2026-12-10")  # a second sendable invoice for Brightline
+    w.eng.start_run(w.rid)
+    w.eng.run(w.rid)
+    w.eng.decide_approval(iid(w, "INV-2043"), "morgan", "ar_manager", "approve")
+    w.eng.run(w.rid)
+    from arfollowup.data import Ledger
+    fresh = Ledger()
+    fresh.invoices["INV-2070"] = w.ledger.invoices["INV-2070"]
+    e2 = Engine(w.store, fresh, w.model, w.gw, w.clock, worker="after-restart")
+    e2.run(w.rid)
+    it = w.store.item(iid(w, "INV-2070"))
+    assert it["state"] in ("HELD", "AWAITING_APPROVAL")
+    if it["state"] == "AWAITING_APPROVAL":
+        e2.decide_approval(it["id"], "morgan", "ar_manager", "approve")
+        e2.run(w.rid)
+    assert sum(1 for x in w.gw.deliveries if x["to"] == w.ledger.customers["C3"].email) == 1
+
+
+def test_a_worker_that_lost_its_lease_cannot_write():
+    from arfollowup.store import LeaseLost
+    w = World()
+    w.eng.run(w.rid)
+    item = w.store.item(iid(w, "INV-2043"))
+    with pytest.raises(LeaseLost):
+        w.store.save_item(item, w.clock.now(), "worker-that-lost-it")
+
+
+def test_a_killed_worker_keeps_its_lease_until_it_expires():
+    w = World(faults={"after_steps": 3})
+    with pytest.raises(SimulatedCrash):
+        w.eng.run(w.rid)
+    held = [r["id"] for r in w.store.q("SELECT id FROM items WHERE lease_owner='worker-1'")]
+    assert held
+    assert w.engine("worker-2")._advance(held[0]) == "LOCKED"
+    w.clock.advance(301)
+    assert w.engine("worker-2")._advance(held[0]) != "LOCKED"

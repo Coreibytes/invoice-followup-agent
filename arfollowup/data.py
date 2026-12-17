@@ -62,7 +62,8 @@ class Ledger:
     customers: dict[str, Customer] = field(default_factory=lambda: {c.id: c for c in CUSTOMERS})
     invoices: dict[str, Invoice] = field(default_factory=lambda: {i.id: i for i in INVOICES})
     messages: list[Message] = field(default_factory=lambda: list(MESSAGES))
-    recent_outbound: list[tuple[str, str]] = field(default_factory=list)  # (customer_id, date) sent before this run
+    recent_outbound: list[tuple[str, str]] = field(default_factory=list)  # (customer_id, date) sent before this system kept an outbox
+    extra_names: list[str] = field(default_factory=lambda: ["Marcus Bell"])  # third parties named in replies
 
     def latest_message(self, customer_id: str, invoice_id: str | None = None) -> Message | None:
         ms = [m for m in self.messages if m.customer_id == customer_id and (invoice_id is None or m.invoice_id in (None, invoice_id))]
@@ -75,5 +76,9 @@ class Ledger:
         i = self.invoices[invoice_id]
         self.invoices[invoice_id] = Invoice(i.id, i.customer_id, i.amount_cents, i.due, "paid", i.currency)
 
+    def messages_for(self, customer_id: str, invoice_id: str | None = None) -> list[Message]:
+        return sorted((m for m in self.messages if m.customer_id == customer_id and (invoice_id is None or m.invoice_id in (None, invoice_id))),
+                      key=lambda m: (m.received, m.id))
+
     def contact_names(self) -> list[str]:
-        return [c.contact for c in self.customers.values()] + ["Marcus Bell"]
+        return [c.contact for c in self.customers.values()] + list(self.extra_names)

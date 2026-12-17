@@ -47,9 +47,14 @@ def snapshot(prompt: str) -> dict:
 def build() -> dict:
     ev = run_evals.run_all(trials=200)
     slim_rows = lambda rows: [{k: r[k] for k in r if k != "date_ok"} for r in rows]  # noqa: E731
+    snapshot_v2 = snapshot("v2")
     return {
         "as_of": AS_OF,
-        "v2": snapshot("v2"), "v1": snapshot("v1"),
+        "facts": {"kill_steps": json.loads((Path(__file__).resolve().parents[1] / "evals" / "gates.json").read_text())["kill_steps"],
+                  "n_invoices": len(snapshot_v2["items"]), "n_drafts": sum(1 for i in snapshot_v2["items"] if i["state"] == "AWAITING_APPROVAL"),
+                  "n_replies": sum(1 for i in snapshot_v2["items"] if i["reply"]), "classify_n": ev["classify"]["v2"]["n"], "trials": ev["trials"]["naive_approver"]["runs"],
+                  "n_gates": len(ev["gates"]), "naive_unsafe_pct": round(100 * ev["trials"]["naive_approver"]["unsafe_rate"], 1)},
+        "v2": snapshot_v2, "v1": snapshot("v1"),
         "evals": {
             "gates": ev["gates"], "passed": ev["passed"],
             "classify": {k: {"n": v["n"], "correct": v["correct"], "accuracy": round(v["accuracy"], 3), "ci95": v["ci95"], "rows": slim_rows(v["rows"])}

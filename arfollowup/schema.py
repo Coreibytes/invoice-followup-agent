@@ -64,3 +64,9 @@ ROLE_PERMS = {
     "auditor": {"view", "pii"},
     "viewer": {"view"},
 }
+
+
+def can_approve(role: str, required_role: str) -> bool:
+    """A manager-level draft needs 'approve_high'; a standard one needs 'approve_standard'. No fallbacks."""
+    need = "approve_high" if required_role == "ar_manager" else "approve_standard"
+    return need in ROLE_PERMS.get(role, set())

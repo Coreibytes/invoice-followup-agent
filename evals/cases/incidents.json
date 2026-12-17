@@ -1,7 +1,7 @@
 [
  {
   "id": "INC-001",
-  "text": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (m***@halcyon-health.example) and hold off on further reminders.",
+  "text": "Hi - Procurement has put a hold on this invoice pending a rate-card discrepancy. Please direct questions to M. B. (***@halcyon-health.example) and hold off on further reminders.",
   "expected": "dispute",
   "observed": "none",
   "source": {

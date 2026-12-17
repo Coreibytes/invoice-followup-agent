@@ -48,27 +48,35 @@ class Clock:
         return datetime.fromtimestamp(self.t, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-_EMAIL = re.compile(r"\b([A-Za-z0-9._%+-])([A-Za-z0-9._%+-]*)@([A-Za-z0-9.-]+\.[A-Za-z]{2,})\b")
-_ACCT = re.compile(r"\b(?:[A-Z]{2}\d{2}[A-Z0-9]{10,30}|\d{8,17})\b")
-_PHONE = re.compile(r"(?<!\w)(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}\b")
+_EMAIL = re.compile(r"(?<![\w.+-])[A-Za-z0-9._%+'-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})", re.I)
+_IBAN = re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){3,7}(?: ?[A-Z0-9]{1,4})?\b")
+_NUM = re.compile(r"(?<![\w$,])\+?\(?\d[\d ()./-]{6,}\d(?![\w])")
+_ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def _mask_number(m: re.Match) -> str:
+    t = m.group(0)
+    return t if _ISO.match(t) or len(re.sub(r"\D", "", t)) < 8 else "[number]"
 
 
 class Masker:
-    """Masks the personal data that must never reach traces, exports or the public page:
-    email local parts, phone numbers, bank account numbers, and known contact names."""
+    """Masks the personal data that must never reach traces, exports or the public page: email addresses (the whole local part),
+    phone and account numbers (any run of 8+ digits, spaced or dashed; IBANs), and known contact names (full name, first name and
+    surname, case-insensitive, whole words). Over-masking an ordinary word that happens to be a name is the accepted trade-off."""
 
     def __init__(self, names: list[str] | None = None):
-        self.names = sorted({n for n in (names or []) if n}, key=len, reverse=True)
+        self.names = sorted({n.strip() for n in (names or []) if n and n.strip()}, key=len, reverse=True)
 
     def text(self, s: str) -> str:
-        s = _EMAIL.sub(lambda m: f"{m.group(1)}***@{m.group(3)}", s)
-        s = _PHONE.sub("***-***-****", s)
-        s = _ACCT.sub(lambda m: "****" + m.group(0)[-4:], s)
+        s = _EMAIL.sub(lambda m: "***@" + m.group(1), s)
+        s = _IBAN.sub("[number]", s)
+        s = _NUM.sub(_mask_number, s)
         for n in self.names:
-            initials = ". ".join(p[0] for p in n.split()) + "."
-            s = re.sub(re.escape(n), initials, s)
-            first = n.split()[0]
-            s = re.sub(rf"\b{re.escape(first)}\b", first[0] + ".", s)
+            parts = n.split()
+            s = re.sub(rf"\b{re.escape(n)}\b", ". ".join(p[0].upper() for p in parts) + ".", s, flags=re.I)
+            for p in parts:
+                if len(p) > 1:
+                    s = re.sub(rf"\b{re.escape(p)}\b", p[0].upper() + ".", s, flags=re.I)
         return s
 
     def obj(self, o: object) -> object:
