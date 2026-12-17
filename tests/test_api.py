@@ -41,8 +41,8 @@ def test_full_flow_over_http(api):
     code, st = call("POST", f"/runs/{w.rid}/work", "tok-manager")
     assert code == 200 and st["status"] == "PAUSED"
     item = f"{w.rid}:INV-2041"
-    assert call("POST", f"/items/{item}/approve", "tok-clerk", {})[0] == 403
-    assert call("POST", f"/items/{item}/approve", "tok-viewer", {})[0] == 403
+    assert call("POST", f"/items/{item}/approve", "tok-clerk", {"version": 1})[0] == 403
+    assert call("POST", f"/items/{item}/approve", "tok-viewer", {"version": 1})[0] == 403
     assert call("POST", f"/items/{item}/approve", "tok-manager", {"version": 7})[0] == 409
     assert call("POST", f"/items/{item}/approve", "tok-manager", {"version": 1})[0] == 200
     assert call("POST", f"/items/{item}/approve", "tok-manager", {"version": 1})[0] == 409
@@ -79,3 +79,10 @@ def test_unknown_routes_and_items(api):
     w, call = api
     assert call("GET", "/items/nope", "tok-manager")[0] == 404
     assert call("GET", "/wat", "tok-manager")[0] == 404
+
+
+def test_approve_requires_the_version_you_reviewed(api):
+    w, call = api
+    call("POST", f"/runs/{w.rid}/work", "tok-manager")
+    code, r = call("POST", f"/items/{w.rid}:INV-2041/approve", "tok-manager", {})
+    assert code == 422 and "version" in r["error"]

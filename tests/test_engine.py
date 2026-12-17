@@ -314,3 +314,69 @@ def test_a_killed_worker_keeps_its_lease_until_it_expires():
     assert w.engine("worker-2")._advance(held[0]) == "LOCKED"
     w.clock.advance(301)
     assert w.engine("worker-2")._advance(held[0]) != "LOCKED"
+
+
+def test_a_retry_after_a_gateway_failure_runs_every_send_check_again():
+    w = World(gw={"faults": ["transient"] * 3}, max_send_attempts=3)
+    w.eng.run(w.rid)
+    w.eng.decide_approval(iid(w, "INV-2041"), "morgan", "ar_manager", "approve")
+    w.eng.run(w.rid)
+    assert w.states()["INV-2041"] == "APPROVED" and w.gw.deliveries == []  # waiting out a backoff, not in SENDING
+    w.ledger.mark_paid("INV-2041")
+    w.ledger.add_message(Message("M-960", "C1", "2026-12-17", "We dispute this invoice.", "INV-2041"))
+    w.clock.advance(300)
+    w.eng.run(w.rid)
+    assert w.states()["INV-2041"] == "SKIPPED" and w.gw.deliveries == []
+
+
+def test_a_message_that_sorts_earlier_or_arrives_the_same_day_still_voids_the_approval():
+    w = World()
+    w.eng.run(w.rid)
+    w.eng.decide_approval(iid(w, "INV-2048"), "morgan", "ar_manager", "approve")
+    w.ledger.add_message(Message("M-100", "C8", "2026-12-15", "We dispute this invoice - wrong amount.", "INV-2048"))  # id and date sort BEFORE M-905
+    w.eng.run(w.rid)
+    assert w.states()["INV-2048"] in ("ESCALATED", "AWAITING_APPROVAL") and not any("INV-2048" in d["subject"] for d in w.gw.deliveries)
+
+
+def test_an_older_dispute_on_one_invoice_holds_the_customers_other_invoices():
+    from arfollowup.schema import Invoice
+    w = World()
+    w.ledger.add_message(Message("M-800", "C3", "2026-12-10", "We dispute INV-2043.", "INV-2043"))
+    w.ledger.add_message(Message("M-801", "C3", "2026-12-15", "Thanks, noted.", "INV-2043"))
+    w.ledger.invoices["INV-3000"] = Invoice("INV-3000", "C3", 80_000, "2026-12-05")
+    w.eng.start_run(w.rid)
+    w.eng.run(w.rid)
+    s = w.states()
+    assert s["INV-2043"] == "ESCALATED" and s["INV-3000"] == "HELD"
+
+
+def test_the_send_refuses_to_go_without_an_approval_row():
+    w = World()
+    w.eng.run(w.rid)
+    item = iid(w, "INV-2043")
+    w.store.x("UPDATE items SET state='APPROVED' WHERE id=?", item)  # forced: no approval was ever recorded
+    w.eng.run(w.rid)
+    assert w.states()["INV-2043"] == "AWAITING_APPROVAL" and w.gw.deliveries == []
+
+
+def test_the_send_refuses_an_outbox_row_that_is_not_the_approved_version():
+    w = World()
+    w.eng.run(w.rid)
+    item = iid(w, "INV-2043")
+    w.eng.decide_approval(item, "morgan", "ar_manager", "approve")
+    w.eng._advance(item, stop_at="SENDING")
+    assert w.states()["INV-2043"] == "SENDING"
+    w.store.x("UPDATE outbox SET draft_version=99 WHERE item_id=?", item)
+    w.eng.run(w.rid)
+    assert w.states()["INV-2043"] == "AWAITING_APPROVAL" and w.gw.deliveries == []
+
+
+def test_a_delivery_that_succeeded_but_looked_like_a_failure_is_recorded_not_blocked_by_later_checks():
+    w = World(gw={"faults": ["timeout_after_deliver"] * 3}, max_send_attempts=1)
+    w.eng.run(w.rid)
+    w.eng.decide_approval(iid(w, "INV-2043"), "pat", "ar_clerk", "approve")
+    w.eng.run(w.rid)
+    w.ledger.mark_paid("INV-2043")  # paid after the delivery happened
+    w.clock.advance(300)
+    w.eng.run(w.rid)
+    assert w.states()["INV-2043"] == "SENT" and len(w.gw.deliveries) == 1

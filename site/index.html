@@ -109,7 +109,7 @@ footer{padding:18px 0 40px;color:var(--mut);font-size:13px}
 <h3>Release gates</h3><div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Gate</th><th>Result</th><th>Detail</th></tr></thead><tbody id="gates"></tbody></table></div>
 <h3>Who decides what</h3>
 <div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Decision</th><th>Decided by</th><th>Why</th></tr></thead><tbody>
-<tr><td>What a reply means (paid, promised, disputed, wants time)</td><td>Model</td><td>Language. Confidence below 0.80 goes to a person.</td></tr>
+<tr><td>What a reply means (paid, promised, disputed, wants time)</td><td>Model</td><td>Language. Confidence below 0.80 goes to a person (0.50 for "nothing important in this reply").</td></tr>
 <tr><td>The wording of a reminder</td><td>Model, then a code reviewer</td><td>The reviewer checks invoice id, amount, due date, tone and that no other customer is named.</td></tr>
 <tr><td>Chase, hold, escalate or skip; stage; cooldown; who must approve</td><td>Code</td><td>Rules a finance lead can read and test. A model must not decide when to email a customer.</td></tr>
 <tr><td>Amounts, dates, recipients</td><td>Code, from the ledger</td><td>Never from model output.</td></tr>
