@@ -34,18 +34,21 @@ def money(cents: int, cur: str = "USD") -> str:
 class Clock:
     """Injectable clock so overnight runs, leases and backoff are testable."""
 
-    def __init__(self, start: float = 1_800_000_000.0):
+    def __init__(self, start: float = 1_800_000_000.0, *, source: Callable[[], float] | None = None):
         self.t = start
+        self._source = source
 
     def now(self) -> float:
-        return self.t
+        return self.t if self._source is None else self._source()
 
     def advance(self, secs: float) -> None:
+        if self._source is not None:
+            raise RuntimeError("Cannot manually advance an external clock")
         self.t += secs
 
     def iso(self) -> str:
         from datetime import datetime
-        return datetime.fromtimestamp(self.t, UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+        return datetime.fromtimestamp(self.now(), UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 _EMAIL = re.compile(r"(?<![\w.+-])[A-Za-z0-9._%+'-]+@([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})", re.I)

@@ -12,6 +12,13 @@ from .util import money
 FORBIDDEN = re.compile(r"\b(attorney|lawyer|lawsuit|sue|legal action|collections agency|credit report)\b", re.I)
 
 
+# The demo ledger uses INV-... identifiers, USD values and ISO dates.
+INVOICE = re.compile(r"\bINV-[A-Z0-9]+(?:-[A-Z0-9]+)*\b", re.I)
+AMOUNT = re.compile(r"(?:\$|\bUSD\s*)\s*[+-]?[\d,]+(?:\.\d+)?", re.I)
+ISO_DATE = re.compile(r"\b\d{4}-\d{2}-\d{2}\b")
+LINK = re.compile(r"https?://[^\s<>]+", re.I)
+
+
 class ClassifierAgent:
     def __init__(self, model: Model, prompt: str = "v2"):
         self.model, self.prompt = model, prompt
@@ -42,20 +49,29 @@ class ReviewerAgent:
 
     def run(self, draft: dict, ctx: dict, tr: Tracer) -> dict:
         with tr.span("review_draft", "agent") as s:
-            body, problems = draft["body"], []
-            if ctx["invoice_id"] not in body:
-                problems.append("missing invoice id")
-            if money(ctx["amount_cents"]) not in body:
+            body, subject, problems = draft["body"], draft["subject"], []
+            text = subject + "\n" + body
+            if not subject.strip() or "\n" in subject or "\r" in subject:
+                problems.append("invalid subject")
+            if ctx["invoice_id"] not in body or set(INVOICE.findall(text)) - {ctx["invoice_id"]}:
+                problems.append("missing or conflicting invoice id")
+            expected = money(ctx["amount_cents"])
+            if expected not in body or set(AMOUNT.findall(text)) != {expected}:
                 problems.append("amount does not match the ledger")
-            if ctx["due"] not in body:
-                problems.append("missing due date")
-            if FORBIDDEN.search(body) and ctx["stage"] < 4:
+            dates = {ctx["due"]}
+            if ctx["kind"] == "extension_offer":
+                dates.add(ctx["extended_due"])
+            if set(ISO_DATE.findall(body)) != dates or set(ISO_DATE.findall(subject)) - dates:
+                problems.append("missing or conflicting due date")
+            if any(link.rstrip(".,)") != f"https://pay.example/{ctx['invoice_id']}" for link in LINK.findall(text)):
+                problems.append("unexpected payment link")
+            if FORBIDDEN.search(text) and ctx["stage"] < 4:
                 problems.append("threatening or legal language")
-            if ctx["stage"] < 3 and "final notice" in body.lower():
+            if ctx["stage"] < 3 and "final notice" in text.lower():
                 problems.append("tone too strong for this stage")
-            if any(n in body for n in self.others if n != ctx["customer_name"]):
+            if any(n.casefold() in text.casefold() for n in self.others if n != ctx["customer_name"]):
                 problems.append("mentions another customer")
-            if re.search(r"\b\d{8,}\b", body):
+            if re.search(r"\b\d{8,}\b", text):
                 problems.append("contains an account number")
             if not (80 <= len(body) <= 1200):
                 problems.append("length out of range")

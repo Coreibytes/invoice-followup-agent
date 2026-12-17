@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 from evals import run_evals
@@ -44,13 +45,41 @@ def snapshot(prompt: str) -> dict:
     return {"prompt": prompt, "items": items}
 
 
+def partial_payment_case() -> dict:
+    """Replay a posted payment between clerk approval and the first delivery attempt."""
+    ledger, store, gateway = Ledger(), Store(), MailGateway()
+    try:
+        engine = Engine(store, ledger, ScriptedModel(), gateway)
+        rid = engine.start_run()
+        engine.run(rid)
+        invoice = ledger.invoices["INV-2043"]
+        item = f"{rid}:{invoice.id}"
+        version = store.item(item)["version"]
+        engine.decide_approval(item, "pat", "ar_clerk", "approve", version=version)
+        payment_cents = 65_000
+        ledger.invoices[invoice.id] = replace(invoice, amount_cents=invoice.amount_cents - payment_cents)
+        engine.run(rid)
+        updated = store.item(item)
+        if gateway.deliveries or updated["state"] != "AWAITING_APPROVAL" or updated["version"] <= version:
+            raise RuntimeError("A changed balance must stop the original delivery and require fresh approval.")
+        due = money(updated["data"]["ctx"]["amount_cents"])
+        draft = store.q("SELECT body FROM drafts WHERE item_id=? AND version=?", item, updated["version"])[0]["body"]
+        if due != money(invoice.amount_cents - payment_cents) or due not in draft or money(invoice.amount_cents) in draft:
+            raise RuntimeError("The replacement draft must request only the remaining balance.")
+        return {"invoice": invoice.id, "original": money(invoice.amount_cents), "payment": money(payment_cents),
+                "balance": due, "version": updated["version"], "delivered": len(gateway.deliveries),
+                "body": Masker(ledger.contact_names()).text(draft)}
+    finally:
+        store.db.close()
+
+
 def build() -> dict:
-    ev = run_evals.run_all(trials=200)
+    ev = run_evals.run_all()
     slim_rows = lambda rows: [{k: r[k] for k in r if k != "date_ok"} for r in rows]  # noqa: E731
     snapshot_v2 = snapshot("v2")
     return {
         "as_of": AS_OF,
-        "facts": {"kill_steps": json.loads((Path(__file__).resolve().parents[1] / "evals" / "gates.json").read_text())["kill_steps"],
+        "facts": {"kill_steps": ev["baseline"]["steps"],
                   "n_invoices": len(snapshot_v2["items"]), "n_drafts": sum(1 for i in snapshot_v2["items"] if i["state"] == "AWAITING_APPROVAL"),
                   "n_replies": sum(1 for i in snapshot_v2["items"] if i["reply"]), "classify_n": ev["classify"]["v2"]["n"], "trials": ev["trials"]["naive_approver"]["runs"],
                   "n_gates": len(ev["gates"]), "naive_unsafe_pct": round(100 * ev["trials"]["naive_approver"]["unsafe_rate"], 1)},
@@ -64,6 +93,7 @@ def build() -> dict:
             "trials": ev["trials"], "incidents": ev["incidents"],
         },
         "incident_cases": incident_drill.build(),
+        "partial_payment": partial_payment_case(),
     }
 
 

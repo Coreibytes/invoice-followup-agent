@@ -37,8 +37,7 @@ def test_wilson_interval_sanity():
 
 def test_every_gate_passes_on_a_short_trial_run():
     r = run_evals.run_all(trials=40)
-    # the interval gate on the naive approver needs the full 200 trials (CI runs it); a short run checks everything else
-    failed = {k: v for k, v in r["gates"].items() if not v["pass"] and "blind approver" not in k}
+    failed = {k: v for k, v in r["gates"].items() if not v["pass"]}
     assert not failed, failed
     assert r["trials"]["informed_approver"]["unsafe_sends"] == 0
 

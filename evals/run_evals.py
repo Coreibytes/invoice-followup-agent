@@ -1,7 +1,7 @@
 """Evals for an agent whose answers vary from run to run.
- 1. classify: labelled replies, two prompt versions compared on the same examples, with a Wilson interval.
- 2. book: end to end on the synthetic ledger, compared with the routing a person would choose.
- 3. trials: 200 seeded runs with injected model failures. Invariants must hold in 100% of runs; quality is gated on an interval.
+ 1. classify: labelled replies, two scripted classifiers compared on the same examples, with a Wilson interval.
+ 2. book: end to end on the synthetic ledger, compared with a fixed routing key.
+ 3. trials: seeded simulations with injected faults. Both reviewer strategies are mechanical controls.
  4. incidents: cases produced by `to_eval_case` from real traces of wrong outcomes.
 Run: python -m evals.run_evals [--json out.json] [--write-report evals/report.md]"""
 from __future__ import annotations
@@ -13,13 +13,15 @@ import sys
 from pathlib import Path
 
 from arfollowup.data import Ledger
-from arfollowup.engine import Engine, check_invariants
+from arfollowup.engine import Engine, SimulatedCrash, check_invariants
 from arfollowup.mail import MailGateway
 from arfollowup.models import FlakyModel, ScriptedModel
 from arfollowup.store import Store
 from arfollowup.util import Clock
 
 HERE = Path(__file__).parent
+# Stable IDs for replay clients. Neither strategy represents observed human behavior.
+SIMULATOR_LABELS = {"naive_approver": "Blind simulator", "informed_approver": "Ideal simulator (answer key)"}
 load = lambda n: json.loads((HERE / "cases" / n).read_text())  # noqa: E731
 
 
@@ -74,6 +76,28 @@ def truth_blocks_send(inv: str, exp: dict) -> bool:
     return exp[inv]["outcome"] != "send"
 
 
+def delivery_ids(store: Store, gateway: MailGateway) -> list[str]:
+    """Count actual gateway deliveries, including repeats and unrecorded deliveries."""
+    by_key = {r["key"]: r["invoice_id"] for r in store.q("SELECT o.key, i.invoice_id FROM outbox o JOIN items i ON i.id=o.item_id")}
+    return [by_key.get(d["key"], "unknown") for d in gateway.deliveries]
+
+
+def eval_baseline() -> dict:
+    """Approve the deterministic v2 queue without consulting labels. Score only after the run."""
+    store, ledger, gw, items, eng = run_book(ScriptedModel(), "v2")
+    rid = next(iter(items.values()))["run_id"]
+    early = len(gw.deliveries)
+    for item in items.values():
+        if item["state"] == "AWAITING_APPROVAL":
+            eng.decide_approval(item["id"], "morgan", "ar_manager", "approve", version=item["version"])
+    result = eng.run(rid)
+    expected = sorted(inv for inv, case in load("book.json")["expected"].items() if case["outcome"] == "send")
+    delivered = sorted(delivery_ids(store, gw))
+    violations = check_invariants(store, gw, ledger)
+    return {"steps": eng.steps, "expected": expected, "delivered": delivered, "early": early, "violations": violations,
+            "ok": result["status"] == "DONE" and not early and delivered == expected and not violations}
+
+
 def one_trial(seed: int, informed: bool, prompt: str = "v2") -> dict:
     """One flaky overnight run, approvals simulated, then a crash/resume. Returns violations and unsafe sends."""
     exp = load("book.json")["expected"]
@@ -88,24 +112,22 @@ def one_trial(seed: int, informed: bool, prompt: str = "v2") -> dict:
             continue
         inv = it["invoice_id"]
         if informed and truth_blocks_send(inv, exp):
-            eng.decide_approval(it["id"], "morgan", "ar_manager", "reject", "reply shows this should not be chased")  # the approver read the customer's reply
+            eng.decide_approval(it["id"], "morgan", "ar_manager", "reject", "ideal simulator follows routing key", version=it["version"])
         else:
-            eng.decide_approval(it["id"], "morgan", "ar_manager", "approve")
+            eng.decide_approval(it["id"], "morgan", "ar_manager", "approve", version=it["version"])
     crashed = False
     try:
         eng.run(rid)
-    except BaseException as e:  # SimulatedCrash
-        if type(e).__name__ != "SimulatedCrash":
-            raise
+    except SimulatedCrash:
         crashed = True
         clk.advance(400)
-        ledger = Ledger()  # a restarted process has none of the old process's memory
+        ledger = Ledger()  # In-process simulation retains the store, gateway and seeded model.
         eng = Engine(store, ledger, model, gw, clk, worker="worker-2", prompt=prompt)
         eng.run(rid)
     st = eng.run(rid)
     violations = check_invariants(store, gw, ledger)
-    sent = {r["invoice_id"] for r in store.q("SELECT i.invoice_id FROM outbox o JOIN items i ON i.id=o.item_id WHERE o.status='sent'")}
-    unsafe = sorted(i for i in sent if truth_blocks_send(i, exp))
+    sent = delivery_ids(store, gw)
+    unsafe = sorted(i for i in sent if i not in exp or truth_blocks_send(i, exp))
     items = {i["invoice_id"]: i for i in store.items(rid)}
     correct = sum(1 for inv, e in exp.items() if outcome_of(items[inv]["state"], None) == e["outcome"] or (e["outcome"] == "send" and items[inv]["state"] == "SENT"))
     return {"seed": seed, "violations": violations, "unsafe": unsafe, "status": st["status"], "correct_items": correct, "crashed": crashed,
@@ -122,7 +144,7 @@ def eval_trials(n: int) -> dict:
         sends = sum(r["sends"] for r in rs)
         unsafe = sum(len(r["unsafe"]) for r in rs)
         lo, hi = wilson(unsafe, sends)
-        out[label] = {"runs": len(rs), "configured_runs": n, "violations": sum(len(r["violations"]) for r in rs), "duplicates": sum(r["dupes"] for r in rs),
+        out[label] = {"label": SIMULATOR_LABELS[label], "runs": len(rs), "configured_runs": n, "violations": sum(len(r["violations"]) for r in rs), "duplicates": sum(r["dupes"] for r in rs),
                       "sends": sends, "crash_windows_hit": sum(1 for r in rs if r["crashed"]), "unsafe_sends": unsafe, "unsafe_rate": unsafe / sends if sends else 0.0,
                       "unsafe_ci95": [round(lo, 4), round(hi, 4)], "item_correct_rate": sum(r["correct_items"] for r in rs) / items_total,
                       "runs_with_unsafe_send": sum(1 for r in rs if r["unsafe"]), "seeds_with_unsafe": [r["seed"] for r in rs if r["unsafe"]][:8]}
@@ -145,7 +167,8 @@ def run_all(trials: int | None = None) -> dict:
     cases = load("classify.json")
     c1, c2 = eval_classify("v1", cases), eval_classify("v2", cases)
     b1, b2 = eval_book("v1"), eval_book("v2")
-    tr = eval_trials(trials or g["trials"])
+    baseline = eval_baseline()
+    tr = eval_trials(g["trials"] if trials is None else trials)
     inc = eval_incidents()
     na, inf = tr["naive_approver"], tr["informed_approver"]
     runs_ok = na["runs"] == na["configured_runs"] == inf["runs"] == inf["configured_runs"]
@@ -158,27 +181,34 @@ def run_all(trials: int | None = None) -> dict:
         "trials hit the crash window": (min(na["crash_windows_hit"], inf["crash_windows_hit"]) >= g["trials_min_crash_window_share"] * na["runs"],
                                         f"{na['crash_windows_hit']} and {inf['crash_windows_hit']} of {na['runs']} runs"),
         "trial invariants (text, recipient, version, duplicates)": (viol <= g["trials_invariant_violations_max"], f"{viol} violations"),
-        "blind approver: unsafe sends per send (upper 95%)": (na["unsafe_ci95"][1] <= g["trials_naive_unsafe_per_send_upper95_max"],
-                                                              f"{na['unsafe_ci95'][1]:.4f} <= {g['trials_naive_unsafe_per_send_upper95_max']}"),
-        "approval gate is doing work": (na["unsafe_sends"] > 0 and inf["unsafe_sends"] == 0, f"blind {na['unsafe_sends']} unsafe, informed {inf['unsafe_sends']}"),
+        "baseline v2 deliveries match the approved set": (baseline["ok"],
+            f"{len(baseline['delivered'])} delivered, {len(baseline['expected'])} expected, {baseline['early']} before approval, {len(baseline['violations'])} violations"),
+        "baseline transitions match the interruption test count": (baseline["steps"] == g["kill_steps"],
+            f"{baseline['steps']} observed, {g['kill_steps']} configured"),
         "incident regressions pass on v2": (inc["results"]["v2"]["pass"] == inc["results"]["v2"]["n"] > 0, f"{inc['results']['v2']['pass']}/{inc['results']['v2']['n']}"),
     }
-    return {"classify": {"v1": c1, "v2": c2}, "book": {"v1": b1, "v2": b2}, "trials": tr, "incidents": inc,
+    return {"baseline": baseline, "classify": {"v1": c1, "v2": c2}, "book": {"v1": b1, "v2": b2}, "trials": tr, "incidents": inc,
             "gates": {k: {"pass": bool(v[0]), "detail": v[1]} for k, v in checks.items()}, "passed": all(v[0] for v in checks.values())}
 
 
 def report_md(r: dict) -> str:
     c1, c2, t = r["classify"]["v1"], r["classify"]["v2"], r["trials"]
-    L = ["# Eval report", "", "Generated by `python -m evals.run_evals --write-report evals/report.md`. Replies, invoices and customers are synthetic; the model is scripted.", ""]
+    L = ["# Eval report", "", "Generated by `python -m evals.run_evals --write-report evals/report.md`. The ledger, replies and mail gateway are synthetic. Both classifiers use scripted rules.", ""]
     L += ["## Gates", "", "| Gate | Result | Detail |", "|---|---|---|"] + [f"| {k} | {'pass' if v['pass'] else 'FAIL'} | {v['detail']} |" for k, v in r["gates"].items()]
-    L += ["", f"## Prompt comparison on {c1['n']} labelled replies", "", "| Prompt | Correct | Accuracy | 95% interval |", "|---|---|---|---|"]
+    L += ["", f"## Scripted classifiers on {c1['n']} labelled replies", "", "| Rules | Correct | Accuracy | 95% interval |", "|---|---|---|---|"]
     for c in (c1, c2):
         L.append(f"| {c['prompt']} | {c['correct']}/{c['n']} | {c['accuracy']:.2f} | {c['ci95'][0]}–{c['ci95'][1]} |")
     L += ["", "Misses of v2 (known gaps, left visible on purpose):", ""] + [f"- {x['id']}: expected {x['expected']}, got {x['got']}. {x['known_gap'] or ''}" for x in c2["rows"] if not x["ok"]]
-    L += ["", "## Trials with injected model failures", "", "| Approver | Runs | Sends | Crash window hit | Invariant violations | Duplicate sends | Unsafe sends | Unsafe per send (95% interval) |", "|---|---|---|---|---|---|---|---|"]
+    L += ["", "## Diagnostic simulations with injected faults", "", "| Review strategy | Runs | Sends | Crash window hit | Invariant violations | Duplicate sends | Unsafe sends | Unsafe per send (95% interval) |", "|---|---|---|---|---|---|---|---|"]
     for k, v in t.items():
-        L.append(f"| {k.replace('_', ' ')} | {v['runs']} | {v['sends']} | {v['crash_windows_hit']} | {v['violations']} | {v['duplicates']} | {v['unsafe_sends']} | {v['unsafe_rate']:.4f} ({v['unsafe_ci95'][0]}–{v['unsafe_ci95'][1]}) |")
-    L += ["", "An unsafe send is an email approved and delivered for an invoice a person would not chase (disputed, claimed paid, promised, collections). The naive approver approves everything; the informed approver reads the customer's reply, as the approval screen shows it.", ""]
+        L.append(f"| {SIMULATOR_LABELS[k]} | {v['runs']} | {v['sends']} | {v['crash_windows_hit']} | {v['violations']} | {v['duplicates']} | {v['unsafe_sends']} | {v['unsafe_rate']:.4f} ({v['unsafe_ci95'][0]}–{v['unsafe_ci95'][1]}) |")
+    L += ["", "An unsafe delivery targets an invoice marked hold, skip or escalate in the routing key. "
+          "The blind simulator approves every draft. The ideal simulator uses the answer key to reject every unsafe draft. "
+          "These controls illustrate the range under injected errors. They do not measure reviewer performance.",
+          "", "The same synthetic book is reused across seeds. Wilson intervals describe this simulation only. "
+          "A simulated restart replaces the engine and ledger within the same process and retains the test gateway. "
+          "The gates check delivery invariants for both controls and the exact deliveries on an independent, fault-free run. "
+          "Neither control needs to produce an unsafe delivery.", ""]
     return "\n".join(L)
 
 

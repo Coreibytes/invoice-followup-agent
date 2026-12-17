@@ -54,3 +54,33 @@ def test_http_model_sends_key_in_header_only():
         return fake('{"intent":"none","confidence":1}')(req)
     HttpModel("https://x.example", "SECRET", "m", tr).classify("hello", "v2")
     assert seen["h"]["X-api-key"] == "SECRET" and b"SECRET" not in seen["b"]
+
+
+def test_http_versions_use_distinct_prompts_and_the_same_reply():
+    sent = []
+
+    def capture(req):
+        sent.append(json.loads(req.data))
+        return fake('{"intent":"none","confidence":0.8}')(req)
+
+    model = HttpModel("https://x.example", "k", "m", capture)
+    for version in ("v1", "v2"):
+        model.classify("Invoices are reviewed on Friday.", version)
+    assert sent[0]["system"] != sent[1]["system"]
+    assert sent[0]["messages"] == sent[1]["messages"]
+
+
+def test_http_invalid_confidence_dates_and_unavailable_provider_force_review():
+    for result in [{"intent": "none", "confidence": 1.5},
+                   {"intent": "none", "confidence": True},
+                   {"intent": "out_of_office", "confidence": 0.9, "date": "2026-02-31"},
+                   {"intent": "promise_to_pay", "confidence": 0.9, "date": None}]:
+        model = HttpModel("https://x.example", "k", "m", fake(json.dumps(result)))
+        assert model.classify("Hi", "v2").confidence == 0
+
+    def offline(req):
+        raise TimeoutError
+
+    model = HttpModel("https://x.example", "k", "m", offline)
+    assert model.classify("Hi", "v2").confidence == 0
+    assert model.draft({}) == {"subject": "", "body": ""}
