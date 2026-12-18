@@ -12,7 +12,7 @@ from .engine import Engine
 from .mail import ReceiptGateway
 from .models import ScriptedModel
 from .store import Store
-from .util import FIXTURE_NOON, Clock
+from .util import Clock
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -25,12 +25,9 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     store = Store(a.db)
     receipts = ":memory:" if a.db == ":memory:" else a.db + ".mail.db"
-    # Leases and retries use real wall time. Business dates start at the fixture's noon and advance with elapsed time, so the
-    # synthetic ledger and the provider's acceptance times agree; a real deployment would pass its own business clock.
-    started = time.time()
-    business = Clock(source=lambda: FIXTURE_NOON + (time.time() - started))
-    with closing(store.db), closing(ReceiptGateway(receipts, clock=business)) as gateway:
-        eng = Engine(store, Ledger(), ScriptedModel(), gateway, clock=Clock(source=time.time), business=business,
+    # Real wall time drives leases. The receipt simulator persists the business clock across restarts.
+    with closing(store.db), closing(ReceiptGateway(receipts)) as gateway:
+        eng = Engine(store, Ledger(), ScriptedModel(), gateway, clock=Clock(source=time.time), business=gateway.clock,
                      worker=f"worker-{uuid4().hex}", prompt=a.prompt, sleep=time.sleep)
         run_id = eng.start_run(a.run)
         while True:

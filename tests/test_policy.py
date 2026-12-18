@@ -51,7 +51,8 @@ def test_sibling_flag_holds_other_invoices_but_not_for_benign_intents():
 def test_promise_in_the_future_holds_and_a_broken_promise_does_not():
     assert go(inv(30), Classification("promise_to_pay", 0.9, "2026-12-23")).hold_until == "2026-12-24"
     assert go(inv(30), Classification("promise_to_pay", 0.9, "2026-12-10")).action == "draft"
-    assert go(inv(30), Classification("promise_to_pay", 0.9, None)).action == "draft"  # no date, no hold
+    unclear = go(inv(30), Classification("promise_to_pay", 0.9, None, message="M-unclear"))
+    assert unclear.action == "escalate" and unclear.extra["source"] == "M-unclear"
 
 
 def test_out_of_office_without_date_defaults_to_three_days():

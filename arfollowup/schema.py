@@ -44,6 +44,12 @@ class Classification:
     received: str | None = None  # when that message arrived (business date)
     date_note: str | None = None  # why a date was ignored or sent for review
 
+    # Keep the primary date for older clients. Never borrow it for a different signal.
+    signal_dates: dict[str, str] = field(default_factory=dict)
+
+    def date_for(self, intent: str) -> str | None:
+        return self.date if intent == self.intent else self.signal_dates.get(intent)
+
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 

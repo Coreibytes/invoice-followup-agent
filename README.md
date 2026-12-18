@@ -1,36 +1,43 @@
 # Invoice follow-up agent
 
-A customer asks us to stop reminders on a disputed **$42,750** invoice. Another **$6,100** is overdue on the same account. Should the second reminder go out?
+Halcyon disputes **$42,750** and asks for reminders to stop. Another **$6,100** is overdue on the same account. Should the second reminder go out?
 
-[Open the interactive replay](https://coreibytes.github.io/invoice-followup-agent/) · [Inspect the decision](https://coreibytes.github.io/invoice-followup-agent/#why) · [Design notes](docs/DESIGN.md) · [Evaluation results](evals/report.md)
+[Open the published demo](https://coreibytes.github.io/invoice-followup-agent/) · [Design notes](docs/DESIGN.md) · [Evaluation results](evals/report.md)
 
-The baseline queues both reminders for review. The revised classifier recognizes the dispute. Policy routes the first invoice to the account owner and holds the second. The account-wide hold is a policy choice for this example. A different finance team could choose a narrower rule.
+The baseline queues both reminders. The revised rules escalate the dispute to an accounts receivable manager and hold the other invoice. The account-wide pause is an explicit policy choice. A manager can release it after checking the latest correspondence.
 
-This is an independent portfolio project by Habib Ferdous. Nine synthetic customers, 13 invoices, six replies. No customer data, live accounting connection or outgoing email. The website replays saved results from Python. It never runs the worker in the browser.
+This independent portfolio project by Habib Ferdous uses synthetic records, scripted classifiers and a simulated mail provider. The browser replays decisions recorded by the Python engine. No customer records, live accounting connection or outbound email are involved. GitHub Pages serves the main branch. To inspect a review branch, run it locally.
 
-## Where the approval expires
+## Try the three failure cases
 
-A clerk approves a reminder for $2,150. A $650 payment posts before delivery. In an earlier version the approval still counted, even though the customer owed $1,500. The worker now checks current invoice and recipient details before every new delivery attempt. The original approval expires and the revised draft goes back for review. [See the regression test](tests/test_delivery_revalidation.py).
+1. **An unrelated customer disputes an invoice.** Open **Run it**, run the overnight pass and switch to **Manager**. Approve all three drafts. In **Simulate a crash or a new dispute**, select INV-2043 and register the dispute. Send the approved drafts. Brightline escalates. Northwind and Atlas each get a distinct simulated receipt. Open **Trace** to see the reviewer and the new reply.
+2. **The balance changes.** On **Start**, apply the $650 payment. The prior $2,150 approval expires. A clerk approves $1,500. After a crash, a replacement worker finds the same receipt. This example runs separately from the review queue.
+3. **The provider accepts a reminder, then the worker crashes.** Reset **Run it**. Approve INV-2043 as the clerk, enable the crash option and send. Start a new worker. The expected result is one provider acceptance and zero duplicates. The optional unsafe comparison shows the cost of retrying blindly.
 
-Another test stops a child process after the simulated provider commits a receipt but before the worker records delivery. A fresh process finds the receipt and completes the original item. [See the process test](tests/test_worker_recovery.py).
+## Run the branch
 
-## Run locally
-
-Use Python 3.11 or newer. The engine uses the standard library. Install the development dependencies for tests and linting.
+Use Python 3.11+, Node.js 22+, npm, Git and Make. The Python engine uses the standard library. The checks install jsdom locally.
 
 ```sh
 python -m pip install -r requirements-dev.txt
 make check
-node scripts/check_page_data.js
+python -m http.server 8000 --bind 127.0.0.1 --directory site
+```
+
+Open [the local replay](http://127.0.0.1:8000/). To exercise the engine itself, run these commands in another terminal.
+
+```sh
 python -m arfollowup demo
 python -m arfollowup.worker --db followup.db --once
 ```
 
-The worker pauses at approval on the first pass. Keep its database and the adjacent `followup.db.mail.db` receipt store together. The sample business date stays fixed. Leases and retries use wall time in the CLI. Use a new pair of files to start over.
+The first worker pass pauses for human approval. Keep the workflow database and its adjacent `followup.db.mail.db` receipt store together. The simulator starts at the sample business date and preserves elapsed time across restarts. Use a fresh pair of files for an independent run.
 
-## What the results establish
+## Read the evidence
 
-- **Workflow.** A JSON API, SQLite state, versioned approvals, a background worker, masked traces and an audit chain are implemented. Tests interrupt every observed transition of the sample run, with a separate test for a process exit in the delivery window.
-- **Classification.** Two scripted classifiers matched 12 and 23 of the same 28 labeled replies. Five misses remain visible in the report. Two incident traces also run as regressions. These are fixtures used during development. The HTTP model adapter has only been tested with mocked responses.
-- **Failure simulation.** Across 200 seeds per strategy the blind simulator approves everything. The ideal simulator reads the answer key. These runs exercise the controls and illustrate failure modes. They cannot predict human review accuracy.
-- **Limits.** A live service would need ledger and mail connectors, a provider with durable delivery keys and lookup, real identity and tenant boundaries, tested recovery under concurrency and an independent model evaluation. Start with draft-only shadow runs.
+- [Generated report](evals/report.md) gives the classifier scores, release gates, and separate counts for prohibited sends, wrong messages and unnecessary holds. The same author wrote the replies and rules. Earlier results used different labels for c13 and c15.
+- [Replay comparison](tests/replay/batch_matrix.cjs) compares the browser against Python for every nonempty approval subset of both sample queues, with zero or one late dispute. It runs both normally and with crash recovery enabled. It compares all invoice states and the receipt count. [Trace tests](tests/replay/test_multi_replay.cjs) check who approved each message and what evidence the reviewer sees.
+- [Recovery tests](tests/test_retry_reconciliation.py) cover delayed receipt visibility and contradictory evidence. A [subprocess test](tests/test_worker_recovery.py) stops a worker after the provider commits its receipt.
+- Blind approval accepts every draft, including mistakes injected by the tests. The ideal simulator gets the answer key. Neither measures human performance. The HTTP model adapter has only been tested with mocked responses.
+
+A customer pilot would need an authoritative ledger, a provider contract for receipts and deduplication, tenant isolation, managed identity, and a separate evaluation on unseen replies. Start with draft-only review and measure how often finance staff override the proposed action.

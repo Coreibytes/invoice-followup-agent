@@ -59,7 +59,7 @@ class Engine:
                  business: Clock | None = None):
         self.store, self.ledger, self.model, self.gateway = store, ledger, model, gateway
         self.clock, self.worker, self.prompt = clock or Clock(), worker, prompt
-        self.business = business or self.clock  # business dates (age, cooldown) may use a different clock from leases and backoff
+        self.business = business or getattr(gateway, "clock", None) or self.clock
         self.faults, self.sleep, self.max_send_attempts = dict(faults or {}), sleep or (lambda s: None), max_send_attempts
         self.cooldown_days = cooldown_days
         self.classifier, self.drafter = ClassifierAgent(model, prompt), DrafterAgent(model)
@@ -92,8 +92,8 @@ class Engine:
         return [dict(r) for r in rows]
 
     def _resolved(self, customer_id: str) -> frozenset[str]:
-        """Message ids a person resolved, only while the message still has the text they reviewed (an edited message needs a fresh look)."""
-        now = {m.id: sha(m.body) for m in self.ledger.messages if m.customer_id == customer_id}
+        """A correction, reassignment or redating requires fresh review."""
+        now = {m.id: sha(m.invoice_id, m.received, m.body) for m in self.ledger.messages if m.customer_id == customer_id}
         return frozenset(r["message_id"] for r in self.store.q("SELECT message_id, body_hash FROM resolutions WHERE customer_id=?", customer_id)
                          if now.get(r["message_id"]) == r["body_hash"])
 
@@ -121,9 +121,9 @@ class Engine:
         return self.status(run_id)
 
     def _sweep(self) -> None:
-        """Release the reservation of any attempt whose item has already moved on (a worker died between the two writes)."""
+        """Only pre-dispatch reservations may be released without checking the provider."""
         with self.store.tx():
-            for r in self.store.q("SELECT o.key FROM outbox o JOIN items i ON i.id=o.item_id WHERE o.status IN ('pending','unknown') AND i.state NOT IN ('SENDING','RECONCILING')"):
+            for r in self.store.q("SELECT o.key FROM outbox o JOIN items i ON i.id=o.item_id WHERE o.status='pending' AND o.attempts=0 AND i.state NOT IN ('SENDING','RECONCILING')"):
                 self._abandon(r["key"], "item is no longer sending; reservation released")
 
     def status(self, run_id: str) -> dict:
@@ -170,7 +170,7 @@ class Engine:
                 getattr(self, f"_h_{before}")(it)
                 self._tick()
                 self.store.x("UPDATE items SET lease_until=? WHERE id=? AND lease_owner=?", self.clock.now() + LEASE_SECS, item_id, self.worker)
-                if self.store.item(item_id)["state"] == before and before != "SENDING":
+                if self.store.item(item_id)["state"] == before:
                     return before  # handler made no progress (blocked)
         except SimulatedCrash:
             crashed = True  # a killed process does not release its lease; it has to expire
@@ -238,8 +238,40 @@ class Engine:
         hist = [Classification(**h) for h in it["data"].get("history", [])]
         if in_flight is None:
             in_flight = bool(self._in_flight(cust.id))
-        return decide(inv, cust, Classification(**it["data"]["cls"]), self._siblings(it), self._recent(), self._eff(it), hist, self.cooldown_days,
-                      in_flight=in_flight, resolved=self._resolved(cust.id))
+        resolved = self._resolved(cust.id)
+        dec = decide(inv, cust, Classification(**it["data"]["cls"]), self._siblings(it), self._recent(), self._eff(it), hist, self.cooldown_days,
+                     in_flight=in_flight, resolved=resolved)
+        if dec.action != "draft":
+            return dec
+        blocks = self.store.q("SELECT message_id, signal FROM unresolved_contacts WHERE customer_id=? ORDER BY message_id", cust.id)
+        for block in blocks:
+            source = block["message_id"]
+            if source not in resolved:
+                return Decision("hold", f"previously recorded {block['signal']} on {source} still needs review", "R6:unresolved", dec.stage,
+                                owner="ar_manager", extra={"source": source, "scope": "account",
+                                                           "release": "restore the missing correspondence or review the correction, then record the outcome"})
+        # A delivered offer needs a recorded outcome. The end of the account
+        # cooldown cannot establish whether the customer accepted its terms.
+        offered = self.store.q(
+            "SELECT i.data, o.sent_day FROM outbox o JOIN items i ON i.id=o.item_id "
+            "JOIN drafts d ON d.item_id=o.item_id AND d.version=o.draft_version "
+            "WHERE o.customer_id=? AND o.invoice_id=? AND o.status='sent' AND d.kind='extension_offer' ORDER BY o.sent_at DESC",
+            cust.id, inv.id)
+        for row in offered:
+            prior = json.loads(row["data"])
+            for source in self._extension_requests(prior):
+                if source not in resolved:
+                    if self._eff(it) == row["sent_day"] and self._ctx(it, dec.to_dict()) == prior.get("ctx"):
+                        return Decision("skip", "this extension was already offered today", "R11:duplicate", dec.stage)
+                    return Decision("hold", f"extension offered on {row['sent_day']}, awaiting its recorded outcome", "R11:offered", dec.stage,
+                                    owner="ar_manager", extra={"source": source, "scope": "invoice",
+                                                               "release": "record the outcome and verify any revised due date in the ledger"})
+        return dec
+
+    @staticmethod
+    def _extension_requests(data: dict) -> list[str]:
+        reads = [*data.get("history", []), data["cls"]]
+        return [c["message"] for c in reads if c.get("message") and "extension_request" in (c["intent"], *c.get("also", []))]
 
     def _h_CLASSIFIED(self, it: dict) -> None:
         tr = self._tr(it["id"])
@@ -259,7 +291,7 @@ class Engine:
         dec = dec or it["data"]["decision"]
         return {"invoice_id": inv.id, "customer_name": cust.name, "contact_first": cust.contact.split()[0], "amount_cents": inv.amount_cents,
                 "due": inv.due, "stage": dec["stage"], "kind": dec["extra"].get("kind", "reminder"), "days_overdue": dec["extra"].get("days_overdue", 0),
-                "extended_due": add_days(self._run_asof(it), 14)}
+                "extended_due": add_days(self._eff(it), 14)}
 
     def _draft_facts(self, it: dict) -> str:
         """Bind approval to ledger and recipient details without putting addresses in model input."""
@@ -364,6 +396,9 @@ class Engine:
             it = self.store.item(item_id)
             if it["state"] in ("AWAITING_APPROVAL", "APPROVED"):
                 self._revalidate(it)
+            elif (it["state"] in ("HELD", "ESCALATED") and it["data"].get("watermark")
+                  and self._watermark(it["customer_id"], it["invoice_id"]) != it["data"]["watermark"]):
+                self._set(it, "NEW")
         finally:
             self._fence = None
             self.store.release(item_id, self.worker)
@@ -409,7 +444,7 @@ class Engine:
             try:
                 self.store.x("INSERT INTO outbox(key,item_id,run_id,customer_id,invoice_id,to_addr,subject,body,payload_hash,status,created,draft_version,facts) "
                              "VALUES(?,?,?,?,?,?,?,?,?,'pending',?,?,?) ON CONFLICT(key) DO UPDATE SET item_id=excluded.item_id, run_id=excluded.run_id, "
-                             "status='pending', created=excluded.created, draft_version=excluded.draft_version, facts=excluded.facts WHERE outbox.status='failed'",
+                             "status='pending', attempts=0, created=excluded.created, draft_version=excluded.draft_version, facts=excluded.facts WHERE outbox.status='failed'",
                              key, it["id"], it["run_id"], inv.customer_id, inv.id, cust.email, d["subject"], d["body"], payload_hash(cust.email, d["subject"], d["body"]),
                              self.clock.now(), it["version"], json.dumps(self._facts_at_handoff(it, ap), sort_keys=True))
             except sqlite3.IntegrityError:
@@ -423,18 +458,49 @@ class Engine:
 
     def _abandon(self, key: str, why: str) -> None:
         """Release the account reservation of an attempt that is known not to have been delivered."""
-        self.store.x("UPDATE outbox SET status='failed' WHERE key=? AND status IN ('pending','unknown')", key)
+        self.store.x("UPDATE outbox SET status='failed' WHERE key=? AND status='pending' AND attempts=0", key)
         self.store.event("", None, self.clock.now(), "attempt_released", {"key": key, "why": why})
 
-    def _accept(self, it: dict, key: str, receipt: dict | None, gid: str) -> None:
-        """Record the provider's acceptance once, with the provider's own time."""
-        ts = (receipt or {}).get("accepted_at") or self.business.now()
+    def _try_accept(self, it: dict, row: dict, gid: str | None, recovered: bool = False, *, manual_note: str | None = None) -> bool:
+        """Use the same receipt checks for direct acceptance, recovery and manual reconciliation."""
+        key = row["key"]
+        receipt = self.gateway.receipt(key) if gid else None
+        if (not gid or not receipt or receipt.get("id") != gid or receipt.get("key") != key
+                or receipt.get("payload_hash") != row["payload_hash"] or row["item_id"] != it["id"]
+                or row["draft_version"] != it["version"] or row["payload_hash"] != payload_hash(row["to_addr"], row["subject"], row["body"])):
+            return False
+        # Compare with the original approved version. A later balance or address change
+        # must not rewrite the facts of an already accepted handoff.
+        decision = it["data"]["decision"]
+        draft = self.store.q("SELECT subject, body FROM drafts WHERE item_id=? AND version=?", it["id"], it["version"])
+        if (not draft or key != it["data"].get("key") or row["customer_id"] != it["customer_id"]
+                or row["invoice_id"] != it["invoice_id"] or row["run_id"] != it["run_id"]
+                or any(receipt.get(field, row[col]) != row[col] for field, col in (("to", "to_addr"), ("subject", "subject"), ("body", "body")))
+                or key != attempt_key(it["invoice_id"], decision["stage"], decision["extra"].get("kind"),
+                                      row["to_addr"], draft[0]["subject"], draft[0]["body"])):
+            return False
+        if manual_note is not None and not manual_note.strip():
+            raise ValueError("record how provider acceptance was verified")
+        with self.store.tx():
+            if not self._accept(it, key, receipt, gid):
+                return False
+            if recovered:
+                self._tr(it["id"]).event("send_recovered", "tool", gateway_id=gid, key=key)
+        return True
+
+    def _accept(self, it: dict, key: str, receipt: dict, gid: str) -> bool:
+        """Persist the verified receipt and item transition in one transaction."""
+        ts = receipt.get("accepted_at") or self.business.now()
         day = datetime.fromtimestamp(ts, UTC).date().isoformat()
         with self.store.tx():
-            self.store.x("UPDATE outbox SET status='sent', gateway_id=?, sent_at=?, sent_day=?, attempts=attempts+1 WHERE key=? AND status IN ('pending','unknown')",
-                         gid, ts, day, key)
+            updated = self.store.x("UPDATE outbox SET status='sent', gateway_id=?, sent_at=?, sent_day=? "
+                                   "WHERE key=? AND item_id=? AND draft_version=? AND status IN ('pending','unknown')",
+                                   gid, ts, day, key, it["id"], it["version"])
+            if not updated.rowcount:
+                return False
             it["next_at"] = 0
             self._set(it, "SENT", gateway_id=gid)
+        return True
 
     def _unknown(self, it: dict, key: str, why: str) -> None:
         with self.store.tx():  # one commit: a crash cannot leave the attempt 'unknown' while the item still says SENDING
@@ -443,105 +509,89 @@ class Engine:
             self._task(it, "ar_manager", why)
             self._set(it, "RECONCILING", reason=why)
 
-    def _receipt(self, key: str) -> dict | None:
-        return self.gateway.receipt(key) if hasattr(self.gateway, "receipt") else None
-
-    def _matches(self, row: dict, receipt: dict | None) -> bool:
-        return receipt is None or receipt.get("payload_hash") in (None, row["payload_hash"])
-
     def _h_SENDING(self, it: dict) -> None:
         tr, key = self._tr(it["id"]), it["data"]["key"]
         ob = dict(self.store.q("SELECT * FROM outbox WHERE key=?", key)[0])
         if ob["draft_version"] != it["version"] or ob["item_id"] != it["id"]:
+            if ob["attempts"] or ob["status"] == "unknown":
+                self._unknown(it, key, "the attempted handoff does not match the reviewed draft")
+                return
             tr.event("send_gate", "policy", result="outbox row does not match the approved draft; back to approval")
             self._abandon(key, "attempt does not belong to the approved draft")
             self._set(it, "AWAITING_APPROVAL")
-            return
-        if ob["status"] == "unknown":  # an earlier worker could not confirm this attempt; never send it again
-            self._unknown(it, key, "an earlier attempt could not be confirmed; a person reconciles it")
             return
         if ob["status"] == "failed":
             tr.event("send_gate", "policy", result="this attempt was released; back to approval")
             self._set(it, "AWAITING_APPROVAL")
             return
-        gid, recovered, last = self.gateway.find(key), False, None  # `find` is the provider's lookup; `receipt` only adds detail to what it found
-        receipt = self._receipt(key) if gid else None
-        if gid:
-            if not self._matches(ob, receipt):
-                self._unknown(it, key, "a receipt exists under this attempt id but its message differs from the approved draft")
+
+        # A process may have died inside send(). Reconcile before applying newer
+        # ledger facts. Never let a changed balance free an uncertain reservation.
+        gid = self.gateway.find(key)
+        if gid or ob["attempts"] or ob["status"] == "unknown":
+            if not self._try_accept(it, ob, gid, recovered=True):
+                self._unknown(it, key, "prior handoff has no matching receipt; the account stays reserved")
+            return
+
+        for attempt in range(self.max_send_attempts):
+            if self._send_ready(it, key) != "ok":
+                self._abandon(key, "send checks failed before handoff")
                 return
-            recovered = True
-        else:
-            for attempt in range(self.max_send_attempts):
-                if self._send_ready(it, key) != "ok":
-                    if self.gateway.find(key):  # an earlier ambiguous try was accepted after all: it cannot be taken back
-                        gid, recovered = self.gateway.find(key), True
-                        break
-                    self._abandon(key, "send checks failed before handoff")
-                    return
-                draft = self.store.q("SELECT * FROM drafts WHERE item_id=? AND version=?", it["id"], it["version"])[0]
-                recipient = self.ledger.customers[it["customer_id"]].email
-                if payload_hash(recipient, draft["subject"], draft["body"]) != ob["payload_hash"]:
-                    self._abandon(key, "queued message differs from the approved draft")
-                    self._invalidate(it, "queued message differs from approved draft", "NEW")
-                    return
-                held = self.store.q("SELECT lease_owner, lease_until FROM items WHERE id=?", it["id"])[0]
-                if held["lease_owner"] != self.worker or held["lease_until"] <= self.clock.now():
-                    return  # this worker lost its lease; whoever holds it now decides, and this one sends nothing
-                try:
-                    with tr.span("send", "tool", key=key, attempt=attempt + 1) as s:
-                        s.set(outcome="failed")
-                        try:
-                            gid = self.gateway.send(key, ob["to_addr"], ob["subject"], ob["body"])
-                        except AmbiguousOutcome:
-                            s.set(outcome="unknown")
-                            raise
-                        s.set(gateway_id=gid, outcome="accepted")
-                    break
-                except AmbiguousOutcome:
-                    last = "unknown"
-                    gid = self.gateway.find(key)
-                    if gid:
-                        recovered = True
-                        break
-                    if not getattr(self.gateway, "idempotent", False):
-                        self._unknown(it, key, "the gateway timed out and cannot confirm a receipt or deduplicate; no blind retry until a person reconciles it")
-                        return
-                    self.sleep(0.5 * 2 ** attempt)  # a provider that deduplicates by key makes a same-key retry safe
-                except TransientError:
-                    last = last or "failed"
+            draft = self.store.q("SELECT * FROM drafts WHERE item_id=? AND version=?", it["id"], it["version"])[0]
+            recipient = self.ledger.customers[it["customer_id"]].email
+            if (payload_hash(recipient, draft["subject"], draft["body"]) != ob["payload_hash"]
+                    or payload_hash(ob["to_addr"], ob["subject"], ob["body"]) != ob["payload_hash"]):
+                self._abandon(key, "queued message differs from the approved draft")
+                self._invalidate(it, "queued message differs from approved draft", "NEW")
+                return
+            # Commit the possibility of acceptance before calling the provider.
+            # Only a definitive failure may clear this marker for a retry.
+            claimed = self.store.x("UPDATE outbox SET attempts=1 WHERE key=? AND status='pending' AND attempts=0 AND item_id=? "
+                                   "AND EXISTS (SELECT 1 FROM items WHERE id=? AND state='SENDING' AND lease_owner=? AND lease_until>?)",
+                                   key, it["id"], it["id"], self.worker, self.clock.now())
+            if not claimed.rowcount:
+                return
+            recovered = False
+            try:
+                with tr.span("send", "tool", key=key, attempt=attempt + 1) as s:
+                    s.set(outcome="failed")
+                    try:
+                        gid = self.gateway.send(key, ob["to_addr"], ob["subject"], ob["body"])
+                    except AmbiguousOutcome:
+                        s.set(outcome="unknown")
+                        raise
+                    s.set(gateway_id=gid, outcome="accepted")
+            except AmbiguousOutcome:
+                # Wait for receipt visibility, without sending a second time.
+                gid = self.gateway.find(key)
+                if not gid:
                     self.sleep(0.5 * 2 ** attempt)
                     gid = self.gateway.find(key)
-                    if gid:
-                        recovered = True
-                        break
-            if not gid:
-                if last == "unknown":
-                    self._unknown(it, key, "the gateway kept timing out; delivery is unconfirmed, so the account stays reserved")
-                    return
-                self._abandon(key, "gateway failures; nothing was delivered")
-                it["attempts"] += 1
-                it["next_at"] = self.clock.now() + 60 * 2 ** it["attempts"]
-                if it["attempts"] >= 3:
-                    self._task(it, "ar_clerk", "mail gateway kept failing")
-                    self._set(it, "FAILED", reason="gateway failures")
-                else:
-                    tr.event("send_gate", "policy", result="gateway failed; will re-run every send check before the next attempt")
-                    self._set(it, "APPROVED")  # not SENDING: the paid / new-message / policy checks run again on retry
-                return
-        self._fault("after_gateway_before_mark")  # the nasty window: delivered, not yet recorded
-        if recovered:
-            tr.event("send_recovered", "tool", gateway_id=gid, key=key)
-        self._accept(it, key, self._receipt(key), gid)
+                recovered = True
+            except TransientError:
+                self.store.x("UPDATE outbox SET attempts=0 WHERE key=? AND status='pending' AND item_id=?", key, it["id"])
+                self.sleep(0.5 * 2 ** attempt)
+                continue
+            self._fault("after_gateway_before_mark")
+            if not self._try_accept(it, ob, gid, recovered=recovered):
+                self._unknown(it, key, "no matching provider receipt; reconcile before contacting this account again")
+            return
+
+        with self.store.tx():
+            self._abandon(key, "gateway failures; nothing was delivered")
+            it["attempts"] += 1
+            it["next_at"] = self.clock.now() + 60 * 2 ** it["attempts"]
+            if it["attempts"] >= 3:
+                self._task(it, "ar_clerk", "mail gateway kept failing")
+                self._set(it, "FAILED", reason="gateway failures")
+            else:
+                tr.event("send_gate", "policy", result="gateway failed; will re-run every send check before the next attempt")
+                self._set(it, "APPROVED")
 
     def _h_RECONCILING(self, it: dict) -> None:
-        key = it["data"].get("key")
+        key = it["data"]["key"]
         ob = dict(self.store.q("SELECT * FROM outbox WHERE key=?", key)[0])
-        gid = self.gateway.find(key)
-        receipt = self._receipt(key) if gid else None
-        if gid and (receipt is None or self._matches(ob, receipt)):
-            self._tr(it["id"]).event("send_recovered", "tool", gateway_id=gid, key=key)
-            self._accept(it, key, receipt, gid)
+        self._try_accept(it, ob, self.gateway.find(key), recovered=True)
 
     def reconcile(self, item_id: str, who: str, role: str, outcome: str, note: str = "") -> dict:
         """A person settles an unconfirmed delivery. 'not_delivered' frees the account and requires a fresh approval; nothing is retried blindly."""
@@ -552,18 +602,22 @@ class Engine:
             if it["state"] != "RECONCILING":
                 raise StaleApproval(f"item is {it['state']}, not awaiting reconciliation")
             key = it["data"]["key"]
+            if not isinstance(note, str):
+                raise ValueError("the reconciliation note must be text")
             if outcome == "not_delivered":
-                if self.gateway.find(key):
-                    raise StaleApproval("the provider has a receipt for this attempt; it was delivered")
+                if self.gateway.find(key) or self.gateway.receipt(key):
+                    raise StaleApproval("provider evidence exists; the attempt cannot be released")
+                if not note.strip():
+                    raise ValueError("record the evidence that the provider did not accept this message")
                 self.store.x("UPDATE outbox SET status='failed' WHERE key=?", key)
                 self._tr(item_id).event("reconcile", "human", result=f"{who} confirmed nothing was delivered: {note}")
                 it["version"] += 1
                 self._set(it, "NEW")
             elif outcome == "delivered":
-                gid = self.gateway.find(key)
-                if not gid:
-                    raise StaleApproval("no provider receipt for this attempt; it cannot be recorded as delivered")
-                self._accept(it, key, self._receipt(key), gid)
+                ob = dict(self.store.q("SELECT * FROM outbox WHERE key=?", key)[0])
+                if not self._try_accept(it, ob, self.gateway.find(key), recovered=True, manual_note=note):
+                    raise StaleApproval("a matching provider receipt is required before recording delivery")
+                self._tr(item_id).event("reconcile", "human", result=f"{who} verified provider acceptance: {note}")
             else:
                 raise ValueError("outcome must be delivered or not_delivered")
             return {"item": item_id, "state": it["state"]}
@@ -608,19 +662,57 @@ class Engine:
             self._set(it, "AWAITING_APPROVAL", editors=sorted(set(it["data"].get("editors", [])) | {editor.strip()}))
             return {"item": item_id, "version": it["version"]}
 
-    def resolve(self, customer_id: str, message_id: str, who: str, role: str, note: str = "") -> dict:
+    def resolve(self, customer_id: str, message_id: str, who: str, role: str, note: str = "", *, revision: str | None = None) -> dict:
         """A person records that a customer message no longer blocks contact. The rules run again for that customer's items;
         the result is a draft for review, never a send."""
         if "resolve" not in ROLE_PERMS.get(role, set()):
             raise PermissionDenied(f"role '{role}' cannot resolve a hold")
-        if not any(m.id == message_id and m.customer_id == customer_id for m in self.ledger.messages):
-            raise KeyError(message_id)
-        if not note.strip():
+        if not isinstance(note, str) or not note.strip():
             raise ValueError("a resolution needs a note saying what was checked")
         moved = []
         with self.store.tx():
-            self.store.x("INSERT OR IGNORE INTO resolutions(customer_id,message_id,body_hash,resolver,role,note,ts) VALUES(?,?,?,?,?,?,?)",
-                         customer_id, message_id, sha(next(m.body for m in self.ledger.messages if m.id == message_id)), who, role, note, self.clock.now())
+            messages = [m for m in self.ledger.messages if m.customer_id == customer_id and m.id == message_id]
+            if not messages:
+                raise KeyError(message_id)
+            if len(messages) != 1:
+                raise StaleApproval("message identity is ambiguous")
+            message = messages[0]
+            digest = sha(message.invoice_id, message.received, message.body)
+            # Resolving changes the watermark. A retried request with the exact
+            # previously reviewed revision must not revoke a later approval.
+            if revision and self.store.q(
+                "SELECT 1 FROM resolution_reviews h JOIN resolutions r USING(customer_id,message_id,body_hash) "
+                "WHERE h.customer_id=? AND h.message_id=? AND h.body_hash=? AND h.reviewed=?",
+                customer_id, message_id, digest, revision,
+            ):
+                return {"customer": customer_id, "message": message_id, "reassessed": [], "already_resolved": True}
+            # API callers must supply the snapshot they opened. The in-process
+            # fixture can also use the most recent classified snapshot directly.
+            reviewed = self.store.q("SELECT run_id, invoice_id, data FROM items WHERE customer_id=? AND (invoice_id=? OR ? IS NULL)",
+                                    customer_id, message.invoice_id, message.invoice_id)
+            for row in reviewed:
+                data = json.loads(row["data"])
+                snapshot = data.get("watermark")
+                if not snapshot or (revision is not None and snapshot != revision):
+                    continue
+                if not any(c.get("message") == message_id for c in [data.get("cls", {}), *data.get("history", [])]):
+                    continue
+                if snapshot == self._watermark(customer_id, row["invoice_id"]):
+                    break
+            else:
+                raise StaleApproval("correspondence changed or was never reviewed; refresh the account before resolving")
+            if message_id in self._resolved(customer_id):
+                return {"customer": customer_id, "message": message_id, "reassessed": [], "already_resolved": True}
+            self.store.x("INSERT INTO resolution_reviews(customer_id,message_id,body_hash,reviewed,resolver,ts) VALUES(?,?,?,?,?,?)",
+                         customer_id, message_id, digest, snapshot, who, self.clock.now())
+            self.store.x("INSERT INTO resolutions(customer_id,message_id,body_hash,resolver,role,note,ts) VALUES(?,?,?,?,?,?,?) "
+                         "ON CONFLICT(customer_id,message_id) DO UPDATE SET body_hash=excluded.body_hash, resolver=excluded.resolver, "
+                         "role=excluded.role, note=excluded.note, ts=excluded.ts",
+                         customer_id, message_id, digest, who, role, note, self.clock.now())
+            self.store.x("DELETE FROM unresolved_contacts WHERE customer_id=? AND message_id=?", customer_id, message_id)
+            self.store.event(row["run_id"], None, self.clock.now(), "resolution_recorded",
+                             {"customer": customer_id, "message": message_id, "revision": digest, "reviewed": snapshot,
+                              "resolver": who, "role": role, "note": self.masker.text(note)})
             for row in self.store.q("SELECT id FROM items WHERE customer_id=? AND state IN ('HELD','ESCALATED','AWAITING_APPROVAL','APPROVED')", customer_id):
                 it = self.store.item(row["id"])
                 self._tr(it["id"]).event("resolution", "human", resolver=who, role=role, message=message_id, note=note)
@@ -661,8 +753,17 @@ def check_invariants(store: Store, gateway, ledger: Ledger, strict: bool = False
             bad.append(f"amount in delivered text differs from the ledger at handoff: {ob['invoice_id']}")
         if facts.get("invoice_status") != "open":
             bad.append(f"sent for an invoice that was not open at handoff: {ob['invoice_id']}")
-        if strict and ob["status"] != "sent":
-            bad.append(f"delivered but never recorded: {it['id']}")
+        if strict:
+            if ob["status"] != "sent" or it["state"] != "SENT":
+                bad.append(f"delivered but never recorded: {it['id']}")
+            if not dlv.get("id") or ob["gateway_id"] != dlv["id"] or it["data"].get("gateway_id") != dlv["id"]:
+                bad.append(f"provider receipt id mismatch: {it['id']}")
+            if ob["payload_hash"] != dlv.get("payload_hash") or ob["payload_hash"] != payload_hash(dlv["to"], dlv["subject"], dlv["body"]):
+                bad.append(f"provider receipt payload mismatch: {it['id']}")
+    if strict:
+        recorded = [r["key"] for r in store.q("SELECT key FROM outbox WHERE status='sent'")]
+        if sorted(recorded) != sorted(keys):
+            bad.append("recorded sends differ from provider acceptances")
     sent = store.q("SELECT run_id r, customer_id c, sent_day d, key k FROM outbox WHERE status='sent' ORDER BY sent_day")
     by_c: dict[str, list[tuple[str, str]]] = {}
     for r in sent:

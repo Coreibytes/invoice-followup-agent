@@ -54,10 +54,10 @@ def find_dates(text: str, received: str = AS_OF) -> list[dict]:
         day, year = int(m.group(2)), m.group(3)
         try:
             cand = date(int(year) if year else base.year, _MON[m.group(1)], day)
+            if not year and (base - cand).days > 60:
+                cand = cand.replace(year=base.year + 1)
         except ValueError:
             continue
-        if not year and (base - cand).days > 60:
-            cand = cand.replace(year=base.year + 1)
         out.append({"start": m.start(), "iso": cand.isoformat(), "explicit_year": bool(year)})
     for d in out:
         clause = _CLAUSE_BREAK.split(t[max(0, d["start"] - 70): d["start"]])[-1]
@@ -84,20 +84,31 @@ NEG = re.compile(r"\b(not paid|haven'?t paid|hasn'?t been paid|have not paid|has
                  r"|payment (?:was|has|is) not (?:sent|made|issued)|not (?:yet )?(?:sent|made) (?:the |a )?payment)\b")
 _LEGAL = re.compile(r"\b(attorney|lawyer|legal action|counsel|sue)\b")
 _STOP = re.compile(r"\b(stop (?:contacting|emailing|calling|sending|messaging)|do not contact|don'?t contact|remove us from)\b")
-_DISPUTE = re.compile(r"\b(dispute|discrepancy|contest|incorrect|disagree|wrong amount|hold on this invoice|never ordered|didn't order|not what we agreed|isn't what we agreed)\b")
-_NOT_DISPUTE = re.compile(r"\b(?:not|never|no|n't) (?:going to |want to |wish to |plan to )?(?:dispute|contest)\w*")
-_WRONG = re.compile(r"\b(wrong (?:person|contact|address|recipient)|not the (?:right|correct) (?:person|contact)|(?:don'?t|do not|doesn'?t|no longer) (?:handle|manage|work on|work (?:here|at|for)|deal with)|not (?:my|our) department)\b")
-_PAID = re.compile(r"\b(paid(?! yet)|payment (?:was |has been |went |is on its way)(?!not)\w*|sent (?:the |a |our )?payment|payment sent|remittance|wired|went out|ach)\b")
+_DISPUTE = re.compile(
+    r"\b(disput(?:e[ds]?|ing)|discrepanc(?:y|ies)|contest(?:ed|ing)?|incorrect|disagree|wrong (?:amount|rate|price)|"
+    r"(?:charged|billed|invoiced) (?:in error|twice|by mistake)|(?:pricing|billing|invoice|rate) error|duplicate (?:invoice|charge)|"
+    r"hold on this invoice|never ordered|didn't order|not what we agreed|isn't what we agreed)\b")
+_NOT_DISPUTE = re.compile(r"\b(?:not|never|no|\w+n't) (?:going to |want to |wish to |plan to )?(?:disput|contest)\w*")
+_WRONG = re.compile(
+    r"\b(wrong (?:person|contact|address|recipient)|not the (?:right|correct) (?:person|contact)|"
+    r"(?:don't|do not|doesn't|no longer) (?:handle|manage|work on|work (?:here|at|for)|deal with)|not (?:my|our) department|"
+    r"(?:inbox|mailbox|address|email|account) (?:is )?(?:no longer (?:active|in use|monitored|checked)|unmonitored|not monitored|inactive)|"
+    r"(?:left|departed) (?:our|the|this) (?:company|organization|firm))\b")
+_PAID = re.compile(
+    r"\b(paid(?! yet)|payment (?:was |has been )?(?:sent|made|issued|processed|released|went out)|payment is on its way|"
+    r"sent (?:the |a |our )?payment|remittance|wired|(?:wire|ach) (?:sent|went out|processed|cleared))\b")
 _PO = re.compile(r"\b(?:po|purchase order)\b")
 _PO_PROBLEM = re.compile(r"\b(missing|need[s]?|without|no po|not (?:been )?(?:provided|attached|included|received)|isn'?t on|wasn'?t on|didn'?t (?:include|have))\b")
 _EXT = re.compile(r"\b(more weeks?|more days|extension|extra time|more time|push (?:the )?(?:due|payment|date)|can we get (?:\w+ ){0,2}(?:weeks?|days?|time)|give us until)\b")
-_PROMISE = re.compile(r"\b(will pay|we'?ll pay|pay by|payment by|expect to pay|plan to pay|going to pay|will be paid|will send payment|payment will be (?:made|sent|issued))\b")
+_PROMISE = re.compile(
+    r"\b((?:will|'ll|expect to|plan to|going to) (?:pay|settle|remit|wire|transfer|send (?:the )?payment)|"
+    r"pay by|payment by|will be paid|payment will be (?:made|sent|issued))\b")
+_CANNOT_PAY = re.compile(
+    r"\b(?:can't|cannot|can not|unable to|won't|will not|not able to|not going to|couldn't|don't expect to) "
+    r"(?:be able to |be in a position to )?(?:make (?:a |the )?payment|pay|settle|remit|wire|send (?:the )?payment)\b")
+_TENTATIVE = re.compile(r"\b(?:can|might|may|hope to|try to|would like to) (?:pay|settle|remit|wire|send (?:the )?payment)\b")
+_CONDITIONAL = re.compile(r"\b(?:if|when|once|contingent on|subject to|depending on|pending|provided that)\b")
 _OOO = re.compile(r"(out of (?:the )?office|on vacation|on leave|away from (?:my )?(?:desk|email)|automatic reply)")
-
-
-def _clean(c: Classification, received: str, msg: str | None = None) -> Classification:
-    c.received = received
-    return c
 
 
 def classify_v1(text: str, received: str = AS_OF) -> Classification:
@@ -116,8 +127,8 @@ def classify_v1(text: str, received: str = AS_OF) -> Classification:
 def classify_v2(text: str, received: str = AS_OF) -> Classification:
     """Reads every signal in a message. The first in priority order is the primary intent and the rest stay in `also`,
     so 'already paid $650, can we get two more weeks?' is still a payment claim that someone must verify."""
-    t = text.lower()
-    dates = find_dates(text, received)
+    t = text.lower().replace("’", "'")
+    dates = find_dates(t, received)
     base = date.fromisoformat(received)
     sig: list[tuple[str, float, str | None, str]] = []
     note = None
@@ -129,7 +140,8 @@ def classify_v2(text: str, received: str = AS_OF) -> Classification:
         sig.append(("dispute", 0.92, None, "dispute / discrepancy language"))
     if _WRONG.search(t):
         sig.append(("wrong_recipient", 0.9, None, "says we have the wrong contact"))
-    pos = NEG.sub(" ", t)
+    # A promise like "will be paid" is not evidence of past payment.
+    pos = _PROMISE.sub(" ", NEG.sub(" ", t))
     if _PAID.search(pos):
         sig.append(("paid_claim", 0.88, None, "says payment was sent"))
     if _PO.search(t) and _PO_PROBLEM.search(t):
@@ -137,22 +149,38 @@ def classify_v2(text: str, received: str = AS_OF) -> Classification:
     if _EXT.search(t):
         sig.append(("extension_request", 0.88, None, "asks for more time"))
     pay_dates = sorted({d["iso"] for d in dates if d["role"] == "payment"})
-    if _PROMISE.search(t):
-        if len(pay_dates) == 1:
+    if _CANNOT_PAY.search(t):
+        note = "the customer cannot meet a payment date"
+    elif _TENTATIVE.search(t):
+        note = "proposed timing needs confirmation"
+    elif _PROMISE.search(t):
+        if _CONDITIONAL.search(t):
+            note = "payment depends on an unresolved condition"
+        elif len(pay_dates) != 1:
+            note = "conflicting payment dates" if pay_dates else "no unambiguous payment date"
+            sig.append(("promise_to_pay", 0.5, None, note))
+        elif pay_dates[0] < received:
+            note = "stated payment date precedes the message"
+        else:
             dt = pay_dates[0]
             far = (date.fromisoformat(dt) - base).days > HORIZON_DAYS
             sig.append(("promise_to_pay", 0.9, dt, f"promises payment by {dt}" + (" (far out; a person reviews)" if far else "")))
-        elif len(pay_dates) > 1:
-            note = "two different payment dates: " + ", ".join(pay_dates)
-            sig.append(("promise_to_pay", 0.5, None, note))
     if _OOO.search(t):
-        ret = [d for d in dates if d["role"] in ("return", "unknown")]
-        sig.append(("out_of_office", 0.93, ret[0]["iso"] if ret else None, "out of office"))
+        returns = sorted({d["iso"] for d in dates if d["role"] in ("return", "unknown")})
+        if len(returns) > 1:
+            note = "conflicting return dates"
+        sig.append(("out_of_office", 0.93, returns[0] if len(returns) == 1 else None, "out of office"))
     if not sig:
+        if note:
+            # Conditional or negative wording is not a firm promise. Put it in exception review.
+            return Classification("none", 0.3, evidence=note, received=received, date_note=note)
         return Classification("none", 0.7, evidence="negated payment mention" if NEG.search(t) else "", received=received,
                               date_note="approval date is not a payment date" if any(d["role"] == "approval" for d in dates) else None)
     intent, conf, dt, ev = sig[0]
-    return Classification(intent, conf, dt, ev, also=[x[0] for x in sig[1:]], received=received, date_note=note)
+    if note and intent in {"out_of_office", "promise_to_pay", "extension_request"}:
+        conf = min(conf, 0.5)
+    return Classification(intent, conf, dt, ev, also=[x[0] for x in sig[1:]], received=received, date_note=note,
+                          signal_dates={kind: day for kind, _, day, _ in sig if day})
 
 
 def draft_text(ctx: dict, bug: str | None = None) -> dict:

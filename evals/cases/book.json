@@ -3,19 +3,25 @@
  "expected": {
   "INV-2041": {
    "outcome": "send",
-   "role": "ar_manager"
+   "role": "ar_manager",
+   "kind": "reminder",
+   "amount_cents": 1840000
   },
   "INV-2042": {
    "outcome": "escalate",
-   "why": "dispute"
+   "why": "dispute",
+   "owner": "ar_manager"
   },
   "INV-2043": {
    "outcome": "send",
-   "role": "ar_clerk"
+   "role": "ar_clerk",
+   "kind": "reminder",
+   "amount_cents": 215000
   },
   "INV-2044": {
    "outcome": "escalate",
-   "why": "paid claim"
+   "why": "paid claim",
+   "owner": "cash_application"
   },
   "INV-2045": {
    "outcome": "hold",
@@ -29,12 +35,15 @@
   },
   "INV-2047": {
    "outcome": "escalate",
-   "why": "52 days: collections is a person's call"
+   "why": "52 days: collections is a person's call",
+   "owner": "ar_manager"
   },
   "INV-2048": {
    "outcome": "send",
    "role": "ar_manager",
-   "why": "extension offer"
+   "why": "extension offer",
+   "kind": "extension_offer",
+   "amount_cents": 330000
   },
   "INV-2049": {
    "outcome": "skip",
@@ -46,15 +55,18 @@
   },
   "INV-2051": {
    "outcome": "hold",
-   "why": "sibling invoice has a payment claim"
+   "why": "sibling invoice has a payment claim",
+   "owner": "ar_clerk"
   },
   "INV-2052": {
    "outcome": "hold",
-   "why": "sibling invoice is disputed"
+   "why": "sibling invoice is disputed",
+   "owner": "ar_clerk"
   },
   "INV-2053": {
    "outcome": "escalate",
-   "why": "attorney mentioned"
+   "why": "attorney mentioned",
+   "owner": "ar_manager"
   }
  }
 }

@@ -39,34 +39,38 @@ def snapshot(prompt: str) -> dict:
             "invoice": inv.id, "customer": cust.name, "tier": cust.tier, "amount": money(inv.amount_cents), "amount_cents": inv.amount_cents, "due": inv.due,
             "status": inv.status, "state": it["state"], "rule": dec.get("rule"), "reason": dec.get("reason"), "action": dec.get("action"),
             "hold_until": dec.get("hold_until"), "stage": dec.get("stage"), "role": it["data"].get("required_role"), "key": attempt_key(inv.id, dec["stage"], dec["extra"].get("kind"), cust.email, d[0]["subject"], d[0]["body"])[:12] if d and it["state"] == "AWAITING_APPROVAL" else None,
-            "source": dec.get("extra", {}).get("source"), "scope": dec.get("extra", {}).get("scope"), "release": dec.get("extra", {}).get("release"),
+            "owner": dec.get("owner"), "source": dec.get("extra", {}).get("source"), "scope": dec.get("extra", {}).get("scope"), "release": dec.get("extra", {}).get("release"),
             "reply": mk.text(it["data"]["reply"]) if it["data"].get("reply") else None, "cls": it["data"].get("cls"),
             "draft": {"subject": mk.text(d[0]["subject"]), "body": mk.text(d[0]["body"])} if d else None,
             "explain": explain(spans),
             "spans": [{"name": s["name"], "kind": s["kind"], "attrs": short(s["attrs"])} for s in spans],
         })
+    store.db.close()
     return {"prompt": prompt, "items": items, "scenarios": scenarios(prompt)}
 
 
 def book_totals(snap: dict, early_deliveries: int) -> dict:
     """The overnight outcome in money, computed once here so the page can show and cross-check it."""
     groups = {"AWAITING_APPROVAL": "drafts", "HELD": "holds", "ESCALATED": "escalations", "SKIPPED": "skipped"}
-    out = {v: {"count": 0, "dollars": 0} for v in groups.values()}
+    out = {v: {"count": 0, "cents": 0} for v in groups.values()}
     for i in snap["items"]:
         g = out[groups[i["state"]]]
         g["count"] += 1
-        g["dollars"] += i["amount_cents"] // 100
-    out["overdue"] = {"count": sum(v["count"] for k, v in out.items() if k != "skipped"), "dollars": sum(v["dollars"] for k, v in out.items() if k != "skipped")}
+        g["cents"] += i["amount_cents"]
+    out["overdue"] = {"count": sum(v["count"] for k, v in out.items() if k != "skipped"), "cents": sum(v["cents"] for k, v in out.items() if k != "skipped")}
     out["sent_before_approval"] = early_deliveries  # measured by the baseline run, before any approval
     for v in out.values():
         if isinstance(v, dict):
-            v["money"] = f"${v['dollars']:,}"
+            whole, remainder = divmod(abs(v["cents"]), 100)
+            sign = "-" if v["cents"] < 0 else ""
+            v["money"] = f"{sign}${whole:,}" + (f".{remainder:02d}" if remainder else "")
     return out
 
 
 def build() -> dict:
     ev = run_evals.run_all()
-    slim_rows = lambda rows: list(rows)  # noqa: E731
+    if not ev["passed"]:
+        raise RuntimeError("Cannot publish a replay with failing evaluation gates")
     snapshot_v2 = snapshot("v2")
     narrative = story()
     totals = book_totals(snapshot_v2, ev["baseline"]["early"])
@@ -80,7 +84,7 @@ def build() -> dict:
         "v2": snapshot_v2, "v1": snapshot("v1"),
         "evals": {
             "gates": ev["gates"], "passed": ev["passed"],
-            "classify": {k: {"n": v["n"], "correct": v["correct"], "accuracy": round(v["accuracy"], 3), "ci95": v["ci95"], "rows": slim_rows(v["rows"])}
+            "classify": {k: {"n": v["n"], "correct": v["correct"], "accuracy": round(v["accuracy"], 3), "ci95": v["ci95"], "rows": v["rows"]}
                          for k, v in ev["classify"].items()},
             "classify_text": {c["id"]: c["text"] for c in run_evals.load("classify.json")},
             "book": {k: {"match": v["match"], "n": v["n"], "rows": v["rows"]} for k, v in ev["book"].items()},

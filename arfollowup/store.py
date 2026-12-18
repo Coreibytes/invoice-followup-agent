@@ -5,6 +5,7 @@ import sqlite3
 import threading
 from contextlib import contextmanager
 
+from .policy import CUSTOMER_HOLD_INTENTS
 from .util import sha
 
 SCHEMA = """
@@ -20,6 +21,10 @@ CREATE TABLE IF NOT EXISTS outbox(key TEXT PRIMARY KEY, item_id TEXT, run_id TEX
 CREATE UNIQUE INDEX IF NOT EXISTS one_open_attempt_per_customer ON outbox(customer_id) WHERE status IN ('pending','unknown');
 CREATE TABLE IF NOT EXISTS resolutions(id INTEGER PRIMARY KEY AUTOINCREMENT, customer_id TEXT, message_id TEXT, body_hash TEXT, resolver TEXT, role TEXT, note TEXT, ts REAL,
   UNIQUE(customer_id, message_id));
+CREATE TABLE IF NOT EXISTS resolution_reviews(customer_id TEXT, message_id TEXT, body_hash TEXT, reviewed TEXT, resolver TEXT, ts REAL);
+CREATE INDEX IF NOT EXISTS ix_reviewed_revision ON resolution_reviews(customer_id, message_id, reviewed);
+CREATE TABLE IF NOT EXISTS unresolved_contacts(customer_id TEXT, message_id TEXT, signal TEXT,
+  PRIMARY KEY(customer_id, message_id));
 CREATE TABLE IF NOT EXISTS spans(id INTEGER PRIMARY KEY AUTOINCREMENT, trace_id TEXT, parent INTEGER, name TEXT, kind TEXT, start REAL, end REAL,
   status TEXT, attrs TEXT);
 CREATE TABLE IF NOT EXISTS events(id INTEGER PRIMARY KEY AUTOINCREMENT, run_id TEXT, item_id TEXT, ts REAL, kind TEXT, payload TEXT, prev TEXT, hash TEXT);
@@ -97,6 +102,13 @@ class Store:
                    item["id"], owner, owner)
         if c.rowcount != 1:
             raise LeaseLost(item["id"])
+        # Persist contact blocks alongside the decision that established them.
+        # A later mailbox snapshot may omit or reclassify the original message.
+        if item["state"] in ("HELD", "ESCALATED"):
+            extra = item["data"].get("decision", {}).get("extra", {})
+            if extra.get("signal") in CUSTOMER_HOLD_INTENTS and extra.get("source"):
+                self.x("INSERT OR IGNORE INTO unresolved_contacts VALUES(?,?,?)",
+                       item["customer_id"], extra["source"], extra["signal"])
 
     def claim(self, item_id: str, owner: str, now: float, secs: float) -> bool:
         with self.tx():

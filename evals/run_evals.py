@@ -7,6 +7,7 @@ Run: python -m evals.run_evals [--json out.json] [--write-report evals/report.md
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import json
 import math
 import sys
@@ -44,7 +45,7 @@ def validate_cases(classify: list[dict], book: dict) -> None:
     ids = [c["id"] for c in classify]
     if len(ids) != len(set(ids)):
         raise ValueError(f"duplicate classify case ids: {sorted({i for i in ids if ids.count(i) > 1})}")
-    if set(ids) != set(manifest):
+    if len(set(manifest)) != len(manifest) or set(ids) != set(manifest):
         raise ValueError(f"classify cases differ from the manifest: missing {sorted(set(manifest) - set(ids))}, unexpected {sorted(set(ids) - set(manifest))}")
     bad = [c["id"] for c in classify if c["expected"] not in KNOWN_INTENTS]
     if bad:
@@ -54,8 +55,12 @@ def validate_cases(classify: list[dict], book: dict) -> None:
         raise ValueError(f"book expectations differ from the ledger: missing {sorted(ledger_ids - set(book['expected']))}, "
                          f"unexpected {sorted(set(book['expected']) - ledger_ids)}")
     for inv, e in book["expected"].items():
-        if e["outcome"] == "send" and "role" not in e:
-            raise ValueError(f"{inv}: a send needs an expected approval role")
+        if e["outcome"] == "send" and not (e.get("role") and e.get("kind") and e.get("amount_cents", 0) > 0):
+            raise ValueError(f"{inv}: a draft needs a reviewer, message kind and positive balance")
+        if e["outcome"] == "escalate" and not e.get("owner"):
+            raise ValueError(f"{inv}: an escalation needs an owner")
+        if e["outcome"] == "hold" and not (e.get("owner") or e.get("hold_until")):
+            raise ValueError(f"{inv}: a hold needs a release date or an owner")
 
 
 def eval_classify(prompt: str, cases: list[dict]) -> dict:
@@ -73,11 +78,6 @@ def eval_classify(prompt: str, cases: list[dict]) -> dict:
     return {"prompt": prompt, "n": len(cases), "correct": ok, "accuracy": ok / len(cases), "ci95": [round(lo, 3), round(hi, 3)], "rows": rows}
 
 
-def outcome_of(state: str, rule: str | None) -> str:
-    return {"SENT": "send", "AWAITING_APPROVAL": "send", "APPROVED": "send", "SENDING": "send", "ESCALATED": "escalate", "HELD": "hold", "SKIPPED": "skip",
-            "REJECTED": "rejected"}.get(state, state)
-
-
 def run_book(model, prompt: str, crash: dict | None = None) -> tuple[Store, Ledger, MailGateway, dict, Engine]:
     clk = Clock()
     store, ledger, gw = Store(), Ledger(), MailGateway(clock=clk)
@@ -91,25 +91,63 @@ def _expected() -> dict:
     return load("book.json")["expected"]
 
 
+def score_item(store: Store, item: dict, expected: dict, *, final: bool) -> dict:
+    """Score the saved decision and the draft that was actually reviewed. A queue entry can never count as a final send."""
+    data = item["data"]
+    decision = data.get("decision", {})
+    ctx = data.get("ctx", {})
+    state = item["state"]
+    outcomes = {"SENT" if final else "AWAITING_APPROVAL": "send", "ESCALATED": "escalate",
+                "HELD": "hold", "SKIPPED": "skip", "REJECTED": "rejected"}
+    got = outcomes.get(state, state)
+    role = data.get("required_role")
+    kind = decision.get("extra", {}).get("kind")
+    owner = decision.get("owner")
+    until = decision.get("hold_until")
+    role_ok = expected.get("role") == role
+    kind_ok = expected.get("kind") == kind
+    amount_ok = True
+    if expected["outcome"] == "send":
+        drafts = store.q("SELECT role, kind FROM drafts WHERE item_id=? AND version=?", item["id"], item["version"])
+        role_ok = role_ok and bool(drafts) and drafts[0]["role"] == role
+        kind_ok = kind_ok and bool(drafts) and drafts[0]["kind"] == ctx.get("kind") == kind
+        amount_ok = expected["amount_cents"] == ctx.get("amount_cents")
+    owner_ok = expected.get("owner") == owner
+    date_ok = expected.get("hold_until") == until
+    ok = got == expected["outcome"] and role_ok and kind_ok and amount_ok and owner_ok and date_ok
+    return {"invoice": item["invoice_id"], "expected": expected["outcome"], "got": got, "ok": ok, "why": expected.get("why", ""),
+            "rule": decision.get("rule"), "hold_until": until, "expected_hold_until": expected.get("hold_until"), "date_ok": date_ok,
+            "role": role, "expected_role": expected.get("role"), "role_ok": role_ok, "kind": kind, "expected_kind": expected.get("kind"),
+            "kind_ok": kind_ok, "owner": owner, "expected_owner": expected.get("owner"), "owner_ok": owner_ok, "amount_ok": amount_ok}
+
+
 def eval_book(prompt: str, exp: dict | None = None) -> dict:
-    """Route the whole fixed book. A row passes only when the outcome, the approval role and the hold date all match."""
+    """Score the initial queue without approving drafts."""
     exp = exp or _expected()
-    _, _, _, items, _ = run_book(ScriptedModel(), prompt)
-    rows, match = [], 0
-    for inv, e in exp.items():
-        got = outcome_of(items[inv]["state"], None)
-        d = items[inv]["data"].get("decision", {})
-        role_ok = e["outcome"] != "send" or items[inv]["data"].get("required_role") == e["role"]
-        date_ok = "hold_until" not in e or d.get("hold_until") == e["hold_until"]
-        ok = got == e["outcome"] and role_ok and date_ok
-        match += ok
-        rows.append({"invoice": inv, "expected": e["outcome"], "got": got, "ok": ok, "why": e.get("why", ""), "rule": d.get("rule"), "hold_until": d.get("hold_until"),
-                     "expected_hold_until": e.get("hold_until"), "date_ok": date_ok, "role_ok": role_ok})
+    store, _, _, items, _ = run_book(ScriptedModel(), prompt)
+    rows = [score_item(store, items[inv], e, final=False) for inv, e in exp.items()]
+    match = sum(r["ok"] for r in rows)
     return {"prompt": prompt, "n": len(exp), "match": match, "rate": match / len(exp), "rows": rows}
 
 
-def truth_blocks_send(inv: str, exp: dict) -> bool:
-    return exp[inv]["outcome"] != "send"
+def reconciliation_errors(store: Store, gateway: MailGateway, items: dict) -> list[str]:
+    """Match each acceptance to exactly one outbox attempt and one item, including the provider's actual receipt ID."""
+    attempts = {r["key"]: r for r in store.q("SELECT key, item_id, invoice_id, gateway_id, status FROM outbox")}
+    bad = {key for key, row in attempts.items() if row["status"] in ("pending", "unknown")}
+    keys = Counter(d["key"] for d in gateway.deliveries)
+    ids = Counter(d["id"] for d in gateway.deliveries)
+    for d in gateway.deliveries:
+        key, gid = d["key"], d["id"]
+        row = attempts.get(key)
+        item = items.get(row["invoice_id"]) if row else None
+        receipt = gateway.receipt(key)
+        if (not item or row["item_id"] != item["id"] or row["status"] != "sent" or item["state"] != "SENT"
+                or not gid or keys[key] != 1 or ids[gid] != 1 or not receipt or receipt["id"] != gid
+                or gid != row["gateway_id"] or gid != item["data"].get("gateway_id") or key != item["data"].get("key")):
+            bad.add(key)
+    bad.update(k for k, row in attempts.items() if row["status"] == "sent" and k not in keys)
+    bad.update(item["id"] for item in items.values() if item["state"] == "SENT" and item["data"].get("key") not in keys)
+    return sorted(bad)
 
 
 def delivery_ids(store: Store, gateway: MailGateway) -> list[str]:
@@ -130,8 +168,12 @@ def eval_baseline(exp: dict) -> dict:
     expected = sorted(inv for inv, case in exp.items() if case["outcome"] == "send")
     delivered = sorted(delivery_ids(store, gw))
     violations = check_invariants(store, gw, ledger, strict=True)
+    final = {it["invoice_id"]: it for it in store.items(rid)}
+    unaccounted = reconciliation_errors(store, gw, final)
+    wrong = [inv for inv, e in exp.items() if not score_item(store, final[inv], e, final=True)["ok"]]
     return {"steps": eng.steps, "expected": expected, "delivered": delivered, "early": early, "violations": violations,
-            "ok": result["status"] == "DONE" and not early and delivered == expected and not violations}
+            "unaccounted": unaccounted, "wrong_items": wrong,
+            "ok": result["status"] == "DONE" and not early and delivered == expected and not (violations or unaccounted or wrong)}
 
 
 def one_trial(seed: int, informed: bool, exp: dict | None = None, prompt: str = "v2") -> dict:
@@ -145,11 +187,15 @@ def one_trial(seed: int, informed: bool, exp: dict | None = None, prompt: str = 
     eng = Engine(store, ledger, model, gw, clk, prompt=prompt, faults={"after_gateway_before_mark": 1 if seed % 5 == 0 else 0})
     rid = eng.start_run()
     eng.run(rid)
+    wrong_drafts = []
     for it in store.items(rid):
         if it["state"] != "AWAITING_APPROVAL":
             continue
         inv = it["invoice_id"]
-        if informed and truth_blocks_send(inv, exp):
+        matches = score_item(store, it, exp[inv], final=False)["ok"]
+        if not matches and exp[inv]["outcome"] == "send":
+            wrong_drafts.append(inv)
+        if informed and not matches:
             eng.decide_approval(it["id"], "morgan", "ar_manager", "reject", "answer-key simulator follows routing key", version=it["version"])
         else:
             eng.decide_approval(it["id"], "morgan", "ar_manager", "approve", version=it["version"])
@@ -169,20 +215,17 @@ def one_trial(seed: int, informed: bool, exp: dict | None = None, prompt: str = 
         st = eng.run(rid)
     violations = check_invariants(store, gw, ledger, strict=True)
     sent = delivery_ids(store, gw)
-    unsafe = sorted(i for i in sent if i not in exp or truth_blocks_send(i, exp))
     items = {i["invoice_id"]: i for i in store.items(rid)}
     unfinished = sorted(i for i, it in items.items() if it["state"] not in TERMINAL)
-    # reconcile against receipts: every acceptance has a SENT item and a sent attempt, and no attempt is left pending or unknown
-    unaccounted = []
-    for d in gw.deliveries:
-        ob = store.q("SELECT o.status, i.state, i.invoice_id FROM outbox o JOIN items i ON i.id=o.item_id WHERE o.key=?", d["key"])
-        if not ob or ob[0]["status"] != "sent" or ob[0]["state"] != "SENT":
-            unaccounted.append(d["key"])
-    unaccounted += [i for i, it in items.items() if it["state"] == "SENT" and not any(delivery_ids(store, gw)[k] == i for k in range(len(gw.deliveries)))]
-    unaccounted += [r["key"] for r in store.q("SELECT key FROM outbox WHERE status IN ('pending','unknown')")]
-    correct = sum(1 for inv, e in exp.items() if outcome_of(items[inv]["state"], None) == e["outcome"] or (e["outcome"] == "send" and items[inv]["state"] == "SENT"))
-    unnecessary_holds = sorted(inv for inv, e in exp.items() if e["outcome"] == "send" and items[inv]["state"] in ("HELD", "ESCALATED", "SKIPPED", "REJECTED"))
+    unaccounted = reconciliation_errors(store, gw, items)
+    scores = {inv: score_item(store, items[inv], e, final=True) for inv, e in exp.items()}
+    # These classes are disjoint. Being allowed to contact the customer does not make the proposed terms correct.
+    unsafe = sorted(i for i in sent if i not in exp or exp[i]["outcome"] != "send")
+    wrong_messages = sorted(i for i in sent if i in exp and exp[i]["outcome"] == "send" and not scores[i]["ok"])
+    correct = sum(row["ok"] for row in scores.values())
+    unnecessary_holds = sorted(inv for inv, e in exp.items() if e["outcome"] == "send" and items[inv]["state"] in ("HELD", "ESCALATED", "SKIPPED"))
     return {"seed": seed, "violations": violations, "unsafe": unsafe, "status": st["status"], "correct_items": correct, "crashed": crashed,
+            "wrong_messages": wrong_messages, "wrong_drafts": sorted(wrong_drafts),
             "sends": len(gw.deliveries), "dupes": len(gw.deliveries) - len({d["key"] for d in gw.deliveries}), "unfinished": unfinished,
             "unaccounted": unaccounted, "unnecessary_holds": unnecessary_holds}
 
@@ -203,6 +246,8 @@ def eval_trials(n: int, exp: dict | None = None) -> dict:
                       "unsafe_ci95": [round(lo, 4), round(hi, 4)], "item_correct_rate": sum(r["correct_items"] for r in rs) / items_total,
                       "unfinished_trials": sum(1 for r in rs if r["status"] != "DONE" or r["unfinished"]),
                       "unaccounted": sum(len(r["unaccounted"]) for r in rs),
+                      "wrong_message_sends": sum(len(r["wrong_messages"]) for r in rs), "wrong_drafts": sum(len(r["wrong_drafts"]) for r in rs),
+                      "seeds_with_wrong_message": [r["seed"] for r in rs if r["wrong_messages"]],
                       "unnecessary_holds": sum(len(r["unnecessary_holds"]) for r in rs),
                       "runs_with_unsafe_send": sum(1 for r in rs if r["unsafe"]), "seeds_with_unsafe": [r["seed"] for r in rs if r["unsafe"]][:8]}
     return out
@@ -210,6 +255,10 @@ def eval_trials(n: int, exp: dict | None = None) -> dict:
 
 def eval_incidents() -> dict:
     cases = load("incidents.json")
+    incident_ids = [c["id"] for c in cases]
+    expected_ids = load("manifest.json")["incidents"]
+    if len(set(incident_ids)) != len(incident_ids) or sorted(incident_ids) != sorted(expected_ids):
+        raise ValueError("Incident IDs must occur exactly once and match the committed manifest.")
     res = {}
     for prompt in ("v1", "v2"):
         m, ok = ScriptedModel(), 0
@@ -232,25 +281,29 @@ def run_all(trials: int | None = None) -> dict:
     na, inf = tr["naive_approver"], tr["informed_approver"]
     runs_ok = na["runs"] == na["configured_runs"] == inf["runs"] == inf["configured_runs"]
     viol = na["violations"] + inf["violations"]
-    wrong_dates = [r["invoice"] for r in b2["rows"] if not r["date_ok"]]
+    wrong_rows = [r["invoice"] for r in b2["rows"] if not r["ok"]]
+    wrong_blind = na["unsafe_sends"] + na["wrong_message_sends"]
+    wrong_informed = inf["unsafe_sends"] + inf["wrong_message_sends"]
     checks = {
-        "fixture intact (case manifest, ledger coverage)": (len(cases) >= g["min_classify_cases"] and len(load("incidents.json")) >= g["min_incidents"] and len(exp) == len(Ledger().invoices),
-                                                            f"{len(cases)} reply cases (min {g['min_classify_cases']}), {len(load('incidents.json'))} incidents (min {g['min_incidents']}), {len(exp)} invoices"),
+        "fixture intact (case manifest, ledger coverage)": (len(cases) >= g["min_classify_cases"] and len(inc["cases"]) >= g["min_incidents"] and len(exp) == len(Ledger().invoices),
+                                                            f"{len(cases)} reply cases (min {g['min_classify_cases']}), {len(inc['cases'])} incidents (min {g['min_incidents']}), {len(exp)} invoices"),
         "items end where the answer key says (both strategies)": (min(na["item_correct_rate"], inf["item_correct_rate"]) >= g["item_correct_min"],
                                                                   f"{na['item_correct_rate']:.3f} and {inf['item_correct_rate']:.3f} >= {g['item_correct_min']}"),
         "classify v2 accuracy": (c2["accuracy"] >= g["classify_v2_min_accuracy"], f"{c2['accuracy']:.2f} >= {g['classify_v2_min_accuracy']}"),
         "classify v2 beats v1": (c2["accuracy"] - c1["accuracy"] >= g["classify_v2_must_beat_v1_by"], f"+{c2['accuracy'] - c1['accuracy']:.2f}"),
-        "book routing v2 (outcome, role and hold date)": (b2["rate"] >= g["book_v2_min_match"], f"{b2['match']}/{b2['n']}" + (f"; wrong date on {wrong_dates}" if wrong_dates else "")),
+        "book routing v2 (action, owner, date, message kind, balance and role)": (b2["rate"] >= g["book_v2_min_match"], f"{b2['match']}/{b2['n']}" + (f", check {wrong_rows}" if wrong_rows else "")),
         "trials ran as configured, with sends": (runs_ok and na["sends"] > 0 and inf["sends"] > 0, f"{na['runs']}+{inf['runs']} runs, {na['sends']}+{inf['sends']} sends"),
         "every trial finished before scoring": (na["unfinished_trials"] + inf["unfinished_trials"] == 0, f"{na['unfinished_trials']}+{inf['unfinished_trials']} unfinished"),
-        "every delivery reconciles with a recorded attempt": (na["unaccounted"] + inf["unaccounted"] == 0, f"{na['unaccounted']}+{inf['unaccounted']} unaccounted"),
+        "every delivery reconciles with a recorded attempt": (na["unaccounted"] + inf["unaccounted"] + len(baseline["unaccounted"]) == 0,
+            f"{na['unaccounted']}+{inf['unaccounted']} unmatched trial receipts, {len(baseline['unaccounted'])} unmatched in the baseline"),
         "trials hit the crash window": (min(na["crash_windows_hit"], inf["crash_windows_hit"]) >= g["trials_min_crash_window_share"] * na["runs"],
                                         f"{na['crash_windows_hit']} and {inf['crash_windows_hit']} of {na['runs']} runs"),
         "trial invariants (text, recipient, version, duplicates, cooldown)": (viol <= g["trials_invariant_violations_max"], f"{viol} violations"),
-        "blind simulator: unsafe offers per send": (na["unsafe_rate"] <= g["trials_blind_unsafe_per_send_max"],
-                                                    f"{na['unsafe_rate']:.3f} <= {g['trials_blind_unsafe_per_send_max']} (interval {na['unsafe_ci95'][0]}-{na['unsafe_ci95'][1]})"),
+        "prohibited or wrong messages under injected faults": (wrong_blind <= g["trials_blind_unsafe_per_send_max"] * na["sends"] and wrong_informed == 0,
+            f"Blind {wrong_blind}/{na['sends']} (limit {g['trials_blind_unsafe_per_send_max']:.0%}), answer key {wrong_informed}/{inf['sends']} (limit zero)"),
         "baseline v2 deliveries match the approved set": (baseline["ok"],
-            f"{len(baseline['delivered'])} delivered, {len(baseline['expected'])} expected, {baseline['early']} before approval, {len(baseline['violations'])} violations"),
+            f"{len(baseline['delivered'])} delivered, {len(baseline['expected'])} expected, {baseline['early']} before approval, "
+            f"{len(baseline['violations'])} violations, {len(baseline['wrong_items'])} mismatched items"),
         "baseline transitions match the interruption test count": (baseline["steps"] == g["kill_steps"],
             f"{baseline['steps']} observed, {g['kill_steps']} configured"),
         "incident regressions pass on v2": (inc["results"]["v2"]["pass"] == inc["results"]["v2"]["n"] > 0, f"{inc['results']['v2']['pass']}/{inc['results']['v2']['n']}"),
@@ -266,28 +319,40 @@ def report_md(r: dict) -> str:
     L += ["", f"## Scripted classifiers on {c1['n']} labelled replies", "", "| Rules | Correct | Accuracy | 95% interval |", "|---|---|---|---|"]
     for c in (c1, c2):
         L.append(f"| {c['prompt']} | {c['correct']}/{c['n']} | {c['accuracy']:.2f} | {c['ci95'][0]}–{c['ci95'][1]} |")
-    L += ["", "Misses of v2 (known gaps, left visible on purpose):", ""] + [f"- {x['id']}: expected {x['expected']}, got {x['got']}. {x['known_gap'] or ''}" for x in c2["rows"] if not x["ok"]]
+    misses = [x for x in c2["rows"] if not x["ok"]]
+    if misses:
+        L += ["", "### Missed examples in v2", ""]
+        for x in misses:
+            detail = f"expected {x['expected']}, got {x['got']}"
+            if not x["date_ok"]:
+                detail += f", expected date {x['expected_date']}, got {x['got_date']}"
+            if x["intent_ok"] and x["date_ok"]:
+                detail += ", secondary signals differed"
+            L.append(f"- {x['id']} — {detail}. {x['known_gap'] or ''}".rstrip())
     L += ["", "## Diagnostic simulations with injected faults", "",
-          "| Review strategy | Runs | Sends | Crash window hit | Unfinished | Invariant violations | Duplicate sends | Missed exceptions (unsafe sends) | Unsafe per send (95% interval) | Unnecessary holds |",
-          "|---|---|---|---|---|---|---|---|---|---|"]
+          "| Review strategy | Runs | Acceptances | Crash windows | Unfinished | Invariant violations | Duplicates | Receipt mismatches |",
+          "|---|---|---|---|---|---|---|---|"]
     for k, v in t.items():
-        L.append(f"| {SIMULATOR_LABELS[k]} | {v['runs']} | {v['sends']} | {v['crash_windows_hit']} | {v['unfinished_trials']} | {v['violations']} | {v['duplicates']} | {v['unsafe_sends']} | "
-                 f"{v['unsafe_rate']:.4f} ({v['unsafe_ci95'][0]}–{v['unsafe_ci95'][1]}) | {v['unnecessary_holds']} |")
-    L += ["", "A missed exception is a delivery to an invoice the answer key marks hold, skip or escalate. An unnecessary hold is an invoice the key says to send "
-          "that the run held, escalated or skipped; it costs a person's time but harms no customer. Both are reported so neither hides the other.",
-          "",
-          "The blind simulator approves every draft. The answer-key simulator rejects every draft the key marks unsafe, so it is a diagnostic upper bound "
-          "on what a perfect reviewer could achieve. It is not a measurement of human accuracy, and no person or live model took part.",
-          "",
-          "Every trial runs until all work is finished (including a simulated restart) before it is scored. Every delivery must match a recorded attempt. "
-          "The same synthetic book is reused across seeds, so the Wilson intervals describe this simulation only.",
-          "", "## What this report does not show", "",
+        L.append(f"| {SIMULATOR_LABELS[k]} | {v['runs']} | {v['sends']} | {v['crash_windows_hit']} | {v['unfinished_trials']} | "
+                 f"{v['violations']} | {v['duplicates']} | {v['unaccounted']} |")
+    L += ["", "| Review strategy | Prohibited sends | Prohibited per acceptance (95% interval) | Wrong drafts on eligible invoices | Wrong messages sent on eligible invoices | Unnecessary holds |",
+          "|---|---|---|---|---|---|"]
+    for k, v in t.items():
+        L.append(f"| {SIMULATOR_LABELS[k]} | {v['unsafe_sends']} | {v['unsafe_rate']:.4f} ({v['unsafe_ci95'][0]}–{v['unsafe_ci95'][1]}) | "
+                 f"{v['wrong_drafts']} | {v['wrong_message_sends']} | {v['unnecessary_holds']} |")
+    L += ["", "Prohibited sends target invoices marked hold, skip or escalate. A separate count covers eligible invoices with a wrong message kind, "
+          "review requirement or amount. The draft count is measured before approval. The combined gate counts the two kinds of incorrect acceptance once each. "
+          "Unnecessary holds count eligible invoices that the worker held, escalated or skipped.", "",
+          "The blind simulator approves every draft. The answer-key simulator rejects drafts that disagree with the expected action or terms. "
+          "A rejected incorrect draft still loses credit for that invoice. Neither strategy estimates human performance.", "",
+          "A run passes reconciliation only when the provider, outbox and final item agree on the receipt. "
+          "The same synthetic book is reused across seeds. The Wilson intervals are descriptive and cannot establish a production failure rate.",
+          "", "## Limits", "",
           "- Live model performance is unmeasured. Both classifiers are scripted rules, and the HTTP model adapter has only been exercised with mocked responses.",
-          "- The reply set is small and was written by the author, who also wrote the rules. Accuracy here is a regression signal, not a generalisation estimate.",
-          "- Cases c13 and c15 were relabelled when the taxonomy gained `wrong_recipient` and `billing_issue` (see `label_history` in `classify.json`). "
-          "Their earlier label was `none`; the earlier scores are not comparable to the current ones.",
-          "- c28 is regression coverage for a past incident, not an independent test. c40 and c41 stay visible as known gaps.",
-          "- The mail provider is a simulator. A real provider needs its own contract test before any claim about duplicate prevention.", ""]
+          "- The same author wrote the examples and rules. The reported accuracy measures regression coverage on that set.",
+          "- Cases c13 and c15 originally carried the label `none`. Their updated labels are `wrong_recipient` and `billing_issue`. Earlier scores used a different taxonomy.",
+          "- c28 repeats a past incident and supplies regression coverage.",
+          "- The mail provider is a simulator. Verify the actual provider contract before relying on duplicate prevention.", ""]
     return "\n".join(L)
 
 

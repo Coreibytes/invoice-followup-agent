@@ -9,7 +9,7 @@
    "message": "M-901",
    "prompt": "v1",
    "model": "scripted",
-   "policy_version": "2026-12-18.1"
+   "policy_version": "2026-12-18.2"
   },
   "human_correction": {
    "from": "none",
@@ -27,7 +27,7 @@
    "message": "M-903",
    "prompt": "v1",
    "model": "scripted",
-   "policy_version": "2026-12-18.1"
+   "policy_version": "2026-12-18.2"
   },
   "human_correction": {
    "from": "none",

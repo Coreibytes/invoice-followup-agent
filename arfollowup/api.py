@@ -73,24 +73,32 @@ def make_server(engine: Engine, tokens: dict | None = None, host: str = "127.0.0
                             it = store.item(iid)
                             drafts = [dict(r) for r in store.q("SELECT * FROM drafts WHERE item_id=? ORDER BY version", iid)]
                             aps = [dict(r) for r in store.q("SELECT * FROM approvals WHERE item_id=? ORDER BY id", iid)]
-                            return self._send(200, self._view(who, {"item": it, "drafts": drafts, "approvals": aps}))
+                            result = {"item": it, "drafts": drafts, "approvals": aps}
+                            if "resolve" in perms:
+                                result["resolution_revision"] = it["data"].get("watermark")
+                            return self._send(200, self._view(who, result))
                         if method == "GET" and parts[2:] == ["trace"]:
                             return self._send(200, {"spans": engine.masker.obj(store.spans(iid))})
                         if method == "GET" and parts[2:] == ["explain"]:
                             return self._send(200, {"lines": explain(store.spans(iid))})
                         if method == "POST" and parts[2:] in (["approve"], ["reject"]):
-                            if not isinstance(body.get("version"), int):
+                            if type(body.get("version")) is not int:
                                 return self._send(422, {"error": "version is required: say which draft version you reviewed"})
                             r = engine.decide_approval(iid, who[0], who[1], parts[2], body.get("note", ""), body.get("version"))
                             return self._send(200, r)
                         if method == "POST" and parts[2:] == ["edit"]:
-                            if not isinstance(body.get("version"), int):
+                            if type(body.get("version")) is not int:
                                 return self._send(422, {"error": "version is required: say which draft version you edited"})
                             return self._send(200, engine.edit_draft(iid, who[0], who[1], body.get("subject", ""), body.get("body", ""), body["version"]))
                         if method == "POST" and parts[2:] == ["reconcile"]:
                             return self._send(200, engine.reconcile(iid, who[0], who[1], body.get("outcome", ""), body.get("note", "")))
                     if method == "POST" and len(parts) == 3 and parts[0] == "customers" and parts[2] == "resolve":
-                        return self._send(200, engine.resolve(parts[1], body.get("message", ""), who[0], who[1], body.get("note", "")))
+                        if "resolve" not in perms:
+                            raise PermissionDenied("only a manager can resolve a hold")
+                        if not isinstance(body.get("revision"), str) or not body["revision"]:
+                            raise ValueError("pass the resolution_revision from the reviewed item as revision")
+                        return self._send(200, engine.resolve(parts[1], body.get("message", ""), who[0], who[1],
+                                                              body.get("note", ""), revision=body["revision"]))
                 self._send(404, {"error": "not found"})
             except PermissionDenied as e:
                 self._send(403, {"error": str(e)})

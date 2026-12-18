@@ -1,38 +1,44 @@
 # Decision and delivery design
 
-## Three decisions, three owners
+## Who decides
 
 | Decision | Owner | Evidence |
 |---|---|---|
-| Interpret a customer reply and propose wording | Scripted classifier and drafter in the demo | Masked reply, label, rule version, proposed text |
-| Check balances, recipients, status, holds, timing and approval requirements | Python policy and send checks | Invoice record, related correspondence, decision code and draft version |
-| Resolve disputes, verify payment claims and decide whether to release a draft | AR reviewer | Queue, customer replies and approval record |
+| Interpret the reply and propose wording | Scripted classifier and drafter | Masked reply, message ID, detected signals and dates |
+| Determine eligibility, hold, owner, terms and required approval | Python policy | Ledger balance, account history, stage and business date |
+| Clear an exception or authorize a particular draft | Finance reviewer | Source message revision, note, draft version and reviewer role |
+| Confirm provider acceptance after an interruption | Worker or manager | Reserved attempt, original payload and matching provider receipt |
 
-The demo uses one synthetic account book. Its example policy pauses a second invoice when a dispute, legal issue or payment claim is open on the account. The finance team would set this scope before rollout.
+## A dispute can affect two invoices
 
-## What can change after approval
+The worker reads correspondence before routing invoices. A dispute, payment claim, legal issue, stop request or wrong-recipient notice can pause the rest of the account. A missing reply or a later acknowledgement cannot clear a recorded contact block. Payment promises and absences have separate dates. An uncertain commitment goes to a reviewer.
 
-1. The worker reads replies across the account before routing the invoices. It records the message snapshot and the relevant billing and recipient details.
-2. Approval applies to one draft version. Editing creates a new version. The editor cannot approve their own revision. Manager approval applies at $10,000 and above, from stage 3, for extensions and from stage 2 for enterprise accounts.
-3. Before queueing and before each new handoff, the worker checks the current record, role, policy and correspondence. An altered balance or recipient requires fresh review. A paid invoice stops. New correspondence on another invoice pauses the reminder for review.
-4. If a previous handoff already has a provider receipt, record it. A later payment cannot undo a delivery that already happened. If a real provider could not establish whether delivery occurred, the safe next step would be reconciliation before any retry.
+A manager retrieves `resolution_revision` from `GET /items/{id}` and submits it as `revision` with the message ID and a reason to `POST /customers/{id}/resolve`. A stale snapshot requires a fresh review. The database retains reviewed revisions and the audit log records the decision. Replaying the same request leaves subsequent approvals intact. After a resolution the worker reassesses the affected items before any new approval.
 
-## What the tests prove
+## Approval covers one version
 
-The engine commits an outbox record and the move to SENDING in one local transaction. The reminder key uses invoice, stage and kind. Worker leases expire, and writes use the lease owner. The sample path has 35 observed transitions. Each transition test checks that the configured interruption actually occurred and the recovered state matches the approved set.
+At $10,000 or more, from stage 3, for extensions and from stage 2 for enterprise accounts, a manager must approve. Policy supplies financial terms. The template permits a limited courtesy line or office-closure notice. An edit creates a new version and the editor cannot approve it.
 
-The fault-injection simulations reuse the same in-memory gateway when replacing the engine. A separate process test uses two persistent SQLite files and terminates a child after the simulated provider commits. A new worker looks up the original receipt. The provider is a simulator. A real provider would need stable keys, lookup and a documented retention window. Lookup alone does not prevent concurrent duplicates.
+Before handoff, the worker checks the current balance, recipient, correspondence, permissions and effective dates. A payment can cancel a reminder or require a new draft. An expired extension requires review. An earlier offer prevents the worker from repeatedly offering fresh terms without a recorded outcome.
 
-## Evaluation and review
+## When the worker cannot tell whether a message went out
 
-The 28 examples measure two scripted classifiers. The two incident cases come from traces of earlier mistakes. In one additional case a customer approved an invoice on December 21 and promised payment on December 23. The parser now uses the date near the payment language. The next review should prioritize missed payment claims on unseen messages.
+1. The worker stores the outbox row and the transition to `SENDING` in one SQLite transaction. A unique index permits one pending or uncertain attempt per customer. A lease limits which worker can update the item.
+2. The attempt key combines invoice, stage, message kind and a digest of recipient, subject and body. The worker persists the handoff marker before calling the provider. Only a definitive pre-acceptance failure allows an automatic retry after another eligibility check.
+3. If the provider times out or the worker dies, recovery looks up the original key. A matching receipt records acceptance and starts the cooldown at the provider's timestamp. A subsequent partial payment cannot release an uncertain attempt.
+4. Missing or conflicting evidence keeps the account reserved. A manager must document a manual decision. Confirming acceptance requires the same receipt checks as automatic recovery. Confirming nonacceptance requires evidence and a fresh approval. The demo trusts the manager's explanation when the provider has no visible receipt. A real integration should require an authoritative negative response.
 
-The deterministic release check compares approved deliveries with expected recipients and outcomes. Fault-injection runs separately compare blind approval with an ideal simulator that knows the labels. Intervals describe this synthetic distribution. The ideal result is an upper bound on the review strategy, never a measured reviewer success rate.
+An acceptance proves only that the simulated provider accepted the message. Customer delivery and read status remain unknown. The in-memory simulator supports fault injection. The subprocess test uses separate persistent SQLite files for the workflow and provider.
 
-## Before a customer pilot
+## What the page checks
 
-- Reconcile invoice balances, posted credits and pending payments against an authoritative ledger with version checks. Use a provider that can resolve ambiguous sends. Make sure ordinary AR actions outside the agent are visible to its cooldown rule.
-- Let finance clear resolved disputes with an owner, reason, timestamp and review date. A held item currently requires another run. The fixture uses a fixed business date and USD thresholds.
-- Keep the sample API local. Replace example tokens with managed identity, scope records and delivery keys by tenant and entity, and test revocation, retention and recovery before using real data.
-- Benchmark actual model versions on unseen, independently labeled replies. Track missed payment and dispute claims, repeated-run disagreement, response times and cost. The current confidence values are scripted. Text checks cover standard USD amounts, invoice identifiers, ISO dates and example links. They cannot verify every free-form claim.
-- Start in shadow mode with no sending. Have the team grade drafts without seeing the key, measure correction rates and block expansion on any stale balance, duplicate or unauthorized handoff.
+The static replay combines Python-recorded review and delivery events. It processes new disputes before handing off approved drafts. It keeps receipt numbers distinct within a run. The browser checks the build, policy, fixture, gate results and invoice balances in integer cents before exposing the controls. The [comparison suite](../tests/replay/batch_matrix.cjs) uses a fresh Python run for each supported batch scenario.
+
+The [generated report](../evals/report.md) is the source for current scores. It distinguishes authored examples, historical incidents and seeded fault runs. A run loses credit for the wrong outcome, role, message type, owner, date or amount. The reconciliation check compares provider acceptances with the outbox and final item. The same ledger is reused across seeds. The rates describe this simulation only.
+
+## Boundaries for a real deployment
+
+- Integrate versioned ledger balances, pending credits, payments and other outbound activity. Define the scope of account holds and how finance clears them.
+- Verify provider retention, key uniqueness and lookup semantics under timeouts, concurrent workers and delayed receipts. Test provider-side cancellation and replay limits.
+- Keep the example API local. Replace sample tokens with managed identities, separate tenants and legal entities, and define retention and audit access.
+- Evaluate live model versions on unseen, independently labeled replies. Track missed exceptions, unnecessary holds, cost and latency. Run with sending disabled until finance signs off on the observed results.
