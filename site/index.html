@@ -203,7 +203,8 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 <tr><td>Chase, hold, escalate or skip; stage; cooldown; who must approve</td><td>Code</td><td>Rules a finance lead can read and test. A model must not decide when to email a customer.</td></tr>
 <tr><td>Amounts, dates, recipients</td><td>Code, from the ledger</td><td>The ledger supplies the values. Code checks the draft before approval.</td></tr>
 <tr><td>Dispute, legal mention, collections, money terms, anything unusual</td><td>A person</td><td>Judgement and relationships.</td></tr></tbody></table></div>
-<h3>Two rule sets, same <span data-f="classify_n"></span> labelled replies</h3><div id="cmp"></div>
+<h3>Two rule sets, same <span data-f="classify_n"></span> labelled replies</h3>
+<p class="note">The author wrote these replies, the answer labels and the v2 rules. A perfect score here shows the rules still match the cases they were built from. It is a regression check, not a measure of accuracy on real customer mail or with a live model.</p><div id="cmp"></div>
 <h3><span data-f="trials"></span> runs per simulator with injected failures</h3>
 <p class="sub">Each strategy runs against the same seeds. The tests introduce classification mistakes, amount errors, delivery timeouts and worker crashes. The results describe this simulation only.</p>
 <div class="hint">Swipe sideways to see all columns.</div>
@@ -248,7 +249,7 @@ python -m arfollowup demo
 python -m arfollowup.worker --db followup.db --once</pre>
 </section></div>
 </main>
-<footer class="wrap"><div id="build"></div>Portfolio demo by Habib Ferdous · <a href="https://github.com/Coreibytes/invoice-followup-agent">code</a> · <a href="https://github.com/Coreibytes/invoice-followup-agent/blob/main/docs/DESIGN.md">design notes</a>. The customers, invoices and replies are synthetic, and the model is scripted.</footer>
+<footer class="wrap"><div id="build"></div>Portfolio demo by Habib Ferdous · <a href="https://github.com/Coreibytes/invoice-followup-agent">code</a> · <a href="https://github.com/Coreibytes/invoice-followup-agent/blob/main/docs/DESIGN.md">design notes</a>. The customers, invoices and replies are synthetic, and the model is scripted. This page uses GoatCounter for anonymous visit and tab counts (no cookies, no personal data).</footer>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body></html>
