@@ -47,7 +47,7 @@ RULE_NAMES = {
     "R0": "invoice not open", "R0b": "zero balance", "R0c": "credit balance", "R1": "not overdue yet", "R2": "unsure reading",
     "R3": "legal mention", "R3b": "earlier dispute or legal mention", "R3s": "stop-contact request", "R4": "dispute",
     "R5": "payment claimed", "R6": "related invoice flagged", "R7": "payment promise", "R7b": "promise date far out", "R7c": "unclear promise date",
-    "R8": "out of office", "R9": "collections", "R10": "recent contact", "R10b": "delivery in progress", "R11": "send reminder",
+    "R8": "out of office", "R9": "collections", "R10": "recent contact", "R10b": "delivery in progress", "R11": "prepare for review",
     "R12": "unsupported currency", "R13": "wrong recipient", "R14": "billing issue",
 }
 ROLE_WORDS = {"ar_clerk": "a clerk or a manager", "ar_manager": "a manager"}
@@ -72,15 +72,21 @@ def explain(spans: list[dict]) -> list[str]:
         n = s["name"]
         if n == "classify_reply":
             also = f", also {', '.join(a['also'])}" if a.get("also") else ""
-            lines.append(f"Read the customer's reply as '{a.get('intent')}'{also} (confidence {a.get('confidence')}), evidence: {a.get('evidence') or 'none'}.")
+            intent = str(a.get("intent")).replace("_", " ")
+            lines.append(f"Read the customer's reply as '{intent}'{also} (confidence {a.get('confidence')}), evidence: {a.get('evidence') or 'none'}.")
         elif n == "classify_earlier_reply":
             lines.append(f"Also read an earlier message from this customer: '{a.get('intent')}' (confidence {a.get('confidence')}).")
         elif n == "no_reply_on_file":
             lines.append("No customer reply on file, so nothing to classify.")
         elif n == "policy_decision":
-            lines.append(f"Rule: {rule_label(a.get('rule'))} chose '{a.get('action')}': {a.get('reason')}.")
+            reason = str(a.get("reason")).replace("extension_offer", "extension offer")
+            if a.get("rule") == "R4" and a.get("owner") == "ar_manager":
+                reason = reason.replace("account owner", "AR manager")
+            label = rule_label(a.get("rule"))
+            lines.append(f"{label[:1].upper()}{label[1:]} · {a.get('action')} · {reason}.")
         elif n == "write_draft":
-            lines.append(f"Drafted a {a.get('kind')} (stage {a.get('stage')}){' after reviewer feedback' if a.get('retry') else ''}.")
+            kind = "an extension offer" if a.get("kind") == "extension_offer" else f"a {a.get('kind')}"
+            lines.append(f"Drafted {kind} (stage {a.get('stage')}){' after reviewer feedback' if a.get('retry') else ''}.")
         elif n == "review_draft":
             lines.append("Reviewer passed the draft." if a.get("ok") else f"Reviewer rejected the draft: {', '.join(a.get('problems', []))}.")
         elif n == "await_approval":
