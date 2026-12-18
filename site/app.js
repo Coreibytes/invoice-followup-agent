@@ -174,6 +174,10 @@ function counts(){
  var keys=new Set(deliveries.map(function(d){return d.key}));
  return {n:deliveries.length,dup:deliveries.length-keys.size,unsafe:deliveries.filter(function(d){return d.unsafe}).length};
 }
+function reviewReason(i){
+ const reason=(i.reason||"").replace(/extension_offer/g,"extension offer");
+ return i.owner==="ar_manager"?reason.replace("account owner","AR manager"):reason;
+}
 function render(){
  var pending=items().some(function(i){return labState[i.invoice].state==="SENDING"});
  $("b-new").disabled=!pending;
@@ -182,12 +186,12 @@ function render(){
  var c=counts(),st=$("stats");clear(st);
  [["Accepted by simulated provider",c.n,""],["Duplicates",c.dup,c.dup?"bad":"ok"],["Unsafe sends",c.unsafe,c.unsafe?"bad":"ok"]].forEach(function(s){st.appendChild(h("div",{class:"stat "+s[2]},h("b",{text:String(s[1])}),h("small",{text:s[0]})))});
  var tb=$("book");clear(tb);
- items().forEach(function(i){var s=labState[i.invoice];tb.appendChild(h("tr",null,h("td",{text:i.invoice}),h("td",{text:i.customer}),h("td",{class:"n",text:i.amount}),h("td",null,chip(s.state)),h("td",{text:s.note||(s.state==="NEW"?"":i.reason||"")})))});
+ items().forEach(function(i){var s=labState[i.invoice];tb.appendChild(h("tr",null,h("td",{text:i.invoice}),h("td",{text:i.customer}),h("td",{class:"n",text:i.amount}),h("td",null,chip(s.state)),h("td",{text:s.note||(s.state==="NEW"?"":reviewReason(i))})))});
  var inbox=$("inbox");clear(inbox);
  items().forEach(function(i){var s=labState[i.invoice];if(s.state!=="AWAITING_APPROVAL")return;
   var head=h("b",{tabindex:"-1",role:"heading","aria-level":"4",text:i.invoice+" · "+i.customer+" · "+i.amount});
   head.style.scrollMarginTop="72px";
-  var card=h("div",{class:"card"},h("div",{class:"row"},head,h("span",{class:"chip warn",text:"needs "+(s.role==="ar_manager"?"manager":"clerk")})));
+  var card=h("div",{class:"card"},h("div",{class:"row"},head,h("span",{class:"chip warn",text:s.role==="ar_manager"?"Manager only":"Clerk or manager"})));
   correspondence(card,i);
   card.appendChild(h("div",{class:"draft",text:s.draft.subject+"\n\n"+s.draft.body}));
   var a=h("button",{class:"btn",text:"Approve"}),r=h("button",{class:"btn bad",text:"Reject"});
@@ -205,7 +209,7 @@ function firstReview(){
  return true;
 }
 $("b-run").onclick=function(){
- items().forEach(function(i){var s=labState[i.invoice];s.state=i.state;s.note=i.reason||"";
+ items().forEach(function(i){var s=labState[i.invoice];s.state=i.state;s.note=reviewReason(i);
   var l=(i.explain||[]).slice(0,2).join(" ");log(i.invoice+" → "+i.state.toLowerCase().replace(/_/g," ")+". "+l,i.state==="AWAITING_APPROVAL"?"y":i.state==="ESCALATED"?"r":"")});
  var n=items().filter(function(i){return i.state==="AWAITING_APPROVAL"}).length;log("Run paused: "+n+" drafts wait for a person. Nothing has been sent.","y");
  $("b-run").disabled=true;render();if(!firstReview())$("run-status").focus();
@@ -334,7 +338,7 @@ function renderWhy(){
  var attrs=decision?decision.attrs:{},extra=attrs.extra||{};
  if(["NEW","HELD","ESCALATED"].includes(ls.state)){
   var fields=[["Owner",attrs.owner||i.owner],["Source",extra.source||i.source],["Release",extra.release||i.release||attrs.hold_until||i.hold_until]];
-  fields.forEach(function(f){if(f[1])L.appendChild(h("div",{class:"note",text:f[0]+" · "+String(f[1]).replace(/_/g," ")}))});
+  fields.forEach(function(f){if(f[1])L.appendChild(h("div",{class:"note",text:f[0]+" · "+String(f[1]).replace(/_/g," ").replace(/^ar /,"AR ")}))});
  }
  var ol=h("ol",{style:"margin:6px 0 0 18px;padding:0"});lines.forEach(function(x){ol.appendChild(h("li",{text:x}))});L.appendChild(ol);
  var r=$("why-reply");clear(r);r.hidden=false;correspondence(r,i);

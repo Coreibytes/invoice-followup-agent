@@ -43,6 +43,26 @@ class Tracer:
             pass
 
 
+RULE_NAMES = {
+    "R0": "invoice not open", "R0b": "zero balance", "R0c": "credit balance", "R1": "not overdue yet", "R2": "unsure reading",
+    "R3": "legal mention", "R3b": "earlier dispute or legal mention", "R3s": "stop-contact request", "R4": "dispute",
+    "R5": "payment claimed", "R6": "related invoice flagged", "R7": "payment promise", "R7b": "promise date far out", "R7c": "unclear promise date",
+    "R8": "out of office", "R9": "collections", "R10": "recent contact", "R10b": "delivery in progress", "R11": "prepare for review",
+    "R12": "unsupported currency", "R13": "wrong recipient", "R14": "billing issue",
+}
+ROLE_WORDS = {"ar_clerk": "a clerk or a manager", "ar_manager": "a manager"}
+
+
+def rule_label(rule: str | None) -> str:
+    """'R3s' reads like a typo to a stranger; show 'stop-contact request (R3s)'."""
+    base = (rule or "").split(":")[0]
+    return f"{RULE_NAMES[base]} ({rule})" if base in RULE_NAMES else str(rule)
+
+
+def role_word(role: str | None) -> str:
+    return {"ar_clerk": "clerk", "ar_manager": "manager"}.get(role or "", str(role))
+
+
 def explain(spans: list[dict]) -> list[str]:
     """One plain-English line per decision, in order, built only from the recorded spans. A send attempt is reported from its
     own outcome, never as a delivery unless the provider accepted it."""
@@ -52,21 +72,27 @@ def explain(spans: list[dict]) -> list[str]:
         n = s["name"]
         if n == "classify_reply":
             also = f", also {', '.join(a['also'])}" if a.get("also") else ""
-            lines.append(f"Read the customer's reply as '{a.get('intent')}'{also} (confidence {a.get('confidence')}), evidence: {a.get('evidence') or 'none'}.")
+            intent = str(a.get("intent")).replace("_", " ")
+            lines.append(f"Read the customer's reply as '{intent}'{also} (confidence {a.get('confidence')}), evidence: {a.get('evidence') or 'none'}.")
         elif n == "classify_earlier_reply":
             lines.append(f"Also read an earlier message from this customer: '{a.get('intent')}' (confidence {a.get('confidence')}).")
         elif n == "no_reply_on_file":
             lines.append("No customer reply on file, so nothing to classify.")
         elif n == "policy_decision":
-            lines.append(f"Policy {a.get('rule')} chose '{a.get('action')}': {a.get('reason')}.")
+            reason = str(a.get("reason")).replace("extension_offer", "extension offer")
+            if a.get("rule") == "R4" and a.get("owner") == "ar_manager":
+                reason = reason.replace("account owner", "AR manager")
+            label = rule_label(a.get("rule"))
+            lines.append(f"{label[:1].upper()}{label[1:]} · {a.get('action')} · {reason}.")
         elif n == "write_draft":
-            lines.append(f"Drafted a {a.get('kind')} (stage {a.get('stage')}){' after reviewer feedback' if a.get('retry') else ''}.")
+            kind = "an extension offer" if a.get("kind") == "extension_offer" else f"a {a.get('kind')}"
+            lines.append(f"Drafted {kind} (stage {a.get('stage')}){' after reviewer feedback' if a.get('retry') else ''}.")
         elif n == "review_draft":
             lines.append("Reviewer passed the draft." if a.get("ok") else f"Reviewer rejected the draft: {', '.join(a.get('problems', []))}.")
         elif n == "await_approval":
-            lines.append(f"Paused for a person: needs the {a.get('required_role')} role.")
+            lines.append(f"Paused for a person: {ROLE_WORDS.get(a.get('required_role'), a.get('required_role'))} must approve.")
         elif n == "approval":
-            lines.append(f"{a.get('approver')} ({a.get('role')}) decided '{a.get('decision')}'{': ' + a['note'] if a.get('note') else ''}.")
+            lines.append(f"{a.get('approver')} ({role_word(a.get('role'))}) decided '{a.get('decision')}'{': ' + a['note'] if a.get('note') else ''}.")
         elif n == "send_gate":
             lines.append(f"Send gate: {a.get('result')}.")
         elif n == "reserve_account":
@@ -88,7 +114,7 @@ def explain(spans: list[dict]) -> list[str]:
         elif n == "withdraw_draft":
             lines.append(f"Draft withdrawn before review finished: {a.get('why')}.")
         elif n == "resolution":
-            lines.append(f"{a.get('resolver')} ({a.get('role')}) resolved the hold from {a.get('message')}: {a.get('note') or 'no note'}. Rules run again; nothing is sent automatically.")
+            lines.append(f"{a.get('resolver')} ({role_word(a.get('role'))}) resolved the hold from {a.get('message')}: {a.get('note') or 'no note'}. Rules run again; nothing is sent automatically.")
     return lines
 
 

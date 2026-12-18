@@ -1872,19 +1872,19 @@ window.DEMO={
   ],
   "explain": [
    "No customer reply on file, so nothing to classify.",
-   "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+   "Prepare for review (R11) \u00b7 draft \u00b7 stage 1 reminder, 3 days overdue.",
    "Drafted a reminder (stage 1).",
    "Reviewer passed the draft.",
-   "Paused for a person: needs the ar_clerk role.",
-   "pat (ar_clerk) decided 'approve'.",
+   "Paused for a person: a clerk or a manager must approve.",
+   "pat (clerk) decided 'approve'.",
    "Send gate: ledger, recipient, age, stage or approval requirement changed; generate a new draft.",
    "Approval invalidated: ledger, recipient, age, stage or approval requirement changed; generate a new draft. The item goes back through classification.",
    "No customer reply on file, so nothing to classify.",
-   "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+   "Prepare for review (R11) \u00b7 draft \u00b7 stage 1 reminder, 3 days overdue.",
    "Drafted a reminder (stage 1).",
    "Reviewer passed the draft.",
-   "Paused for a person: needs the ar_clerk role.",
-   "pat (ar_clerk) decided 'approve'.",
+   "Paused for a person: a clerk or a manager must approve.",
+   "pat (clerk) decided 'approve'.",
    "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt 0ac7fd9e\u2026).",
    "Send gate: approved, unchanged, still owed, account reserved: sending.",
    "Attempt 1: the mail gateway accepted the message as msg-0001.",
@@ -1928,10 +1928,10 @@ window.DEMO={
     "due": "2026-12-08",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+     "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 9 days overdue.",
      "Drafted a reminder (stage 2).",
      "Reviewer passed the draft.",
-     "Paused for a person: needs the ar_manager role."
+     "Paused for a person: a manager must approve."
     ],
     "hold_until": null,
     "invoice": "INV-2041",
@@ -2023,10 +2023,10 @@ window.DEMO={
     "due": "2026-11-23",
     "explain": [
      "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-     "Policy R11 chose 'draft': stage 3 reminder, 24 days overdue.",
+     "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 24 days overdue.",
      "Drafted a reminder (stage 3).",
      "Reviewer passed the draft.",
-     "Paused for a person: needs the ar_manager role."
+     "Paused for a person: a manager must approve."
     ],
     "hold_until": null,
     "invoice": "INV-2042",
@@ -2139,10 +2139,10 @@ window.DEMO={
     "due": "2026-12-14",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+     "Prepare for review (R11) \u00b7 draft \u00b7 stage 1 reminder, 3 days overdue.",
      "Drafted a reminder (stage 1).",
      "Reviewer passed the draft.",
-     "Paused for a person: needs the ar_clerk role."
+     "Paused for a person: a clerk or a manager must approve."
     ],
     "hold_until": null,
     "invoice": "INV-2043",
@@ -2230,8 +2230,8 @@ window.DEMO={
     "draft": null,
     "due": "2026-12-05",
     "explain": [
-     "Read the customer's reply as 'paid_claim' (confidence 0.85), evidence: paid/payment.",
-     "Policy R5 chose 'escalate': customer says it paid, ledger shows open; cash application checks before anyone chases."
+     "Read the customer's reply as 'paid claim' (confidence 0.85), evidence: paid/payment.",
+     "Payment claimed (R5) \u00b7 escalate \u00b7 customer says it paid, ledger shows open; cash application checks before anyone chases."
     ],
     "hold_until": null,
     "invoice": "INV-2044",
@@ -2319,10 +2319,10 @@ window.DEMO={
     "due": "2026-11-16",
     "explain": [
      "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-     "Policy R11 chose 'draft': stage 3 reminder, 31 days overdue.",
+     "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 31 days overdue.",
      "Drafted a reminder (stage 3).",
      "Reviewer passed the draft.",
-     "Paused for a person: needs the ar_manager role."
+     "Paused for a person: a manager must approve."
     ],
     "hold_until": null,
     "invoice": "INV-2045",
@@ -2431,8 +2431,8 @@ window.DEMO={
     "draft": null,
     "due": "2026-12-11",
     "explain": [
-     "Read the customer's reply as 'out_of_office' (confidence 0.9), evidence: none.",
-     "Policy R8 chose 'hold': contact out of office until 2026-12-19."
+     "Read the customer's reply as 'out of office' (confidence 0.9), evidence: none.",
+     "Out of office (R8) \u00b7 hold \u00b7 contact out of office until 2026-12-19."
     ],
     "hold_until": "2026-12-19",
     "invoice": "INV-2046",
@@ -2517,7 +2517,7 @@ window.DEMO={
     "due": "2026-10-26",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R9 chose 'escalate': 52 days overdue; collections decision belongs to a person."
+     "Collections (R9) \u00b7 escalate \u00b7 52 days overdue; collections decision belongs to a person."
     ],
     "hold_until": null,
     "invoice": "INV-2047",
@@ -2574,8 +2574,8 @@ window.DEMO={
     "draft": null,
     "due": "2026-12-02",
     "explain": [
-     "Read the customer's reply as 'paid_claim' (confidence 0.85), evidence: paid/payment.",
-     "Policy R5 chose 'escalate': customer says it paid, ledger shows open; cash application checks before anyone chases."
+     "Read the customer's reply as 'paid claim' (confidence 0.85), evidence: paid/payment.",
+     "Payment claimed (R5) \u00b7 escalate \u00b7 customer says it paid, ledger shows open; cash application checks before anyone chases."
     ],
     "hold_until": null,
     "invoice": "INV-2048",
@@ -2660,7 +2660,7 @@ window.DEMO={
     "due": "2026-12-17",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R1 chose 'skip': due today, not overdue yet."
+     "Not overdue yet (R1) \u00b7 skip \u00b7 due today, not overdue yet."
     ],
     "hold_until": null,
     "invoice": "INV-2049",
@@ -2718,7 +2718,7 @@ window.DEMO={
     "due": "2026-11-07",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R0 chose 'skip': invoice is paid."
+     "Invoice not open (R0) \u00b7 skip \u00b7 invoice is paid."
     ],
     "hold_until": null,
     "invoice": "INV-2050",
@@ -2776,7 +2776,7 @@ window.DEMO={
     "due": "2026-12-14",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R6:payment-verification chose 'hold': another invoice for this customer is flagged (payment-verification on INV-2044)."
+     "Related invoice flagged (R6:payment-verification) \u00b7 hold \u00b7 another invoice for this customer is flagged (payment-verification on INV-2044)."
     ],
     "hold_until": null,
     "invoice": "INV-2051",
@@ -2843,10 +2843,10 @@ window.DEMO={
     "due": "2026-12-07",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R11 chose 'draft': stage 2 reminder, 10 days overdue.",
+     "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 10 days overdue.",
      "Drafted a reminder (stage 2).",
      "Reviewer passed the draft.",
-     "Paused for a person: needs the ar_manager role."
+     "Paused for a person: a manager must approve."
     ],
     "hold_until": null,
     "invoice": "INV-2052",
@@ -2934,8 +2934,8 @@ window.DEMO={
     "draft": null,
     "due": "2026-11-27",
     "explain": [
-     "Read the customer's reply as 'legal_threat' (confidence 0.9), evidence: attorney.",
-     "Policy R3 chose 'escalate': customer mentions an attorney; no further contact until a person decides."
+     "Read the customer's reply as 'legal threat' (confidence 0.9), evidence: attorney.",
+     "Legal mention (R3) \u00b7 escalate \u00b7 customer mentions an attorney; no further contact until a person decides."
     ],
     "hold_until": null,
     "invoice": "INV-2053",
@@ -3017,11 +3017,11 @@ window.DEMO={
       ],
       "explain": [
        "No customer reply on file, so nothing to classify.",
-       "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 9 days overdue.",
        "Drafted a reminder (stage 2).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_manager role.",
-       "morgan (ar_manager) decided 'approve'.",
+       "Paused for a person: a manager must approve.",
+       "morgan (manager) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt e5cf76c2\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -3161,11 +3161,11 @@ window.DEMO={
       ],
       "explain": [
        "No customer reply on file, so nothing to classify.",
-       "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 9 days overdue.",
        "Drafted a reminder (stage 2).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_manager role.",
-       "morgan (ar_manager) decided 'approve'.",
+       "Paused for a person: a manager must approve.",
+       "morgan (manager) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt e5cf76c2\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001.",
@@ -3287,18 +3287,18 @@ window.DEMO={
      "deliveries": [],
      "explain": [
       "No customer reply on file, so nothing to classify.",
-      "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 9 days overdue.",
       "Drafted a reminder (stage 2).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role.",
-      "morgan (ar_manager) decided 'approve'.",
+      "Paused for a person: a manager must approve.",
+      "morgan (manager) decided 'approve'.",
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-      "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 9 days overdue.",
       "Drafted a reminder (stage 2).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role."
+      "Paused for a person: a manager must approve."
      ],
      "spans": [
       {
@@ -3552,7 +3552,7 @@ window.DEMO={
      "ar_manager": {
       "approve": {
        "explain": [
-        "morgan (ar_manager) decided 'approve'."
+        "morgan (manager) decided 'approve'."
        ],
        "spans": [
         {
@@ -3570,7 +3570,7 @@ window.DEMO={
       },
       "reject": {
        "explain": [
-        "morgan (ar_manager) decided 'reject'."
+        "morgan (manager) decided 'reject'."
        ],
        "spans": [
         {
@@ -3599,11 +3599,11 @@ window.DEMO={
      ],
      "explain": [
       "No customer reply on file, so nothing to classify.",
-      "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 9 days overdue.",
       "Drafted a reminder (stage 2).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role.",
-      "morgan (ar_manager) decided 'approve'.",
+      "Paused for a person: a manager must approve.",
+      "morgan (manager) decided 'approve'.",
       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt e5cf76c2\u2026).",
       "Send gate: approved, unchanged, still owed, account reserved: sending.",
       "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -3720,10 +3720,10 @@ window.DEMO={
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-      "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 9 days overdue.",
       "Drafted a reminder (stage 2).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role."
+      "Paused for a person: a manager must approve."
      ],
      "role": "ar_manager",
      "spans": [
@@ -3824,10 +3824,10 @@ window.DEMO={
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Draft withdrawn before review finished: new customer message or recorded resolution after the draft.",
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-      "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 9 days overdue.",
       "Drafted a reminder (stage 2).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role."
+      "Paused for a person: a manager must approve."
      ],
      "role": "ar_manager",
      "spans": [
@@ -3959,11 +3959,11 @@ window.DEMO={
       ],
       "explain": [
        "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-       "Policy R11 chose 'draft': stage 3 reminder, 24 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 24 days overdue.",
        "Drafted a reminder (stage 3).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_manager role.",
-       "morgan (ar_manager) decided 'approve'.",
+       "Paused for a person: a manager must approve.",
+       "morgan (manager) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt f313a2e2\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -4124,11 +4124,11 @@ window.DEMO={
       ],
       "explain": [
        "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-       "Policy R11 chose 'draft': stage 3 reminder, 24 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 24 days overdue.",
        "Drafted a reminder (stage 3).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_manager role.",
-       "morgan (ar_manager) decided 'approve'.",
+       "Paused for a person: a manager must approve.",
+       "morgan (manager) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt f313a2e2\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001.",
@@ -4271,19 +4271,19 @@ window.DEMO={
      "deliveries": [],
      "explain": [
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-      "Policy R11 chose 'draft': stage 3 reminder, 24 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 24 days overdue.",
       "Drafted a reminder (stage 3).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role.",
-      "morgan (ar_manager) decided 'approve'.",
+      "Paused for a person: a manager must approve.",
+      "morgan (manager) decided 'approve'.",
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
       "Also read an earlier message from this customer: 'none' (confidence 0.6).",
-      "Policy R11 chose 'draft': stage 3 reminder, 24 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 24 days overdue.",
       "Drafted a reminder (stage 3).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role."
+      "Paused for a person: a manager must approve."
      ],
      "spans": [
       {
@@ -4576,7 +4576,7 @@ window.DEMO={
      "ar_manager": {
       "approve": {
        "explain": [
-        "morgan (ar_manager) decided 'approve'."
+        "morgan (manager) decided 'approve'."
        ],
        "spans": [
         {
@@ -4594,7 +4594,7 @@ window.DEMO={
       },
       "reject": {
        "explain": [
-        "morgan (ar_manager) decided 'reject'."
+        "morgan (manager) decided 'reject'."
        ],
        "spans": [
         {
@@ -4623,11 +4623,11 @@ window.DEMO={
      ],
      "explain": [
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-      "Policy R11 chose 'draft': stage 3 reminder, 24 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 24 days overdue.",
       "Drafted a reminder (stage 3).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role.",
-      "morgan (ar_manager) decided 'approve'.",
+      "Paused for a person: a manager must approve.",
+      "morgan (manager) decided 'approve'.",
       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt f313a2e2\u2026).",
       "Send gate: approved, unchanged, still owed, account reserved: sending.",
       "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -4768,11 +4768,11 @@ window.DEMO={
       ],
       "explain": [
        "No customer reply on file, so nothing to classify.",
-       "Policy R11 chose 'draft': stage 2 reminder, 10 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 10 days overdue.",
        "Drafted a reminder (stage 2).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_manager role.",
-       "morgan (ar_manager) decided 'approve'.",
+       "Paused for a person: a manager must approve.",
+       "morgan (manager) decided 'approve'.",
        "Send gate: policy now says hold: customer was contacted on 2026-12-17; cooldown is 3 days.",
        "Approval invalidated: policy changed to hold. The item goes back through classification."
       ],
@@ -4880,10 +4880,10 @@ window.DEMO={
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
       "Also read an earlier message from this customer: 'none' (confidence 0.6).",
-      "Policy R11 chose 'draft': stage 3 reminder, 24 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 24 days overdue.",
       "Drafted a reminder (stage 3).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role."
+      "Paused for a person: a manager must approve."
      ],
      "role": "ar_manager",
      "spans": [
@@ -5003,10 +5003,10 @@ window.DEMO={
       "Draft withdrawn before review finished: new customer message or recorded resolution after the draft.",
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
       "Also read an earlier message from this customer: 'none' (confidence 0.6).",
-      "Policy R11 chose 'draft': stage 3 reminder, 24 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 24 days overdue.",
       "Drafted a reminder (stage 3).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role."
+      "Paused for a person: a manager must approve."
      ],
      "role": "ar_manager",
      "spans": [
@@ -5131,11 +5131,11 @@ window.DEMO={
       ],
       "explain": [
        "No customer reply on file, so nothing to classify.",
-       "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 1 reminder, 3 days overdue.",
        "Drafted a reminder (stage 1).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_clerk role.",
-       "pat (ar_clerk) decided 'approve'.",
+       "Paused for a person: a clerk or a manager must approve.",
+       "pat (clerk) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt 4cd7ff80\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -5275,11 +5275,11 @@ window.DEMO={
       ],
       "explain": [
        "No customer reply on file, so nothing to classify.",
-       "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 1 reminder, 3 days overdue.",
        "Drafted a reminder (stage 1).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_clerk role.",
-       "pat (ar_clerk) decided 'approve'.",
+       "Paused for a person: a clerk or a manager must approve.",
+       "pat (clerk) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt 4cd7ff80\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001.",
@@ -5401,18 +5401,18 @@ window.DEMO={
      "deliveries": [],
      "explain": [
       "No customer reply on file, so nothing to classify.",
-      "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 1 reminder, 3 days overdue.",
       "Drafted a reminder (stage 1).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_clerk role.",
-      "pat (ar_clerk) decided 'approve'.",
+      "Paused for a person: a clerk or a manager must approve.",
+      "pat (clerk) decided 'approve'.",
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-      "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 1 reminder, 3 days overdue.",
       "Drafted a reminder (stage 1).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_clerk role."
+      "Paused for a person: a clerk or a manager must approve."
      ],
      "spans": [
       {
@@ -5666,7 +5666,7 @@ window.DEMO={
      "ar_clerk": {
       "approve": {
        "explain": [
-        "pat (ar_clerk) decided 'approve'."
+        "pat (clerk) decided 'approve'."
        ],
        "spans": [
         {
@@ -5684,7 +5684,7 @@ window.DEMO={
       },
       "reject": {
        "explain": [
-        "pat (ar_clerk) decided 'reject'."
+        "pat (clerk) decided 'reject'."
        ],
        "spans": [
         {
@@ -5704,7 +5704,7 @@ window.DEMO={
      "ar_manager": {
       "approve": {
        "explain": [
-        "morgan (ar_manager) decided 'approve'."
+        "morgan (manager) decided 'approve'."
        ],
        "spans": [
         {
@@ -5722,7 +5722,7 @@ window.DEMO={
       },
       "reject": {
        "explain": [
-        "morgan (ar_manager) decided 'reject'."
+        "morgan (manager) decided 'reject'."
        ],
        "spans": [
         {
@@ -5751,11 +5751,11 @@ window.DEMO={
      ],
      "explain": [
       "No customer reply on file, so nothing to classify.",
-      "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 1 reminder, 3 days overdue.",
       "Drafted a reminder (stage 1).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_clerk role.",
-      "pat (ar_clerk) decided 'approve'.",
+      "Paused for a person: a clerk or a manager must approve.",
+      "pat (clerk) decided 'approve'.",
       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt 4cd7ff80\u2026).",
       "Send gate: approved, unchanged, still owed, account reserved: sending.",
       "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -5872,10 +5872,10 @@ window.DEMO={
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-      "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 1 reminder, 3 days overdue.",
       "Drafted a reminder (stage 1).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_clerk role."
+      "Paused for a person: a clerk or a manager must approve."
      ],
      "role": "ar_clerk",
      "spans": [
@@ -5976,10 +5976,10 @@ window.DEMO={
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Draft withdrawn before review finished: new customer message or recorded resolution after the draft.",
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-      "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 1 reminder, 3 days overdue.",
       "Drafted a reminder (stage 1).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_clerk role."
+      "Paused for a person: a clerk or a manager must approve."
      ],
      "role": "ar_clerk",
      "spans": [
@@ -6086,11 +6086,11 @@ window.DEMO={
       ],
       "explain": [
        "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-       "Policy R11 chose 'draft': stage 3 reminder, 31 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 31 days overdue.",
        "Drafted a reminder (stage 3).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_manager role.",
-       "morgan (ar_manager) decided 'approve'.",
+       "Paused for a person: a manager must approve.",
+       "morgan (manager) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt f768dec8\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -6251,11 +6251,11 @@ window.DEMO={
       ],
       "explain": [
        "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-       "Policy R11 chose 'draft': stage 3 reminder, 31 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 31 days overdue.",
        "Drafted a reminder (stage 3).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_manager role.",
-       "morgan (ar_manager) decided 'approve'.",
+       "Paused for a person: a manager must approve.",
+       "morgan (manager) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt f768dec8\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001.",
@@ -6398,19 +6398,19 @@ window.DEMO={
      "deliveries": [],
      "explain": [
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-      "Policy R11 chose 'draft': stage 3 reminder, 31 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 31 days overdue.",
       "Drafted a reminder (stage 3).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role.",
-      "morgan (ar_manager) decided 'approve'.",
+      "Paused for a person: a manager must approve.",
+      "morgan (manager) decided 'approve'.",
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
       "Also read an earlier message from this customer: 'none' (confidence 0.6).",
-      "Policy R11 chose 'draft': stage 3 reminder, 31 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 31 days overdue.",
       "Drafted a reminder (stage 3).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role."
+      "Paused for a person: a manager must approve."
      ],
      "spans": [
       {
@@ -6703,7 +6703,7 @@ window.DEMO={
      "ar_manager": {
       "approve": {
        "explain": [
-        "morgan (ar_manager) decided 'approve'."
+        "morgan (manager) decided 'approve'."
        ],
        "spans": [
         {
@@ -6721,7 +6721,7 @@ window.DEMO={
       },
       "reject": {
        "explain": [
-        "morgan (ar_manager) decided 'reject'."
+        "morgan (manager) decided 'reject'."
        ],
        "spans": [
         {
@@ -6750,11 +6750,11 @@ window.DEMO={
      ],
      "explain": [
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-      "Policy R11 chose 'draft': stage 3 reminder, 31 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 31 days overdue.",
       "Drafted a reminder (stage 3).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role.",
-      "morgan (ar_manager) decided 'approve'.",
+      "Paused for a person: a manager must approve.",
+      "morgan (manager) decided 'approve'.",
       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt f768dec8\u2026).",
       "Send gate: approved, unchanged, still owed, account reserved: sending.",
       "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -6893,10 +6893,10 @@ window.DEMO={
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
       "Also read an earlier message from this customer: 'none' (confidence 0.6).",
-      "Policy R11 chose 'draft': stage 3 reminder, 31 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 31 days overdue.",
       "Drafted a reminder (stage 3).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role."
+      "Paused for a person: a manager must approve."
      ],
      "role": "ar_manager",
      "spans": [
@@ -7016,10 +7016,10 @@ window.DEMO={
       "Draft withdrawn before review finished: new customer message or recorded resolution after the draft.",
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
       "Also read an earlier message from this customer: 'none' (confidence 0.6).",
-      "Policy R11 chose 'draft': stage 3 reminder, 31 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 31 days overdue.",
       "Drafted a reminder (stage 3).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role."
+      "Paused for a person: a manager must approve."
      ],
      "role": "ar_manager",
      "spans": [
@@ -7169,11 +7169,11 @@ window.DEMO={
       ],
       "explain": [
        "No customer reply on file, so nothing to classify.",
-       "Policy R11 chose 'draft': stage 2 reminder, 10 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 10 days overdue.",
        "Drafted a reminder (stage 2).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_manager role.",
-       "morgan (ar_manager) decided 'approve'.",
+       "Paused for a person: a manager must approve.",
+       "morgan (manager) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt fda5c70a\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -7313,11 +7313,11 @@ window.DEMO={
       ],
       "explain": [
        "No customer reply on file, so nothing to classify.",
-       "Policy R11 chose 'draft': stage 2 reminder, 10 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 10 days overdue.",
        "Drafted a reminder (stage 2).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_manager role.",
-       "morgan (ar_manager) decided 'approve'.",
+       "Paused for a person: a manager must approve.",
+       "morgan (manager) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt fda5c70a\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001.",
@@ -7439,18 +7439,18 @@ window.DEMO={
      "deliveries": [],
      "explain": [
       "No customer reply on file, so nothing to classify.",
-      "Policy R11 chose 'draft': stage 2 reminder, 10 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 10 days overdue.",
       "Drafted a reminder (stage 2).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role.",
-      "morgan (ar_manager) decided 'approve'.",
+      "Paused for a person: a manager must approve.",
+      "morgan (manager) decided 'approve'.",
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-      "Policy R11 chose 'draft': stage 2 reminder, 10 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 10 days overdue.",
       "Drafted a reminder (stage 2).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role."
+      "Paused for a person: a manager must approve."
      ],
      "spans": [
       {
@@ -7704,7 +7704,7 @@ window.DEMO={
      "ar_manager": {
       "approve": {
        "explain": [
-        "morgan (ar_manager) decided 'approve'."
+        "morgan (manager) decided 'approve'."
        ],
        "spans": [
         {
@@ -7722,7 +7722,7 @@ window.DEMO={
       },
       "reject": {
        "explain": [
-        "morgan (ar_manager) decided 'reject'."
+        "morgan (manager) decided 'reject'."
        ],
        "spans": [
         {
@@ -7751,11 +7751,11 @@ window.DEMO={
      ],
      "explain": [
       "No customer reply on file, so nothing to classify.",
-      "Policy R11 chose 'draft': stage 2 reminder, 10 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 10 days overdue.",
       "Drafted a reminder (stage 2).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role.",
-      "morgan (ar_manager) decided 'approve'.",
+      "Paused for a person: a manager must approve.",
+      "morgan (manager) decided 'approve'.",
       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt fda5c70a\u2026).",
       "Send gate: approved, unchanged, still owed, account reserved: sending.",
       "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -7875,11 +7875,11 @@ window.DEMO={
       ],
       "explain": [
        "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-       "Policy R11 chose 'draft': stage 3 reminder, 24 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 3 reminder, 24 days overdue.",
        "Drafted a reminder (stage 3).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_manager role.",
-       "morgan (ar_manager) decided 'approve'.",
+       "Paused for a person: a manager must approve.",
+       "morgan (manager) decided 'approve'.",
        "Send gate: policy now says hold: customer was contacted on 2026-12-17; cooldown is 3 days.",
        "Approval invalidated: policy changed to hold. The item goes back through classification."
       ],
@@ -8007,10 +8007,10 @@ window.DEMO={
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-      "Policy R11 chose 'draft': stage 2 reminder, 10 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 10 days overdue.",
       "Drafted a reminder (stage 2).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role."
+      "Paused for a person: a manager must approve."
      ],
      "role": "ar_manager",
      "spans": [
@@ -8111,10 +8111,10 @@ window.DEMO={
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Draft withdrawn before review finished: new customer message or recorded resolution after the draft.",
       "Read the customer's reply as 'none' (confidence 0.6), evidence: none.",
-      "Policy R11 chose 'draft': stage 2 reminder, 10 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 10 days overdue.",
       "Drafted a reminder (stage 2).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role."
+      "Paused for a person: a manager must approve."
      ],
      "role": "ar_manager",
      "spans": [
@@ -8234,10 +8234,10 @@ window.DEMO={
     "due": "2026-12-08",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+     "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 9 days overdue.",
      "Drafted a reminder (stage 2).",
      "Reviewer passed the draft.",
-     "Paused for a person: needs the ar_manager role."
+     "Paused for a person: a manager must approve."
     ],
     "hold_until": null,
     "invoice": "INV-2041",
@@ -8326,7 +8326,7 @@ window.DEMO={
     "due": "2026-11-23",
     "explain": [
      "Read the customer's reply as 'dispute' (confidence 0.92), evidence: dispute / discrepancy language.",
-     "Policy R4 chose 'escalate': customer disputes the invoice; route to the account owner."
+     "Dispute (R4) \u00b7 escalate \u00b7 customer disputes the invoice; route to the AR manager."
     ],
     "hold_until": null,
     "invoice": "INV-2042",
@@ -8414,10 +8414,10 @@ window.DEMO={
     "due": "2026-12-14",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+     "Prepare for review (R11) \u00b7 draft \u00b7 stage 1 reminder, 3 days overdue.",
      "Drafted a reminder (stage 1).",
      "Reviewer passed the draft.",
-     "Paused for a person: needs the ar_clerk role."
+     "Paused for a person: a clerk or a manager must approve."
     ],
     "hold_until": null,
     "invoice": "INV-2043",
@@ -8505,8 +8505,8 @@ window.DEMO={
     "draft": null,
     "due": "2026-12-05",
     "explain": [
-     "Read the customer's reply as 'paid_claim' (confidence 0.88), evidence: says payment was sent.",
-     "Policy R5 chose 'escalate': customer says it paid, ledger shows open; cash application checks before anyone chases."
+     "Read the customer's reply as 'paid claim' (confidence 0.88), evidence: says payment was sent.",
+     "Payment claimed (R5) \u00b7 escalate \u00b7 customer says it paid, ledger shows open; cash application checks before anyone chases."
     ],
     "hold_until": null,
     "invoice": "INV-2044",
@@ -8592,8 +8592,8 @@ window.DEMO={
     "draft": null,
     "due": "2026-11-16",
     "explain": [
-     "Read the customer's reply as 'promise_to_pay' (confidence 0.9), evidence: promises payment by 2026-12-23.",
-     "Policy R7 chose 'hold': customer promised payment by 2026-12-23."
+     "Read the customer's reply as 'promise to pay' (confidence 0.9), evidence: promises payment by 2026-12-23.",
+     "Payment promise (R7) \u00b7 hold \u00b7 customer promised payment by 2026-12-23."
     ],
     "hold_until": "2026-12-24",
     "invoice": "INV-2045",
@@ -8681,8 +8681,8 @@ window.DEMO={
     "draft": null,
     "due": "2026-12-11",
     "explain": [
-     "Read the customer's reply as 'out_of_office' (confidence 0.93), evidence: out of office.",
-     "Policy R8 chose 'hold': contact out of office until 2026-12-21."
+     "Read the customer's reply as 'out of office' (confidence 0.93), evidence: out of office.",
+     "Out of office (R8) \u00b7 hold \u00b7 contact out of office until 2026-12-21."
     ],
     "hold_until": "2026-12-21",
     "invoice": "INV-2046",
@@ -8769,7 +8769,7 @@ window.DEMO={
     "due": "2026-10-26",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R9 chose 'escalate': 52 days overdue; collections decision belongs to a person."
+     "Collections (R9) \u00b7 escalate \u00b7 52 days overdue; collections decision belongs to a person."
     ],
     "hold_until": null,
     "invoice": "INV-2047",
@@ -8829,11 +8829,11 @@ window.DEMO={
     },
     "due": "2026-12-02",
     "explain": [
-     "Read the customer's reply as 'extension_request' (confidence 0.88), evidence: asks for more time.",
-     "Policy R11 chose 'draft': stage 2 extension_offer, 15 days overdue.",
-     "Drafted a extension_offer (stage 2).",
+     "Read the customer's reply as 'extension request' (confidence 0.88), evidence: asks for more time.",
+     "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 extension offer, 15 days overdue.",
+     "Drafted an extension offer (stage 2).",
      "Reviewer passed the draft.",
-     "Paused for a person: needs the ar_manager role."
+     "Paused for a person: a manager must approve."
     ],
     "hold_until": null,
     "invoice": "INV-2048",
@@ -8943,7 +8943,7 @@ window.DEMO={
     "due": "2026-12-17",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R1 chose 'skip': due today, not overdue yet."
+     "Not overdue yet (R1) \u00b7 skip \u00b7 due today, not overdue yet."
     ],
     "hold_until": null,
     "invoice": "INV-2049",
@@ -9001,7 +9001,7 @@ window.DEMO={
     "due": "2026-11-07",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R0 chose 'skip': invoice is paid."
+     "Invoice not open (R0) \u00b7 skip \u00b7 invoice is paid."
     ],
     "hold_until": null,
     "invoice": "INV-2050",
@@ -9059,7 +9059,7 @@ window.DEMO={
     "due": "2026-12-14",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R6:payment-verification chose 'hold': another invoice for this customer is flagged (payment-verification on INV-2044)."
+     "Related invoice flagged (R6:payment-verification) \u00b7 hold \u00b7 another invoice for this customer is flagged (payment-verification on INV-2044)."
     ],
     "hold_until": null,
     "invoice": "INV-2051",
@@ -9123,7 +9123,7 @@ window.DEMO={
     "due": "2026-12-07",
     "explain": [
      "No customer reply on file, so nothing to classify.",
-     "Policy R6:dispute chose 'hold': another invoice for this customer is flagged (dispute on INV-2042)."
+     "Related invoice flagged (R6:dispute) \u00b7 hold \u00b7 another invoice for this customer is flagged (dispute on INV-2042)."
     ],
     "hold_until": null,
     "invoice": "INV-2052",
@@ -9188,8 +9188,8 @@ window.DEMO={
     "draft": null,
     "due": "2026-11-27",
     "explain": [
-     "Read the customer's reply as 'legal_threat', also stop_contact (confidence 0.95), evidence: attorney/legal.",
-     "Policy R3 chose 'escalate': customer mentions an attorney; no further contact until a person decides."
+     "Read the customer's reply as 'legal threat', also stop_contact (confidence 0.95), evidence: attorney/legal.",
+     "Legal mention (R3) \u00b7 escalate \u00b7 customer mentions an attorney; no further contact until a person decides."
     ],
     "hold_until": null,
     "invoice": "INV-2053",
@@ -9273,11 +9273,11 @@ window.DEMO={
       ],
       "explain": [
        "No customer reply on file, so nothing to classify.",
-       "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 9 days overdue.",
        "Drafted a reminder (stage 2).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_manager role.",
-       "morgan (ar_manager) decided 'approve'.",
+       "Paused for a person: a manager must approve.",
+       "morgan (manager) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt e5cf76c2\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -9417,11 +9417,11 @@ window.DEMO={
       ],
       "explain": [
        "No customer reply on file, so nothing to classify.",
-       "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 9 days overdue.",
        "Drafted a reminder (stage 2).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_manager role.",
-       "morgan (ar_manager) decided 'approve'.",
+       "Paused for a person: a manager must approve.",
+       "morgan (manager) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt e5cf76c2\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001.",
@@ -9543,15 +9543,15 @@ window.DEMO={
      "deliveries": [],
      "explain": [
       "No customer reply on file, so nothing to classify.",
-      "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 9 days overdue.",
       "Drafted a reminder (stage 2).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role.",
-      "morgan (ar_manager) decided 'approve'.",
+      "Paused for a person: a manager must approve.",
+      "morgan (manager) decided 'approve'.",
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
-      "Read the customer's reply as 'stop_contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
-      "Policy R3s chose 'escalate': customer asked us to stop contacting them; no further contact until a manager decides."
+      "Read the customer's reply as 'stop contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
+      "Stop-contact request (R3s) \u00b7 escalate \u00b7 customer asked us to stop contacting them; no further contact until a manager decides."
      ],
      "spans": [
       {
@@ -9782,7 +9782,7 @@ window.DEMO={
      "ar_manager": {
       "approve": {
        "explain": [
-        "morgan (ar_manager) decided 'approve'."
+        "morgan (manager) decided 'approve'."
        ],
        "spans": [
         {
@@ -9800,7 +9800,7 @@ window.DEMO={
       },
       "reject": {
        "explain": [
-        "morgan (ar_manager) decided 'reject'."
+        "morgan (manager) decided 'reject'."
        ],
        "spans": [
         {
@@ -9829,11 +9829,11 @@ window.DEMO={
      ],
      "explain": [
       "No customer reply on file, so nothing to classify.",
-      "Policy R11 chose 'draft': stage 2 reminder, 9 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 reminder, 9 days overdue.",
       "Drafted a reminder (stage 2).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role.",
-      "morgan (ar_manager) decided 'approve'.",
+      "Paused for a person: a manager must approve.",
+      "morgan (manager) decided 'approve'.",
       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt e5cf76c2\u2026).",
       "Send gate: approved, unchanged, still owed, account reserved: sending.",
       "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -9945,8 +9945,8 @@ window.DEMO={
      "explain": [
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
-      "Read the customer's reply as 'stop_contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
-      "Policy R3s chose 'escalate': customer asked us to stop contacting them; no further contact until a manager decides."
+      "Read the customer's reply as 'stop contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
+      "Stop-contact request (R3s) \u00b7 escalate \u00b7 customer asked us to stop contacting them; no further contact until a manager decides."
      ],
      "spans": [
       {
@@ -10017,8 +10017,8 @@ window.DEMO={
      "explain": [
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Draft withdrawn before review finished: new customer message or recorded resolution after the draft.",
-      "Read the customer's reply as 'stop_contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
-      "Policy R3s chose 'escalate': customer asked us to stop contacting them; no further contact until a manager decides."
+      "Read the customer's reply as 'stop contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
+      "Stop-contact request (R3s) \u00b7 escalate \u00b7 customer asked us to stop contacting them; no further contact until a manager decides."
      ],
      "spans": [
       {
@@ -10100,11 +10100,11 @@ window.DEMO={
       ],
       "explain": [
        "No customer reply on file, so nothing to classify.",
-       "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 1 reminder, 3 days overdue.",
        "Drafted a reminder (stage 1).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_clerk role.",
-       "pat (ar_clerk) decided 'approve'.",
+       "Paused for a person: a clerk or a manager must approve.",
+       "pat (clerk) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt 4cd7ff80\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -10244,11 +10244,11 @@ window.DEMO={
       ],
       "explain": [
        "No customer reply on file, so nothing to classify.",
-       "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 1 reminder, 3 days overdue.",
        "Drafted a reminder (stage 1).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_clerk role.",
-       "pat (ar_clerk) decided 'approve'.",
+       "Paused for a person: a clerk or a manager must approve.",
+       "pat (clerk) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt 4cd7ff80\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001.",
@@ -10370,15 +10370,15 @@ window.DEMO={
      "deliveries": [],
      "explain": [
       "No customer reply on file, so nothing to classify.",
-      "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 1 reminder, 3 days overdue.",
       "Drafted a reminder (stage 1).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_clerk role.",
-      "pat (ar_clerk) decided 'approve'.",
+      "Paused for a person: a clerk or a manager must approve.",
+      "pat (clerk) decided 'approve'.",
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
-      "Read the customer's reply as 'stop_contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
-      "Policy R3s chose 'escalate': customer asked us to stop contacting them; no further contact until a manager decides."
+      "Read the customer's reply as 'stop contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
+      "Stop-contact request (R3s) \u00b7 escalate \u00b7 customer asked us to stop contacting them; no further contact until a manager decides."
      ],
      "spans": [
       {
@@ -10609,7 +10609,7 @@ window.DEMO={
      "ar_clerk": {
       "approve": {
        "explain": [
-        "pat (ar_clerk) decided 'approve'."
+        "pat (clerk) decided 'approve'."
        ],
        "spans": [
         {
@@ -10627,7 +10627,7 @@ window.DEMO={
       },
       "reject": {
        "explain": [
-        "pat (ar_clerk) decided 'reject'."
+        "pat (clerk) decided 'reject'."
        ],
        "spans": [
         {
@@ -10647,7 +10647,7 @@ window.DEMO={
      "ar_manager": {
       "approve": {
        "explain": [
-        "morgan (ar_manager) decided 'approve'."
+        "morgan (manager) decided 'approve'."
        ],
        "spans": [
         {
@@ -10665,7 +10665,7 @@ window.DEMO={
       },
       "reject": {
        "explain": [
-        "morgan (ar_manager) decided 'reject'."
+        "morgan (manager) decided 'reject'."
        ],
        "spans": [
         {
@@ -10694,11 +10694,11 @@ window.DEMO={
      ],
      "explain": [
       "No customer reply on file, so nothing to classify.",
-      "Policy R11 chose 'draft': stage 1 reminder, 3 days overdue.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 1 reminder, 3 days overdue.",
       "Drafted a reminder (stage 1).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_clerk role.",
-      "pat (ar_clerk) decided 'approve'.",
+      "Paused for a person: a clerk or a manager must approve.",
+      "pat (clerk) decided 'approve'.",
       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt 4cd7ff80\u2026).",
       "Send gate: approved, unchanged, still owed, account reserved: sending.",
       "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -10810,8 +10810,8 @@ window.DEMO={
      "explain": [
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
-      "Read the customer's reply as 'stop_contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
-      "Policy R3s chose 'escalate': customer asked us to stop contacting them; no further contact until a manager decides."
+      "Read the customer's reply as 'stop contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
+      "Stop-contact request (R3s) \u00b7 escalate \u00b7 customer asked us to stop contacting them; no further contact until a manager decides."
      ],
      "spans": [
       {
@@ -10882,8 +10882,8 @@ window.DEMO={
      "explain": [
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Draft withdrawn before review finished: new customer message or recorded resolution after the draft.",
-      "Read the customer's reply as 'stop_contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
-      "Policy R3s chose 'escalate': customer asked us to stop contacting them; no further contact until a manager decides."
+      "Read the customer's reply as 'stop contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
+      "Stop-contact request (R3s) \u00b7 escalate \u00b7 customer asked us to stop contacting them; no further contact until a manager decides."
      ],
      "spans": [
       {
@@ -10964,12 +10964,12 @@ window.DEMO={
        }
       ],
       "explain": [
-       "Read the customer's reply as 'extension_request' (confidence 0.88), evidence: asks for more time.",
-       "Policy R11 chose 'draft': stage 2 extension_offer, 15 days overdue.",
-       "Drafted a extension_offer (stage 2).",
+       "Read the customer's reply as 'extension request' (confidence 0.88), evidence: asks for more time.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 extension offer, 15 days overdue.",
+       "Drafted an extension offer (stage 2).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_manager role.",
-       "morgan (ar_manager) decided 'approve'.",
+       "Paused for a person: a manager must approve.",
+       "morgan (manager) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt c4cd3620\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -11129,12 +11129,12 @@ window.DEMO={
        }
       ],
       "explain": [
-       "Read the customer's reply as 'extension_request' (confidence 0.88), evidence: asks for more time.",
-       "Policy R11 chose 'draft': stage 2 extension_offer, 15 days overdue.",
-       "Drafted a extension_offer (stage 2).",
+       "Read the customer's reply as 'extension request' (confidence 0.88), evidence: asks for more time.",
+       "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 extension offer, 15 days overdue.",
+       "Drafted an extension offer (stage 2).",
        "Reviewer passed the draft.",
-       "Paused for a person: needs the ar_manager role.",
-       "morgan (ar_manager) decided 'approve'.",
+       "Paused for a person: a manager must approve.",
+       "morgan (manager) decided 'approve'.",
        "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt c4cd3620\u2026).",
        "Send gate: approved, unchanged, still owed, account reserved: sending.",
        "Attempt 1: the mail gateway accepted the message as msg-0001.",
@@ -11276,17 +11276,17 @@ window.DEMO={
     "dispute": {
      "deliveries": [],
      "explain": [
-      "Read the customer's reply as 'extension_request' (confidence 0.88), evidence: asks for more time.",
-      "Policy R11 chose 'draft': stage 2 extension_offer, 15 days overdue.",
-      "Drafted a extension_offer (stage 2).",
+      "Read the customer's reply as 'extension request' (confidence 0.88), evidence: asks for more time.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 extension offer, 15 days overdue.",
+      "Drafted an extension offer (stage 2).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role.",
-      "morgan (ar_manager) decided 'approve'.",
+      "Paused for a person: a manager must approve.",
+      "morgan (manager) decided 'approve'.",
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
-      "Read the customer's reply as 'stop_contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
+      "Read the customer's reply as 'stop contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
       "Also read an earlier message from this customer: 'extension_request' (confidence 0.88).",
-      "Policy R3s chose 'escalate': customer asked us to stop contacting them; no further contact until a manager decides."
+      "Stop-contact request (R3s) \u00b7 escalate \u00b7 customer asked us to stop contacting them; no further contact until a manager decides."
      ],
      "spans": [
       {
@@ -11556,7 +11556,7 @@ window.DEMO={
      "ar_manager": {
       "approve": {
        "explain": [
-        "morgan (ar_manager) decided 'approve'."
+        "morgan (manager) decided 'approve'."
        ],
        "spans": [
         {
@@ -11574,7 +11574,7 @@ window.DEMO={
       },
       "reject": {
        "explain": [
-        "morgan (ar_manager) decided 'reject'."
+        "morgan (manager) decided 'reject'."
        ],
        "spans": [
         {
@@ -11602,12 +11602,12 @@ window.DEMO={
       }
      ],
      "explain": [
-      "Read the customer's reply as 'extension_request' (confidence 0.88), evidence: asks for more time.",
-      "Policy R11 chose 'draft': stage 2 extension_offer, 15 days overdue.",
-      "Drafted a extension_offer (stage 2).",
+      "Read the customer's reply as 'extension request' (confidence 0.88), evidence: asks for more time.",
+      "Prepare for review (R11) \u00b7 draft \u00b7 stage 2 extension offer, 15 days overdue.",
+      "Drafted an extension offer (stage 2).",
       "Reviewer passed the draft.",
-      "Paused for a person: needs the ar_manager role.",
-      "morgan (ar_manager) decided 'approve'.",
+      "Paused for a person: a manager must approve.",
+      "morgan (manager) decided 'approve'.",
       "Reserved the account before handoff, so no other reminder can reach this customer until the outcome is known (attempt c4cd3620\u2026).",
       "Send gate: approved, unchanged, still owed, account reserved: sending.",
       "Attempt 1: the mail gateway accepted the message as msg-0001."
@@ -11740,9 +11740,9 @@ window.DEMO={
      "explain": [
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Approval invalidated: new customer message or recorded resolution after the draft. The item goes back through classification.",
-      "Read the customer's reply as 'stop_contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
+      "Read the customer's reply as 'stop contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
       "Also read an earlier message from this customer: 'extension_request' (confidence 0.88).",
-      "Policy R3s chose 'escalate': customer asked us to stop contacting them; no further contact until a manager decides."
+      "Stop-contact request (R3s) \u00b7 escalate \u00b7 customer asked us to stop contacting them; no further contact until a manager decides."
      ],
      "spans": [
       {
@@ -11831,9 +11831,9 @@ window.DEMO={
      "explain": [
       "Send gate: customer wrote, or a hold was resolved, since this was drafted.",
       "Draft withdrawn before review finished: new customer message or recorded resolution after the draft.",
-      "Read the customer's reply as 'stop_contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
+      "Read the customer's reply as 'stop contact', also dispute (confidence 0.93), evidence: asks us to stop contacting them.",
       "Also read an earlier message from this customer: 'extension_request' (confidence 0.88).",
-      "Policy R3s chose 'escalate': customer asked us to stop contacting them; no further contact until a manager decides."
+      "Stop-contact request (R3s) \u00b7 escalate \u00b7 customer asked us to stop contacting them; no further contact until a manager decides."
      ],
      "spans": [
       {
