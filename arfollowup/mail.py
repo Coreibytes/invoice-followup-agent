@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from typing import Protocol
 from uuid import uuid4
 
-from .util import Clock, sha
+from .util import FIXTURE_NOON, Clock, sha
 
 
 class DeliveryGateway(Protocol):
@@ -83,8 +83,15 @@ class ReceiptGateway:
 
     def __init__(self, path: str, clock: Clock | None = None):
         self.db = sqlite3.connect(path)
-        self.clock = clock
         self.db.execute("CREATE TABLE IF NOT EXISTS receipts (key TEXT PRIMARY KEY, id TEXT UNIQUE NOT NULL, accepted_at REAL, payload_hash TEXT)")
+        # All processes sharing this simulator use the same business epoch, including after a restart.
+        if clock is None:
+            with self.db:
+                self.db.execute("CREATE TABLE IF NOT EXISTS demo_clock (id INTEGER PRIMARY KEY, started REAL NOT NULL)")
+                self.db.execute("INSERT OR IGNORE INTO demo_clock VALUES(1,?)", (time.time(),))
+                started = self.db.execute("SELECT started FROM demo_clock WHERE id=1").fetchone()[0]
+            clock = Clock(source=lambda: FIXTURE_NOON + (time.time() - started))
+        self.clock = clock
 
     def close(self) -> None:
         self.db.close()
@@ -98,7 +105,7 @@ class ReceiptGateway:
         return {"id": row[0], "key": key, "accepted_at": row[1], "payload_hash": row[2]} if row else None
 
     def send(self, key: str, to: str, subject: str, body: str) -> str:
-        now = self.clock.now() if self.clock else time.time()
+        now = self.clock.now()
         with self.db:
             self.db.execute("INSERT INTO receipts(key,id,accepted_at,payload_hash) VALUES(?,?,?,?) ON CONFLICT(key) DO NOTHING",
                             (key, f"sim-{uuid4().hex}", now, payload_hash(to, subject, body)))

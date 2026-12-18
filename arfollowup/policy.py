@@ -14,7 +14,7 @@ KNOWN_INTENTS = {"paid_claim", "promise_to_pay", "dispute", "extension_request",
 COOLDOWN_DAYS = 3
 COLLECTIONS_DAYS = 45
 FAR_DATE_DAYS = 180  # a promised date further out than this goes to a person
-POLICY_VERSION = "2026-12-18.1"
+POLICY_VERSION = "2026-12-18.2"
 # A signal on any invoice holds the customer's other invoices until a person resolves it.
 CUSTOMER_HOLD_INTENTS = {"dispute": "dispute", "legal_threat": "legal", "paid_claim": "payment-verification", "stop_contact": "stop-contact",
                          "wrong_recipient": "wrong-recipient"}
@@ -111,20 +111,29 @@ def decide(inv: Invoice, cust: Customer, cls: Classification, sibling_cls: dict[
     if flag:
         return Decision("hold", f"another invoice for this customer is flagged ({flag[0]} on {flag[1]})", f"R6:{flag[0]}", stage, owner="ar_clerk",
                         extra=_why(flag[2], "account", next(x for x in signals(flag[2]) if x in CUSTOMER_HOLD_INTENTS)))
+    # A promise and an absence can overlap, within a reply or across successive messages.
+    # Preserve each expiry and use the latest restriction that still prevents follow-up.
+    holds = []
     for c, _ in active:
-        if "promise_to_pay" in signals(c) and c.date:
-            if days_between(c.date, as_of) > FAR_DATE_DAYS:
-                return Decision("escalate", f"customer promised payment by {c.date}, more than {FAR_DATE_DAYS} days out; a person reviews", "R7b", stage,
+        if "promise_to_pay" in signals(c):
+            promised = c.date_for("promise_to_pay")
+            if not promised:
+                return Decision("escalate", "payment commitment needs a confirmed date", "R7c", stage, owner="ar_clerk",
+                                extra=_why(c, "invoice", "promise_to_pay"))
+            if days_between(promised, as_of) > FAR_DATE_DAYS:
+                return Decision("escalate", f"customer promised payment by {promised}, more than {FAR_DATE_DAYS} days out; a person reviews", "R7b", stage,
                                 owner="ar_manager", extra=_why(c, "invoice", "promise_to_pay"))
-            if c.date >= as_of:
-                return Decision("hold", f"customer promised payment by {c.date}", "R7", stage, hold_until=add_days(c.date, 1),
-                                extra={**_why(c, "invoice", "promise_to_pay"), "release": f"{add_days(c.date, 1)}, or sooner if payment posts"})
-    for c, _ in active:
+            if promised >= as_of:
+                until = add_days(promised, 1)
+                holds.append(Decision("hold", f"customer promised payment by {promised}", "R7", stage, hold_until=until,
+                                      extra={**_why(c, "invoice", "promise_to_pay"), "release": f"{until}, or sooner if payment posts"}))
         if "out_of_office" in signals(c):
-            until = c.date or add_days(c.received or as_of, 3)  # an undated notice is anchored once, to when it arrived
+            until = c.date_for("out_of_office") or add_days(c.received or as_of, 3)
             if as_of < until:
-                return Decision("hold", f"contact out of office until {until}", "R8", stage, hold_until=until,
-                                extra={**_why(c, "account", "out_of_office"), "release": f"{until}; a draft goes to review then"})
+                holds.append(Decision("hold", f"contact out of office until {until}", "R8", stage, hold_until=until,
+                                      extra={**_why(c, "account", "out_of_office"), "release": f"{until}, then reassess contact eligibility"}))
+    if holds:
+        return max(holds, key=lambda hold: hold.hold_until)
     if stage == 4:
         return Decision("escalate", f"{overdue} days overdue; collections decision belongs to a person", "R9", stage, owner="ar_manager")
     last = max((d for c, d in recent_outbound if c == cust.id and days_between(as_of, d) < cooldown_days), default=None)

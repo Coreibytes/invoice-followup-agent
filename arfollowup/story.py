@@ -1,9 +1,10 @@
 """Scenario histories for the page, produced by running the real engine.
 
-The browser replay does not decide anything. For every queued draft this module runs the actual worker through each branch the
-page offers (approve and send, a customer disputing after approval, a crash after the provider accepted the message, and a second
-draft for a customer who was just contacted) and records the resulting states, receipts and trace lines. The page only looks those
-results up. `story()` records one continuous history for the Brightline example on the start page."""
+The page composes recorded, invoice-local transitions for the selected actors and
+order of actions. It groups late correspondence by account, maps the provider's
+scenario-local receipt numbers into a single replay sequence and counts unsafe
+comparisons. Classification, approvals, holds and dispatch outcomes come from
+the Python worker. The Brightline story is a separate continuous history."""
 from __future__ import annotations
 
 import json
@@ -14,7 +15,7 @@ from .data import Ledger
 from .engine import Engine, SimulatedCrash, check_invariants
 from .mail import MailGateway
 from .models import ScriptedModel
-from .schema import Message
+from .schema import Message, can_approve
 from .store import Store
 from .trace import explain
 from .util import Clock, Masker, money
@@ -84,23 +85,74 @@ def queued(prompt: str) -> list[str]:
         s.store.db.close()
 
 
+def _delta(sim: Sim, inv: str, before: dict) -> dict:
+    """A change to this invoice only. Composing independent accounts must never
+    restore other customers to the initial state of an isolated recording.
+    """
+    after = sim.trail(inv)
+    result = {"state": sim.item(inv)["state"]}
+    for field in ("explain", "spans"):
+        offset = len(before[field])
+        if after[field][:offset] != before[field]:
+            raise ValueError(f"{inv} lost history during replay")
+        result[field] = after[field][offset:]
+    if result["state"] == "AWAITING_APPROVAL":
+        item = sim.item(inv)
+        row = sim.store.q("SELECT subject, body FROM drafts WHERE item_id=? AND version=?", item["id"], item["version"])[0]
+        result.update(version=item["version"], draft=sim.mask.obj(dict(row)), role=item["data"]["required_role"])
+    return result
+
+
+def _reviews(prompt: str, inv: str) -> dict:
+    """Record both choices under every eligible reviewer. Never infer the actor from the minimum role."""
+    result = {}
+    for actor, role in (CLERK, MANAGER):
+        for decision in ("approve", "reject"):
+            sim = Sim(prompt)
+            try:
+                item = sim.item(inv)
+                if not can_approve(role, item["data"]["required_role"]):
+                    continue
+                before = sim.trail(inv)
+                sim.eng.decide_approval(item["id"], actor, role, decision, version=item["version"])
+                result.setdefault(role, {})[decision] = _delta(sim, inv, before)
+            finally:
+                sim.store.db.close()
+    return result
+
+
+def _late_reply(sim: Sim, inv: str, customer: str) -> dict:
+    before = sim.trail(inv)
+    sim.ledger.add_message(Message("M-950", customer, AS_OF, DISPUTE_TEXT, None))
+    sim.eng.run(sim.rid)
+    if sim.gw.deliveries:
+        raise ValueError("A new customer message must invalidate prior approval")
+    return _delta(sim, inv, before)
+
+
 def scenarios(prompt: str) -> dict[str, dict]:
     """For each draft the overnight pass queued: what the engine does on every branch the page offers."""
     out: dict[str, dict] = {}
     for inv in queued(prompt):
-        branch: dict = {}
+        branch: dict = {"reviews": _reviews(prompt, inv), "late_reply": DISPUTE_TEXT}
         sim = Sim(prompt)
         sim.approve(inv)
+        approved = sim.trail(inv)
         sim.eng.run(sim.rid)
+        branch["handoff"] = _delta(sim, inv, approved)
         branch["send"] = _result(sim, inv)
         cust = sim.ledger.invoices[inv].customer_id
         sim.store.db.close()
 
         sim = Sim(prompt)
         sim.approve(inv)
-        sim.ledger.add_message(Message("M-950", cust, AS_OF, DISPUTE_TEXT, None))
-        sim.eng.run(sim.rid)
+        branch["account"] = cust
+        branch["withdraw_approved"] = _late_reply(sim, inv, cust)
         branch["dispute"] = _result(sim, inv)
+        sim.store.db.close()
+
+        sim = Sim(prompt)
+        branch["withdraw_waiting"] = _late_reply(sim, inv, cust)
         sim.store.db.close()
 
         sim = Sim(prompt)
@@ -112,9 +164,11 @@ def scenarios(prompt: str) -> dict[str, dict]:
         except SimulatedCrash:
             pass
         crash = _result(sim, inv)
+        branch["interrupted"] = _delta(sim, inv, approved)
         sim.clock.advance(400)
         sim.engine("worker-2").run(sim.rid)
         recovered = _result(sim, inv)
+        branch["resume"] = _delta(sim, inv, crash)
         # What a blind retry would have done from the same crash: send again without looking the attempt up.
         blind = Sim(prompt, dedupe=False)
         blind.approve(inv)
@@ -142,7 +196,9 @@ def scenarios(prompt: str) -> dict[str, dict]:
             sim.approve(first)
             sim.eng.run(sim.rid)
             sim.approve(second)
+            before = sim.trail(second)
             sim.eng.run(sim.rid)
+            out[first].setdefault("cooldown", {})[second] = _delta(sim, second, before)
             out[first].setdefault("then", {})[second] = _result(sim, second)
             sim.store.db.close()
     return out

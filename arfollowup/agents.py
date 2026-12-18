@@ -4,15 +4,42 @@ from __future__ import annotations
 
 import inspect
 import re
+from datetime import date
 
-from .models import Model
+from .models import MONTHS, Model, draft_text
 from .trace import Tracer
 from .schema import Classification
 from .util import money
 
-# Wording that would promise terms nobody approved. Payment terms come from the extension offer, never from free text.
-TERMS = re.compile(r"\b(extend(?:ed|ing|s)?|extension|waive[sd]?|waiver|discount(?:ed)?|payment plan|instal+ments?|grace period|late fees? (?:removed|waived)|"
-                   r"no late fee|additional \d+ days|\d+ more days|new due date|reduced? (?:the )?(?:amount|balance))\b", re.I)
+# The financial copy is rendered from policy and ledger fields. The only optional
+# slot is one courtesy line or a validated office closure, for models and people.
+COURTESY = re.compile(r"(?:Thanks(?: again)?|Thank you(?: for your time)?|Please (?:include the invoice number|call our office))[.!]", re.I)
+OFFICE_CLOSURE = re.compile(r"(?:P\.S\. )?Our office is closed (?:on )?([a-z]+) ([0-9]{1,2})\.", re.I)
+MONTH_INDEX = {**MONTHS, **{name[:3]: num for name, num in MONTHS.items()}}
+
+
+def _approved_copy(subject: str, body: str, ctx: dict) -> bool:
+    base = draft_text(ctx)
+    if subject != base["subject"] or not body.startswith(base["body"]):
+        return False
+    suffix = body[len(base["body"]):]
+    if not suffix:
+        return True
+    if not suffix.startswith("\n"):
+        return False
+    note = suffix[1:]
+    if COURTESY.fullmatch(note):
+        return True
+    closure = OFFICE_CLOSURE.fullmatch(note)
+    if not closure:
+        return False
+    try:
+        date(2000, MONTH_INDEX[closure[1].lower()], int(closure[2]))
+    except (KeyError, ValueError):
+        return False
+    return True
+
+
 FORBIDDEN = re.compile(r"\b(attorney|lawyer|lawsuit|sue|legal action|collections agency|credit report)\b", re.I)
 
 
@@ -33,7 +60,8 @@ class ClassifierAgent:
         with tr.span(span, "model", prompt=self.prompt, model=self.model.name, input=text, message=message, received=received) as s:
             c = self.model.classify(text, self.prompt, received) if self._dated else self.model.classify(text, self.prompt)
             c.message, c.received = message, received
-            s.set(intent=c.intent, confidence=c.confidence, date=c.date, evidence=c.evidence, also=c.also, date_note=c.date_note)
+            s.set(intent=c.intent, confidence=c.confidence, date=c.date, evidence=c.evidence, also=c.also, date_note=c.date_note,
+                  signal_dates=c.signal_dates)
             return c
 
 
@@ -72,8 +100,8 @@ class ReviewerAgent:
                 problems.append("missing or conflicting due date")
             if any(link.rstrip(".,)") != f"https://pay.example/{ctx['invoice_id']}" for link in LINK.findall(text)):
                 problems.append("unexpected payment link")
-            if ctx["kind"] != "extension_offer" and TERMS.search(text):
-                problems.append("promises payment terms; only the extension offer, approved by a manager, may do that")
+            if not _approved_copy(subject, body, ctx):
+                problems.append("keep the approved subject and financial wording intact, with at most one courtesy or office-closure line")
             if FORBIDDEN.search(text) and ctx["stage"] < 4:
                 problems.append("threatening or legal language")
             if ctx["stage"] < 3 and "final notice" in text.lower():

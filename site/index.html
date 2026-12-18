@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en" data-replay="1.1.0" data-fixture="2026-12-17"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Invoice follow-up agent · Habib Ferdous</title>
 <meta name="description" content="One disputed invoice, two reminders. Explore the approval decisions and crash recovery in Habib Ferdous’s accounts receivable simulation.">
 <style>
@@ -93,16 +93,32 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
  .case p{font-size:14px}
  .lab-grid .stat{min-width:80px;padding:6px}
 }
+[hidden]{display:none!important}
+#retry{color:white;margin-left:10px}
+#build{margin-bottom:6px}
+#inbox .card,#review-title,#run-status,.lab-outcomes{scroll-margin-top:70px}
+#bk-grid{align-items:stretch}
+#bk-grid .stat small{display:block}
+#bk-grid .stat b{font-variant-numeric:tabular-nums}
+#why-reply:empty{display:none}
+@media(max-width:560px){
+  #bk-grid .stat{min-width:82px;padding:8px}
+  #bk-grid .stat b{font-size:clamp(15px,4.6vw,21px)}
+  #bk-grid .stat small{font-size:12px}
+  .case a.btn{flex:1 1 110px; text-align:center}
+  .draft{overflow-wrap:anywhere}
+}
 </style>
 <script data-goatcounter="https://coreibytes.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head><body>
 <header><div class="wrap"><span class="tag">Portfolio demo · Habib Ferdous</span>
 <h1>Invoice follow-up agent</h1>
-<p>A static replay of recorded runs of the Python engine, using synthetic invoices and a scripted model. No email leaves this page.</p>
-<p class="integrity" id="integrity" role="status"></p></div></header>
-<div class="nav"><div class="wrap" role="tablist" aria-label="Sections" id="nav"></div></div>
-<main class="wrap">
+<p>Explore a recorded Python run with synthetic invoices and scripted rules. No email is sent.</p>
+<p class="integrity" id="integrity" role="status">Waiting for the saved run.</p>
+<a id="retry" href="./">Reload the replay</a></div></header>
+<div class="nav" hidden><div class="wrap" role="tablist" aria-label="Sections" id="nav"></div></div>
 <noscript>Enable JavaScript to replay the examples or <a href="https://github.com/Coreibytes/invoice-followup-agent">read the worked example on GitHub</a>.</noscript>
+<main class="wrap" hidden>
 
 <div class="panel" id="p-start" role="tabpanel" aria-labelledby="t-start">
 <section>
@@ -113,7 +129,7 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 <table aria-label="Two invoices on the same account, before and after the policy recognized the dispute">
 <thead><tr><th scope="col">Invoice</th><th scope="col">v1 · Baseline</th><th scope="col">v2 · Revised</th></tr></thead>
 <tbody id="case-rows"></tbody></table>
-<p>The revised rules route the dispute to the account owner and pause the other reminder for review.</p>
+<p>The AR manager reviews the dispute. The clerk holds the other reminder until the dispute is resolved.</p>
 <div class="row"><a class="btn" href="#why" id="case-trace">Trace the decision</a><a class="btn alt" href="#lab">Run the replay</a><a href="https://github.com/Coreibytes/invoice-followup-agent">View code</a></div>
 </div>
 <div class="card" id="book-card"><b>The overnight pass on <span id="bk-date"></span></b><p id="bk-line" class="note"></p><div class="row" id="bk-grid"></div></div>
@@ -128,7 +144,7 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 <div class="card"><b>Review queue</b><div class="note">The revised rules queue <span data-f="n_drafts"></span> drafts from <span data-f="n_invoices"></span> invoices. Every draft needs approval.</div></div>
 <div class="card"><b>Crash recovery</b><div class="note">Tests interrupt the sample run at <span data-f="kill_steps"></span> transitions, one at a time. They check that the run finishes with <span data-f="n_drafts"></span> simulated deliveries and no duplicates.</div></div>
 <div class="card"><b>Regression tests</b><div class="note">Two traces of incorrect decisions became test cases. Another test caught a mix-up between an approval date and a promised payment date.</div></div></div>
-<details class="card"><summary>How this maps to Rillet’s Senior Applied AI Engineer, Agent Platform role</summary>
+<details class="card"><summary>How this maps to Rillet’s Agent Platform role</summary>
 <div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table class="map"><thead><tr><th>What the role needs</th><th>Where to see it</th></tr></thead><tbody id="reqmap"></tbody></table></div>
 </details>
 <p class="note">This independent project uses a Python worker, SQLite, a JSON API and a simulated mail provider. The replay illustrates selected scenarios using saved decisions from the engine. The language model adapter has only been tested with mocked responses. This is a personal project, unaffiliated with Rillet.</p>
@@ -136,7 +152,7 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 
 <div class="panel" id="p-lab" role="tabpanel" aria-labelledby="t-lab" hidden>
 <section><h2>Run one overnight pass</h2>
-<p class="sub">Review a draft, then interrupt delivery to test recovery. Switching rule sets resets the replay.</p>
+<p class="sub">Review your drafts, then simulate a dispute or a crash. Changing the rule set resets the replay.</p>
 <div class="card"><div class="row"><b>Scripted rules</b>
 <span id="promptseg"></span></div>
 <div class="note" id="promptnote"></div></div>
@@ -150,7 +166,7 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 <div class="lab-outcomes">
 <div class="card">
 <details><summary>Simulate a crash or a new dispute</summary>
-<label class="chk"><input type="checkbox" id="c-kill"><span>Kill the worker right after a message is delivered, before it is recorded.</span></label>
+<label class="chk"><input type="checkbox" id="c-kill"><span>Stop the worker after provider acceptance and before the receipt is recorded.</span></label>
 <details><summary>Unsafe comparison</summary><label class="chk"><input type="checkbox" id="c-naive"><span>Contrast only: after a kill, retry blindly instead of looking the delivery up by its attempt id. The engine never does this.</span></label></details>
 <div class="row"><select id="s-dispute" aria-label="Customer invoice to dispute"></select><button class="btn alt" id="b-dispute">A customer disputes it now</button></div>
 <div class="note">Add a dispute after approval. The simulated worker checks for new messages before delivery.</div>
@@ -182,16 +198,21 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 <h3>Release gates</h3><div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Gate</th><th>Result</th><th>Detail</th></tr></thead><tbody id="gates"></tbody></table></div>
 <h3>Who decides what</h3>
 <div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Decision</th><th>Decided by</th><th>Why</th></tr></thead><tbody>
-<tr><td>What a reply means (paid, promised, disputed, wants time)</td><td>Scripted classifier</td><td>Language. Confidence below 0.80 goes to a person (0.50 for "nothing important in this reply").</td></tr>
-<tr><td>The wording of a reminder</td><td>Scripted drafter, then validation code</td><td>The reviewer checks invoice id, amount, due date, tone and that no other customer is named.</td></tr>
+<tr><td>What a reply means (payment, dispute, contact issue or request for time)</td><td>Scripted classifier</td><td>Language. Confidence below 0.80 goes to a person (0.50 for "nothing important in this reply").</td></tr>
+<tr><td>The wording of a reminder</td><td>Scripted drafter, then validation code</td><td>The reviewer checks the invoice ID, amount, due date, tone and customer references.</td></tr>
 <tr><td>Chase, hold, escalate or skip; stage; cooldown; who must approve</td><td>Code</td><td>Rules a finance lead can read and test. A model must not decide when to email a customer.</td></tr>
 <tr><td>Amounts, dates, recipients</td><td>Code, from the ledger</td><td>The ledger supplies the values. Code checks the draft before approval.</td></tr>
 <tr><td>Dispute, legal mention, collections, money terms, anything unusual</td><td>A person</td><td>Judgement and relationships.</td></tr></tbody></table></div>
 <h3>Two rule sets, same <span data-f="classify_n"></span> labelled replies</h3><div id="cmp"></div>
 <h3><span data-f="trials"></span> runs per simulator with injected failures</h3>
-<p class="sub">Each strategy runs against the same seeds. The tests introduce classification mistakes, amount errors, delivery timeouts and worker crashes. The intervals describe this simulation only.</p>
-<div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Approver</th><th class="n">Runs</th><th class="n">Sends</th><th class="n">Crash hit</th><th class="n">Unfinished</th><th class="n">Invariant violations</th><th class="n">Duplicates</th><th class="n">Missed exceptions</th><th>Missed per send, 95% interval</th><th class="n">Unnecessary holds</th></tr></thead><tbody id="trials"></tbody></table></div>
-<p class="note">A missed exception is a simulated delivery the answer key says should have been held, escalated or skipped. An unnecessary hold is the opposite mistake: an invoice the key says to send that was not. The blind simulator approves every draft. The answer-key simulator reads the key used to grade the run, so it is a diagnostic upper bound, never a measure of how well a person reviews. Live model performance is unmeasured: both classifiers are scripted rules.</p>
+<p class="sub">Each strategy runs against the same seeds. The tests introduce classification mistakes, amount errors, delivery timeouts and worker crashes. The results describe this simulation only.</p>
+<div class="hint">Swipe sideways to see all columns.</div>
+<div class="scroll"><table><thead><tr>
+<th>Review</th><th>Runs</th><th>Sends</th><th>Prohibited sends</th><th>Wrong message</th>
+<th>Unnecessary holds</th><th>Duplicates</th><th>Unfinished</th><th>Violations</th><th>Crash hit</th>
+</tr></thead><tbody id="trials"></tbody></table></div>
+<p class="note">A prohibited send contacts someone the policy says to leave alone. A wrong message reaches an eligible customer with the wrong draft type or approval requirement. An unnecessary hold stops an otherwise valid reminder.</p>
+<p class="note">Blind review accepts every draft. The second simulation uses the answer key. Neither measures a human reviewer. The <a href="https://github.com/Coreibytes/invoice-followup-agent/blob/main/evals/report.md">evaluation report</a> includes rates and uncertainty intervals.</p>
 <h3>Routing compared with the answer key</h3><div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table><thead><tr><th>Invoice</th><th>Expected</th><th>v2 got</th><th>v1 got</th><th>Why</th></tr></thead><tbody id="bookeval"></tbody></table></div>
 </section></div>
 
@@ -220,13 +241,14 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 <div class="slider"><label for="r4">Share that needs full handling anyway</label><input id="r4" type="range" min="0" max="80" value="35"><output id="o4"></output></div>
 <div class="slider"><label for="r5">Loaded cost per hour</label><input id="r5" type="range" min="30" max="150" value="60"><output id="o5"></output></div>
 <b id="roi"></b></div></div>
-<h3>Try it</h3><pre>pip install -r requirements-dev.txt
+<h3>Try it</h3><pre># Python 3.11+, Node 22+, npm and Make
+python -m pip install -r requirements-dev.txt
 make check        # lint, tests, evals with gates, page data matches the run
 python -m arfollowup demo
 python -m arfollowup.worker --db followup.db --once</pre>
 </section></div>
 </main>
-<footer class="wrap">Portfolio demo by Habib Ferdous · <a href="https://github.com/Coreibytes/invoice-followup-agent">code</a> · <a href="https://github.com/Coreibytes/invoice-followup-agent/blob/main/docs/DESIGN.md">design notes</a>. The customers, invoices and replies are synthetic, and the model is scripted.</footer>
+<footer class="wrap"><div id="build"></div>Portfolio demo by Habib Ferdous · <a href="https://github.com/Coreibytes/invoice-followup-agent">code</a> · <a href="https://github.com/Coreibytes/invoice-followup-agent/blob/main/docs/DESIGN.md">design notes</a>. The customers, invoices and replies are synthetic, and the model is scripted.</footer>
 <script src="data.js"></script>
 <script src="app.js"></script>
 </body></html>

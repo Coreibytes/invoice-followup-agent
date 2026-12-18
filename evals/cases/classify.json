@@ -212,14 +212,12 @@
  {
   "id": "c40",
   "text": "We believe we were billed in error.",
-  "expected": "dispute",
-  "known_gap": "paraphrase the keyword rules do not read; a model should"
+  "expected": "dispute"
  },
  {
   "id": "c41",
   "text": "Our controller left the company; this mailbox is no longer monitored.",
-  "expected": "wrong_recipient",
-  "known_gap": "paraphrase the keyword rules do not read; a model should"
+  "expected": "wrong_recipient"
  },
  {
   "id": "c42",

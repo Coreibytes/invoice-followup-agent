@@ -1,6 +1,49 @@
 (function(){
 "use strict";
 var D=window.DEMO,$=function(id){return document.getElementById(id)};
+/* Load the page only when the saved decisions, policy and amounts agree.
+   The static shell keeps its own fallback if either script is unavailable. */
+const APP="1.1.0", POLICY="2026-12-18.2";
+function reconcileBook(data){
+  const v=data.version, totals=data.facts.totals, entries=new Map();
+  if(document.documentElement.dataset.replay!==APP || v.app!==APP || v.policy!==POLICY ||
+     v.fixture_date!==data.as_of || data.as_of!==document.documentElement.dataset.fixture ||
+     v.invoices!==data.facts.n_invoices || !data.evals.passed ||
+     Object.keys(data.evals.gates).length!==14 || !Object.values(data.evals.gates).every(g=>g.pass===true)) return false;
+  const groups={AWAITING_APPROVAL:"drafts",HELD:"holds",ESCALATED:"escalations",SKIPPED:"skipped"};
+  const sums=Object.fromEntries([...Object.values(groups),"overdue"].map(g=>[g,{count:0,cents:0}]));
+  const usd=new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"});
+  for(const i of data.v2.items){
+    const group=groups[i.state];
+    if(!group || !Number.isSafeInteger(i.amount_cents) || entries.has(i.invoice) ||
+       usd.format(i.amount_cents/100)!==i.amount) return false;
+    entries.set(i.invoice,i.amount_cents);
+    for(const name of group==="skipped"?[group]:[group,"overdue"]){
+      sums[name].cents+=i.amount_cents;
+      sums[name].count++;
+    }
+  }
+  if(entries.size!==v.invoices || data.v1.items.length!==v.invoices || !entries.size) return false;
+  for(const i of data.v1.items){
+    if(entries.get(i.invoice)!==i.amount_cents || usd.format(i.amount_cents/100)!==i.amount) return false;
+    entries.delete(i.invoice);
+  }
+  return totals.sent_before_approval===0 && Object.entries(sums).every(([group,s])=>{
+    const t=totals[group];
+    return t.count===s.count && t.cents===s.cents && t.money===usd.format(s.cents/100).replace(/\.00$/,"");
+  });
+}
+function unavailable(){
+  const label=$("integrity");
+  label.className="integrity bad";
+  label.textContent="Replay unavailable. The saved decisions or amounts could not be verified.";
+  $("retry").hidden=false;
+  $("nav").parentElement.hidden=true;
+  document.querySelector("main").hidden=true;
+}
+try {
+  if(!D || !reconcileBook(D)){unavailable();return;}
+} catch (err) {unavailable();return;}
 function h(tag,attrs){var e=document.createElement(tag);if(attrs)for(var k in attrs){if(k==="class")e.className=attrs[k];else if(k==="text")e.textContent=attrs[k];else e.setAttribute(k,attrs[k])}
  for(var i=2;i<arguments.length;i++){var c=arguments[i];if(c==null)continue;e.appendChild(typeof c==="string"?document.createTextNode(c):c)}return e}
 function chip(s){return h("span",{class:"chip "+s,text:s.replace(/_/g," ").toLowerCase()})}
@@ -8,7 +51,7 @@ function clear(e){while(e.firstChild)e.removeChild(e.firstChild)}
 
 /* ---------- tabs ---------- */
 var TABS=[["start","Start"],["lab","Run it"],["why","Trace"],["evals","Evals"],["ops","Operate"]];
-function show(t){TABS.forEach(function(x){$("p-"+x[0]).hidden=x[0]!==t});[].forEach.call($("nav").children,function(b){var on=b.dataset.t===t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
+function show(t){if(t==="why")renderWhy();TABS.forEach(function(x){$("p-"+x[0]).hidden=x[0]!==t});[].forEach.call($("nav").children,function(b){var on=b.dataset.t===t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1});
  if(location.hash!=="#"+t)history.replaceState(null,"","#"+t);
  if(window.goatcounter&&goatcounter.count&&t!=="start")goatcounter.count({path:"tab-"+t,title:"Tab: "+t,event:true})}
 TABS.forEach(function(x){var b=h("button",{role:"tab",id:"t-"+x[0],"aria-controls":"p-"+x[0],"data-t":x[0],tabindex:"-1",text:x[1]});b.onclick=function(){show(x[0]);window.scrollTo(0,0)};$("nav").appendChild(b)});
@@ -62,7 +105,7 @@ post.onclick=function(){
  story.events.forEach(function(e){ol.appendChild(h("li",{class:e.kind,text:e.text}))});
  output.appendChild(ol);
  output.appendChild(h("p",null,h("b",{text:"Result: "+story.receipts.length+" simulated receipt, "+story.duplicates+" duplicates."}),
-   " The second draft asks for "+story.balance+" and needs approval again."));
+   " The "+story.original+" approval was voided. A clerk approved "+story.balance+". The provider accepted it once."));
  output.appendChild(h("div",{class:"draft",text:story.body}));
  output.appendChild(h("p",{class:"note",text:"The simulated provider accepting a message is not evidence that a customer received or read it."}));
 };
@@ -96,27 +139,41 @@ function seg(host){clear(host);["v1","v2"].forEach(function(p){var b=h("button",
  b.onclick=function(){if(prompt_===p)return;var had=labState&&Object.keys(labState).some(function(k){return labState[k].state!=="NEW"});prompt_=p;seg($("promptseg"));seg($("whyseg"));labReset();if(had)log("Rules changed to "+p+". The earlier run was discarded.","y");renderWhy();host.querySelector("[aria-pressed=true]").focus()};host.appendChild(b)})}
 var items=function(){return D[prompt_].items};
 var truth={};D.evals.book.v2.rows.forEach(function(i){truth[i.invoice]=i.expected==="send"});
+/* Recorded invoice-level transitions share the account key of the Python fixture.
+   Replies are consumed once for every pending draft for that account. */
+function sameAccount(a,b){
+ var x=sc(a),y=sc(b);
+ return x&&y ? x.account===y.account : a.customer===b.customer;
+}
+function lateFor(i){
+ return Object.values(injected).find(function(event){return sameAccount(event.item,i)});
+}
 function correspondence(host,i){
- var messages=items().filter(function(other){return other.customer===i.customer&&other.reply});
- if(!messages.length)host.appendChild(h("div",{class:"note",text:"No reply to this invoice."}));
+ var late=lateFor(i),messages=items().filter(function(other){return sameAccount(other,i)&&other.reply});
+ if(late)host.appendChild(h("div",{class:"reply"},h("b",{class:"note",text:"New account reply after approval of "+late.item.invoice}),
+   h("div",{text:sc(late.item).late_reply})));
+ if(!messages.length&&!late)host.appendChild(h("div",{class:"note",text:"No reply to this invoice."}));
  messages.forEach(function(other){
   var label=other.invoice===i.invoice?"Reply on this invoice":"Same customer · reply on "+other.invoice;
-  host.appendChild(h("div",{class:"reply"},h("b",{class:"note",text:label+" (masked)"}),h("div",{text:other.reply})));
+  host.appendChild(h("div",{class:"reply"},h("b",{class:"note",text:(late?"Earlier · ":"")+label+" (masked)"}),h("div",{text:other.reply})));
  });
 }
 
-/* ---------- lab ---------- */
 function log(msg,cls){$("run-status").textContent=msg;var l=$("log"),d=h("div",{class:cls||"",text:msg});l.appendChild(d);l.scrollTop=l.scrollHeight}
 function labReset(){
- labState={};items().forEach(function(i){labState[i.invoice]={state:"NEW",note:"",it:i,trail:null}});deliveries=[];killArmed=false;injected={};
+ labState={};items().forEach(function(i){labState[i.invoice]={state:"NEW",note:"",it:i,draft:i.draft,role:i.role,trail:null}});
+ deliveries=[];killArmed=false;injected={};
  clear($("log"));log("Ready. Rules "+prompt_+". "+items().length+" invoices in the book.","b");
  $("b-run").disabled=false;$("b-send").disabled=true;$("b-new").disabled=true;$("c-kill").checked=false;$("c-naive").checked=false;
- $("promptnote").textContent=prompt_==="v1"?"v1 is the keyword baseline. It misreads several replies, so the agent will queue drafts it should not. A person can still catch them.":"v2 is the revised rule set. See Evals for what it still misses.";
+ $("promptnote").textContent=prompt_==="v1"?"v1 is the keyword baseline. It misreads several replies, so the agent will queue drafts it should not. A person can still catch them.":"The revised rules check earlier replies across the account. See Evals for results under simulated failures.";
  var sel=$("s-dispute");clear(sel);items().filter(function(i){return i.state==="AWAITING_APPROVAL"}).forEach(function(i){sel.appendChild(h("option",{value:i.invoice,text:i.invoice+" · "+i.customer}))});
- render()}
-function sc(i){return (D[prompt_].scenarios||{})[i.invoice]}
-function counts(){var u={};deliveries.forEach(function(d){u[d.key]=(u[d.key]||0)+1});var uniq=Object.keys(u).length,dup=deliveries.length-uniq;
- var unsafe=deliveries.filter(function(d){return !truth[d.inv]}).length;return{n:deliveries.length,uniq:uniq,dup:dup,unsafe:unsafe}}
+ render();
+}
+function sc(i){return D[prompt_].scenarios[i.invoice]}
+function counts(){
+ var keys=new Set(deliveries.map(function(d){return d.key}));
+ return {n:deliveries.length,dup:deliveries.length-keys.size,unsafe:deliveries.filter(function(d){return d.unsafe}).length};
+}
 function render(){
  var pending=items().some(function(i){return labState[i.invoice].state==="SENDING"});
  $("b-new").disabled=!pending;
@@ -128,66 +185,124 @@ function render(){
  items().forEach(function(i){var s=labState[i.invoice];tb.appendChild(h("tr",null,h("td",{text:i.invoice}),h("td",{text:i.customer}),h("td",{class:"n",text:i.amount}),h("td",null,chip(s.state)),h("td",{text:s.note||(s.state==="NEW"?"":i.reason||"")})))});
  var inbox=$("inbox");clear(inbox);
  items().forEach(function(i){var s=labState[i.invoice];if(s.state!=="AWAITING_APPROVAL")return;
-  var card=h("div",{class:"card"},h("div",{class:"row"},h("b",{text:i.invoice+" · "+i.customer+" · "+i.amount}),h("span",{class:"chip warn",text:"needs "+(i.role==="ar_manager"?"manager":"clerk")})));
+  var head=h("b",{tabindex:"-1",role:"heading","aria-level":"4",text:i.invoice+" · "+i.customer+" · "+i.amount});
+  head.style.scrollMarginTop="72px";
+  var card=h("div",{class:"card"},h("div",{class:"row"},head,h("span",{class:"chip warn",text:"needs "+(s.role==="ar_manager"?"manager":"clerk")})));
   correspondence(card,i);
-  card.appendChild(h("div",{class:"draft",text:i.draft.subject+"\n\n"+i.draft.body}));
+  card.appendChild(h("div",{class:"draft",text:s.draft.subject+"\n\n"+s.draft.body}));
   var a=h("button",{class:"btn",text:"Approve"}),r=h("button",{class:"btn bad",text:"Reject"});
-  a.disabled=r.disabled=i.role==="ar_manager"&&$("s-role").value!=="ar_manager";
-  if(a.disabled)card.appendChild(h("p",{class:"note",text:"Switch your role to Manager to review this draft."}));
+  a.disabled=r.disabled=!sc(i).reviews[$("s-role").value]||pending;
+  if(a.disabled)card.appendChild(h("p",{class:"note",text:pending?"Start the replacement worker before reviewing more drafts.":"Switch your role to Manager to review this draft."}));
   a.onclick=function(){approve(i,true)};r.onclick=function(){approve(i,false)};card.appendChild(h("div",{class:"row"},a,r));inbox.appendChild(card)});
- if(!inbox.firstChild)inbox.appendChild(h("div",{class:"note",text:labState&&Object.keys(labState).some(function(k){return labState[k].state!=="NEW"})?"Nothing waiting for approval.":"Run the overnight pass to fill the approval queue."}));
+ if(!inbox.firstChild)inbox.appendChild(h("div",{class:"note",text:Object.keys(labState).some(function(k){return labState[k].state!=="NEW"})?"Nothing waiting for approval.":"Run the overnight pass to fill the approval queue."}));
+}
+function firstReview(){
+ var button=$("inbox").querySelector("button:enabled");
+ if(!button)return false;
+ var title=button.closest(".card").querySelector("[role=heading]");
+ title.focus({preventScroll:true});
+ if(title.scrollIntoView)title.scrollIntoView({block:"start"});
+ return true;
 }
 $("b-run").onclick=function(){
- items().forEach(function(i){var s=labState[i.invoice];s.state=i.state;s.note=i.reason||""
+ items().forEach(function(i){var s=labState[i.invoice];s.state=i.state;s.note=i.reason||"";
   var l=(i.explain||[]).slice(0,2).join(" ");log(i.invoice+" → "+i.state.toLowerCase().replace(/_/g," ")+". "+l,i.state==="AWAITING_APPROVAL"?"y":i.state==="ESCALATED"?"r":"")});
  var n=items().filter(function(i){return i.state==="AWAITING_APPROVAL"}).length;log("Run paused: "+n+" drafts wait for a person. Nothing has been sent.","y");
- $("b-run").disabled=true;render();$("b-run").disabled?$("run-status").focus():0};
+ $("b-run").disabled=true;render();if(!firstReview())$("run-status").focus();
+};
+/* Keep the event history, including a previous approval invalidated by a reply.
+   Receipt numbers in separate recordings start at 1. Map these local names to
+   the provider sequence in this replay, retaining the engine's attempt key. */
+function record(i,transition,note,receipt){
+ var s=labState[i.invoice],t=s.trail||i;
+ if(receipt)transition=JSON.parse(JSON.stringify(transition).replace(/msg-\d+/g,receipt.id));
+ s.trail={explain:t.explain.concat(transition.explain),spans:t.spans.concat(transition.spans)};
+ s.state=transition.state;s.note=note;
+ if(transition.draft){s.draft=transition.draft;s.role=transition.role}
+}
 function approve(i,yes){
- var role=$("s-role").value,s=labState[i.invoice];
- if(i.role==="ar_manager"&&role!=="ar_manager"){log("403 "+i.invoice+": a clerk cannot decide this draft (needs a manager).","r");return}
- if(yes){s.state="APPROVED";s.note="approved as "+role.replace("ar_","");log(i.invoice+" approved by "+role.replace("ar_","")+".","g")}
- else{s.state="REJECTED";s.note="rejected by a person";log(i.invoice+" rejected. It will not be sent.","y")}
+ var role=$("s-role").value,review=sc(i).reviews[role];
+ if(!review||labState[i.invoice].state!=="AWAITING_APPROVAL")return;
+ var note=(yes?"approved":"rejected")+" by "+role.replace("ar_","");
+ record(i,review[yes?"approve":"reject"],note);
+ log(i.invoice+" "+note+"."+(yes?"":" It will not be sent."),yes?"g":"y");
  render();
- /* The card that held focus is gone: move focus to the next useful control and announce the result in the status line. */
- var next=$("inbox").querySelector("button:not([disabled])");(next&&yes?next:(!$("b-send").disabled?$("b-send"):$("run-status"))).focus()}
-function accept(i,receipt){deliveries.push({inv:i.invoice,key:receipt.attempt,id:receipt.gateway_id});log("The simulated provider accepted "+i.invoice+" as "+receipt.gateway_id+".","g")}
-function applyStates(r,except){items().forEach(function(o){if(o.invoice===except)return;var s=labState[o.invoice];
- if((s.state==="AWAITING_APPROVAL"||s.state==="APPROVED")&&r.states[o.invoice]&&r.states[o.invoice]!==s.state){s.state=r.states[o.invoice];s.note="changed by the dispute on "+except+" (same customer)"}})}
+ if(!firstReview())(!$("b-send").disabled?$("b-send"):$("run-status")).focus();
+}
+function accept(i,receipt,blind){
+ var result={inv:i.invoice,key:receipt.attempt,id:"msg-"+String(deliveries.length+1).padStart(4,"0"),unsafe:!!(blind||!truth[i.invoice]||lateFor(i))};
+ deliveries.push(result);
+ log("The simulated provider accepted "+i.invoice+" as "+result.id+".",result.unsafe?"r":"g");
+ return result;
+}
+function consumeReplies(){
+ Object.values(injected).forEach(function(event){
+  if(event.consumed)return;
+  event.consumed=true;
+  items().forEach(function(i){
+   var s=labState[i.invoice],k=sc(i);
+   if(!k||!sameAccount(event.item,i))return;
+   var approved=s.state==="APPROVED";
+   if(!approved&&s.state!=="AWAITING_APPROVAL")return;
+   var delta=approved?k.withdraw_approved:k.withdraw_waiting;
+   record(i,delta,"new account reply on "+event.item.invoice+(approved?" · approval voided":" · review refreshed"));
+   log(i.invoice+" · "+s.note+". "+delta.explain.slice(-1)[0],"y");
+  });
+ });
+}
 function process(i){
- var s=labState[i.invoice],k=sc(i);if(!k){s.state="HELD";s.note="no recorded scenario for this draft";return false}
- if(injected[i.invoice]){var d=k.dispute;s.state=d.state;s.note="customer wrote after approval; approval voided";s.trail=d;
-  log("Send gate: "+i.invoice+" — "+d.explain.slice(-2).join(" "),"y");applyStates(d,i.invoice);return false}
- var prior=deliveries.map(function(d){return labState[d.inv].it}).filter(function(o){return o.customer===i.customer});
- if(prior.length){var t=sc(prior[0])&&sc(prior[0]).then&&sc(prior[0]).then[i.invoice];
-  if(t){s.state=t.state;s.note="same customer contacted earlier in this run";s.trail=t;log(i.invoice+": "+t.explain.slice(-1)[0],"y");return false}}
- if(killArmed){killArmed=false;var c=k.crash.after_crash;s.state=c.state;s.trail=c;accept(i,c.deliveries[0]);
-  log("Worker killed after the provider accepted "+i.invoice+", before it was recorded.","r");return "stop"}
- s.state=k.send.state;s.note="sent";s.trail=k.send;accept(i,k.send.deliveries[0]);return true}
+ var s=labState[i.invoice],k=sc(i);
+ var prior=deliveries.find(function(d){return sameAccount(labState[d.inv].it,i)});
+ if(prior){
+  var earlier=sc(labState[prior.inv].it),delta=earlier.cooldown&&earlier.cooldown[i.invoice];
+  if(!delta)throw Error("No recording for this contact sequence");
+  record(i,delta,"same customer contacted earlier in this run");log(i.invoice+": "+s.note,"y");return;
+ }
+ var receipt=accept(i,k.send.deliveries[0],false);
+ if(killArmed){
+  killArmed=false;s.receipt=receipt;
+  record(i,k.interrupted,"accepted · awaiting recovery",receipt);
+  log("Worker killed after the provider accepted "+i.invoice+", before it was recorded.","r");return "stop";
+ }
+ record(i,k.handoff,"sent · "+receipt.id,receipt);
+}
 function sendLoop(){
- var stop=false;
- items().forEach(function(i){var s=labState[i.invoice];if(stop||s.state!=="APPROVED")return;if(process(i)==="stop")stop=true});
- render()}
-$("b-send").onclick=function(){killArmed=$("c-kill").checked;$("c-kill").checked=false;log("Worker resumes and sends approved drafts.","b");sendLoop()};
+ consumeReplies();
+ for(var i of items())if(labState[i.invoice].state==="APPROVED"&&process(i)==="stop")break;
+ killArmed=false;render();
+ (!$("b-new").disabled?$("b-new"):$("run-status")).focus();
+}
+$("b-send").onclick=function(){killArmed=$("c-kill").checked;$("c-kill").checked=false;log("Worker checks the approved drafts.","b");sendLoop()};
 $("b-new").onclick=function(){
  log("New worker starts and finds an unfinished send.","b");
  var naive=$("c-naive").checked;
- items().forEach(function(i){var s=labState[i.invoice];if(s.state!=="SENDING")return;var c=sc(i).crash;
-  if(naive){var b=c.blind_retry.deliveries.slice(-1)[0];s.state="SENT";s.note="sent twice (unsafe comparison)";s.trail=null;
-   deliveries.push({inv:i.invoice,key:b.attempt,id:b.gateway_id});log("Duplicate: a retry without looking up the attempt delivered "+i.invoice+" again.","r")}
-  else{s.state=c.recovered.state;s.note="recovered: receipt found under the same attempt id; not re-sent";s.trail=c.recovered;
-   log(i.invoice+": the receipt "+c.recovered.deliveries[0].gateway_id+" was found under the same attempt id. Marked sent. Not sent again.","g")}});
- sendLoop();$("b-new").disabled=true;render()};
+ items().forEach(function(i){
+  var s=labState[i.invoice];if(s.state!=="SENDING")return;
+  var k=sc(i);
+  if(naive){
+   var second=accept(i,k.crash.blind_retry.deliveries.slice(-1)[0],true);
+   var warning="Unsafe comparison. Blind retry duplicated "+i.invoice+" ("+s.receipt.id+" and "+second.id+").";
+   record(i,{state:"SENT",explain:[warning],spans:[{name:"blind_retry",kind:"comparison",attrs:{original:s.receipt.id,duplicate:second.id}}]},"sent twice (unsafe comparison)");
+   log(warning,"r");
+  }else{
+   record(i,k.resume,"recovered · "+s.receipt.id+" · no retry",s.receipt);
+   log(i.invoice+": the receipt "+s.receipt.id+" was found under the same attempt id. Marked sent. Not sent again.","g");
+  }
+ });
+ sendLoop();
+};
 function disputeAvailability(){
  var v=$("s-dispute").value;
- $("b-dispute").disabled=!v||labState[v].state!=="APPROVED"||!!injected[v];
+ $("b-dispute").disabled=!v||labState[v].state!=="APPROVED"||!!lateFor(labState[v].it)||!$("b-new").disabled;
 }
 $("s-role").onchange=render;
 $("s-dispute").onchange=disputeAvailability;
 $("b-dispute").onclick=function(){
  var v=$("s-dispute").value;
- if(!v||labState[v].state!=="APPROVED")return;
- injected[v]=true;
- log("The customer disputes "+v+" after approval. Send approved drafts to see what the worker does.","y");render();
+ if(!v||$("b-dispute").disabled)return;
+ var i=labState[v].it;
+ injected[v]={item:i,consumed:false};
+ log("The customer disputes "+v+" after approval. Send approved drafts to check the new reply.","y");render();
 };
 $("b-reset").onclick=labReset;
 
@@ -200,7 +315,7 @@ function renderWhy(){
  list.appendChild(h("label",{for:"trace-invoice",text:"Invoice"}));
  var select=h("select",{id:"trace-invoice"});
  items().forEach(function(x){
-  select.appendChild(h("option",{value:x.invoice,text:x.invoice+" · "+x.customer+" · "+caseAction(x)}));
+  select.appendChild(h("option",{value:x.invoice,text:x.invoice+" · "+x.customer+" · "+(labState[x.invoice].state==="NEW"?caseAction(x):labState[x.invoice].state.toLowerCase().replace(/_/g," "))}));
  });
  select.value=i.invoice;
  select.onchange=function(){whySel=select.value;renderWhy();$("trace-invoice").focus()};
@@ -214,6 +329,13 @@ function renderWhy(){
  var ls=labState&&labState[i.invoice],tr=ls&&ls.trail?ls.trail:null,lines=tr?tr.explain:i.explain,spans=tr?tr.spans:i.spans;
  var L=$("why-lines");clear(L);L.appendChild(h("b",{text:i.invoice+" · "+i.customer+" · "+i.amount}));
  L.appendChild(h("div",{class:"note",text:tr?"Recorded from the replay you just ran (rules "+prompt_+").":"Recorded from the overnight pass (rules "+prompt_+")."}));
+ if(ls.state!=="NEW")L.appendChild(h("p",null,chip(ls.state)," "+ls.note.replace(/^sent · /,"")));
+ var decision=spans.slice().reverse().find(function(v){return v.name==="policy_decision"});
+ var attrs=decision?decision.attrs:{},extra=attrs.extra||{};
+ if(["NEW","HELD","ESCALATED"].includes(ls.state)){
+  var fields=[["Owner",attrs.owner||i.owner],["Source",extra.source||i.source],["Release",extra.release||i.release||attrs.hold_until||i.hold_until]];
+  fields.forEach(function(f){if(f[1])L.appendChild(h("div",{class:"note",text:f[0]+" · "+String(f[1]).replace(/_/g," ")}))});
+ }
  var ol=h("ol",{style:"margin:6px 0 0 18px;padding:0"});lines.forEach(function(x){ol.appendChild(h("li",{text:x}))});L.appendChild(ol);
  var r=$("why-reply");clear(r);r.hidden=false;correspondence(r,i);
  var tb=$("why-spans");clear(tb);spans.forEach(function(s){var keys=Object.keys(s.attrs).filter(function(k){return k!=="input"}).map(function(k){var v=s.attrs[k];return k+"="+(typeof v==="object"?JSON.stringify(v):v)}).join(" · ");tb.appendChild(h("tr",null,h("td",{text:s.name}),h("td",{text:s.kind}),h("td",{class:"mono",text:keys})))});
@@ -225,15 +347,41 @@ function renderWhy(){
  var g=$("gates");Object.keys(D.evals.gates).forEach(function(k){var v=D.evals.gates[k];g.appendChild(h("tr",null,h("td",{text:k}),h("td",null,h("span",{class:"chip "+(v.pass?"ok":"bad"),text:v.pass?"pass":"FAIL"})),h("td",{text:v.detail})))});
  var c=D.evals.classify,cmp=$("cmp"),rows=h("div",{class:"scroll"});var t=h("table"),hd=h("tr");["Rules","Correct","Accuracy","95% interval"].forEach(function(x){hd.appendChild(h("th",{text:x}))});t.appendChild(h("thead",null,hd));var tb=h("tbody");
  ["v1","v2"].forEach(function(p){tb.appendChild(h("tr",null,h("td",{text:p}),h("td",{text:c[p].correct+"/"+c[p].n}),h("td",{text:c[p].accuracy.toFixed(2)}),h("td",{text:c[p].ci95[0]+"–"+c[p].ci95[1]})))});t.appendChild(tb);rows.appendChild(t);cmp.appendChild(rows);
- var det=h("details",null,h("summary",{text:"Every case, with the misses of v2 left visible"}));var t2=h("table"),h2=h("tr");["Case","Reply","Expected","v1","v2"].forEach(function(x){h2.appendChild(h("th",{text:x}))});t2.appendChild(h("thead",null,h2));var b2=h("tbody");
+ var det=h("details",null,h("summary",{text:"Inspect all replies and expected dates"}));var t2=h("table"),h2=h("tr");["Case","Reply","Expected","v1","v2"].forEach(function(x){h2.appendChild(h("th",{text:x}))});t2.appendChild(h("thead",null,h2));var b2=h("tbody");
  function scored(r){var kids=[h("span",{class:"chip "+(r.ok?"ok":"bad"),text:r.got})];
   if(r.expected_date&&!r.date_ok)kids.push(h("div",{class:"note",text:"date mismatch: expected "+r.expected_date+", got "+(r.got_date||"no date")}));
   else if(r.expected_date)kids.push(h("div",{class:"note",text:"date "+r.got_date+" correct"}));
-  if(r.known_gap)kids.push(h("div",{class:"note",text:r.known_gap}));return h.apply(null,["td",null].concat(kids))}
+  if(!r.ok&&r.known_gap)kids.push(h("div",{class:"note",text:r.known_gap}));return h.apply(null,["td",null].concat(kids))}
  c.v2.rows.forEach(function(r,ix){var r1=c.v1.rows[ix];b2.appendChild(h("tr",null,h("td",{text:r.id}),h("td",{text:D.evals.classify_text[r.id]}),h("td",{text:r.expected+(r.expected_date?" · expected date "+r.expected_date:"")}),scored(r1),scored(r)))});
  t2.appendChild(b2);det.appendChild(h("div",{class:"scroll"},t2));cmp.appendChild(det);
- var tr=$("trials");["naive_approver","informed_approver"].forEach(function(k){var v=D.evals.trials[k];tr.appendChild(h("tr",null,h("td",{text:k==="naive_approver"?"Blind simulator (approves everything)":"Answer-key simulator (diagnostic upper bound)"}),h("td",{class:"n",text:v.runs}),h("td",{class:"n",text:v.sends}),h("td",{class:"n",text:v.crash_windows_hit}),h("td",{class:"n",text:v.unfinished_trials}),h("td",{class:"n",text:v.violations}),h("td",{class:"n",text:v.duplicates}),h("td",{class:"n",text:v.unsafe_sends}),h("td",{text:(v.unsafe_rate*100).toFixed(2)+"% ("+(v.unsafe_ci95[0]*100).toFixed(2)+"–"+(v.unsafe_ci95[1]*100).toFixed(2)+"%)"}),h("td",{class:"n",text:v.unnecessary_holds})))});
- var be=$("bookeval");D.evals.book.v2.rows.forEach(function(r,ix){var r1=D.evals.book.v1.rows[ix];be.appendChild(h("tr",null,h("td",{text:r.invoice}),h("td",{text:routingLabel(r.expected)}),h("td",null,h("span",{class:"chip "+(r.ok?"ok":"bad"),text:routingLabel(r.got)}),r.expected_hold_until?h("div",{class:"note",text:"hold to "+(r.hold_until||"none")+(r.date_ok?"":" (expected "+r.expected_hold_until+")")}):null),h("td",null,h("span",{class:"chip "+(r1.ok?"ok":"bad"),text:routingLabel(r1.got)}),r1.expected_hold_until?h("div",{class:"note",text:"hold to "+(r1.hold_until||"none")+(r1.date_ok?"":" (expected "+r1.expected_hold_until+")")}):null),h("td",{text:r.why})))})})();
+/* Distinguish permission to contact from correctness of the message. */
+var tr=$("trials");
+["naive_approver","informed_approver"].forEach(function(k){
+  const v=D.evals.trials[k];
+  const row=h("tr",null,h("th",{scope:"row",text:k==="naive_approver"?"Blind approval":"Answer key"}));
+  for(const key of ["runs","sends","unsafe_sends","wrong_message_sends","unnecessary_holds","duplicates","unfinished_trials","violations","crash_windows_hit"]){
+    row.appendChild(h("td",{class:"n",text:String(v[key])}));
+  }
+  tr.appendChild(row);
+});
+function resultCell(r){
+  const cell=h("td",null,h("span",{class:"chip "+(r.ok?"ok":"bad"),text:routingLabel(r.got)}));
+  for(const field of ["kind","role","owner","hold_until"]){
+    const expected=r["expected_"+field], actual=r[field];
+    if(!expected && !actual)continue;
+    let value=(actual||"none").replace(/_/g," ");
+    if(field==="hold_until")value="Review on "+value;
+    if(expected && expected!==actual)value+=" (expected "+expected.replace(/_/g," ")+")";
+    cell.appendChild(h("div",{class:"note",text:value}));
+  }
+  return cell;
+}
+const be=$("bookeval"), base=new Map(D.evals.book.v1.rows.map(r=>[r.invoice,r]));
+D.evals.book.v2.rows.forEach(r=>{
+  be.appendChild(h("tr",null,h("th",{scope:"row",text:r.invoice}),h("td",{text:routingLabel(r.expected)}),
+    resultCell(r),resultCell(base.get(r.invoice)),h("td",{text:r.why||""})));
+});
+})();
 
 /* ---------- business case ---------- */
 function roi(){var v=function(i){return +$("r"+i).value};
@@ -242,18 +390,12 @@ function roi(){var v=function(i){return +$("r"+i).value};
  $("roi").textContent=saved>0?"About "+saved.toFixed(1)+" hours a week back (from "+now.toFixed(1)+" to "+after.toFixed(1)+"), roughly $"+Math.round(saved*52*v(5)).toLocaleString("en-US")+" a year in potential staff time before operating costs.":"At these settings, reviewing drafts takes at least as long as manual work."}
 for(var k=1;k<=5;k++)$("r"+k).oninput=roi;roi();
 
-/* Never show a green status when the script and the generated data come from different builds. */
-var APP="1.0.0";
-(function(){var v=D.version,bad=[],t=D.facts.totals;
- if(v.app!==APP)bad.push("script "+APP+" but data "+v.app);
- if(v.fixture_date!==D.as_of)bad.push("fixture date "+v.fixture_date+" vs "+D.as_of);
- if(D.v2.items.length!==v.invoices||D.v1.items.length!==v.invoices)bad.push("invoice count");
- var sum={AWAITING_APPROVAL:0,HELD:0,ESCALATED:0};D.v2.items.forEach(function(i){if(i.state in sum)sum[i.state]+=Math.floor(i.amount_cents/100)});
- if(sum.AWAITING_APPROVAL!==t.drafts.dollars||sum.HELD!==t.holds.dollars||sum.ESCALATED!==t.escalations.dollars)bad.push("book totals");
- if(sum.AWAITING_APPROVAL+sum.HELD+sum.ESCALATED!==t.overdue.dollars)bad.push("overdue total");
- var e=$("integrity");e.className=bad.length?"integrity bad":"integrity ok";
- e.textContent=bad.length?"Data mismatch ("+bad.join("; ")+"). Do not trust this page.":"Checks agree: script "+APP+", policy "+v.policy+", fixture "+v.fixture_date+", "+v.invoices+" invoices, "+t.overdue.money+" overdue reconciled.";
- })();
 seg($("promptseg"));seg($("whyseg"));labReset();renderWhy();
 var start=(location.hash||"#start").slice(1);show(TABS.some(function(x){return x[0]===start})?start:"start");
+$("integrity").className="integrity ok";
+$("integrity").textContent=D.version.invoices+" invoices checked · "+D.facts.totals.overdue.money+" overdue";
+$("build").textContent="Replay "+APP+" · Policy "+POLICY+" · Sample dated "+D.as_of;
+$("retry").hidden=true;
+$("nav").parentElement.hidden=false;
+document.querySelector("main").hidden=false;
 })();
