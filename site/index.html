@@ -144,10 +144,10 @@ a:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 <div class="card"><b>Review queue</b><div class="note">The revised rules queue <span data-f="n_drafts"></span> drafts from <span data-f="n_invoices"></span> invoices. Every draft needs approval.</div></div>
 <div class="card"><b>Crash recovery</b><div class="note">Tests interrupt the sample run at <span data-f="kill_steps"></span> transitions, one at a time. They check that the run finishes with <span data-f="n_drafts"></span> simulated deliveries and no duplicates.</div></div>
 <div class="card"><b>Regression tests</b><div class="note">Two traces of incorrect decisions became test cases. Another test caught a mix-up between an approval date and a promised payment date.</div></div></div>
-<details class="card"><summary>How this maps to Rillet’s Agent Platform role</summary>
-<div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table class="map"><thead><tr><th>What the role needs</th><th>Where to see it</th></tr></thead><tbody id="reqmap"></tbody></table></div>
+<details class="card"><summary>How to check the invoice workflow</summary>
+<div class="hint">Swipe sideways to see all columns.</div><div class="scroll"><table class="map"><thead><tr><th>What to check</th><th>Where to look</th></tr></thead><tbody id="reqmap"></tbody></table></div>
 </details>
-<p class="note">This independent project uses a Python worker, SQLite, a JSON API and a simulated mail provider. The replay illustrates selected scenarios using saved decisions from the engine. The language model adapter has only been tested with mocked responses. This is a personal project, unaffiliated with Rillet.</p>
+<p class="note">This independent project uses a Python worker, SQLite, a JSON API and a simulated mail provider. The replay illustrates selected scenarios using saved decisions from the engine. The language model adapter has only been tested with mocked responses.</p>
 </section></div>
 
 <div class="panel" id="p-lab" role="tabpanel" aria-labelledby="t-lab" hidden>

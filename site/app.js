@@ -119,18 +119,13 @@ post.onclick=function(){
   g.appendChild(h("div",{class:"stat"},h("b",{text:r[1].money}),h("small",{text:r[1].count+" "+r[0].toLowerCase()})))});
 })();
 
-/* ---------- requirement map ---------- */
-[["Agents that work through unpaid invoices, check who has replied, and draft follow-ups for review","Run it: every invoice in the book, the customer replies read, drafts queued for a person."],
- ["Think through what the model decides, what code decides, and when to ask a person","Evals, 'Who decides what', and policy.py: every send/hold/escalate rule is code with a rule id."],
- ["Connect agents to tools and financial data; let users see how an answer was reached","Trace: plain-English reasoning and the masked span tree behind it."],
- ["Reusable routines that run overnight, pause for approval, and resume without losing work or double-sending","Run it (kill the worker, remove the safeguard) and Operate (failure table; a test per row)."],
- ["Dig into traces, find why an agent was wrong, turn it into an eval","Trace, bottom: two traces turned into regression cases by code."],
- ["APIs, background jobs, debugging across services","A JSON API and a worker as separate processes on one durable store; hash-chained audit log; role-based access."],
- ["Test results that vary from run to run","Evals: seeded runs with injected failures. The checks cover approval and delivery rules. Intervals describe the simulations."],
- ["Learn how someone does their job and decide what to hand to an agent","Operate: a shadow-mode rollout plan, and the clerk/manager split that illustrates a possible approval policy."],
- ["Bonus: agents that call tools, delegate, or wait for human review","Classifier, drafter and reviewer hand off in order; the run waits for a person."],
- ["Bonus: compare models and prompts on examples with known answers","Evals compares scripted rules on labelled replies. Live model and prompt testing remains open."],
- ["Proposed rollout and cost assumptions","Operate: rollout plan and an adjustable business case. The numbers are assumptions, labelled."]
+/* ---------- workflow guide ---------- */
+[["Which reminders need approval?", "In Run it, start the overnight pass. Compare drafts waiting for approval with invoices on hold or escalated to a manager."],
+ ["Why was a reminder held?", "In Trace, select an invoice to see the customer reply, the rule that applied and the recorded decision."],
+ ["What happens if the balance changes?", "On Start, apply the $650 payment. The original approval expires when the amount changes."],
+ ["Can a retry send a duplicate?", "In Run it, approve a draft and simulate a crash after acceptance. Start a new worker and check the receipt count."],
+ ["How are errors tested?", "Trace shows how two mistakes became regression tests. Evals compares the scripted rules and reports what happened when failures were introduced."],
+ ["What would a rollout cost?", "In Operate, adjust the assumptions and review the proposed rollout. The estimates use simulated data."]
 ].forEach(function(r){$("reqmap").appendChild(h("tr",null,h("td",{text:r[0]}),h("td",{text:r[1]})))});
 
 /* ---------- shared: prompt toggle ---------- */

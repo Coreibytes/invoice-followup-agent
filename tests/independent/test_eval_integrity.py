@@ -1,4 +1,4 @@
-"""Release criteria for the synthetic Rillet demo, including diagnostic mutations.
+"""Release criteria for the synthetic invoice demo, including diagnostic mutations.
 
 Copy into tests/ and run python -m pytest -q tests/test_eval_integrity.py.
 The mutations affect this test process only. They should turn the report red.

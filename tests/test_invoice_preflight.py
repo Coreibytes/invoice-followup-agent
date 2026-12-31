@@ -1,7 +1,7 @@
 """Additional acceptance tests for the invoice follow-up agent.
 
 Run from the repository root.
-    python -m pytest -q tests/test_rillet_preflight.py
+    python -m pytest -q tests/test_invoice_preflight.py
 
 Uses the repository's synthetic ledger, simulated delivery and temporary SQLite.
 No API keys, external services or real email. Baseline commit c3967de.
